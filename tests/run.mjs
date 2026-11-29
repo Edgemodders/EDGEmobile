@@ -910,6 +910,8 @@ if (mode === 'apps') {
     check("  a fixer's cards: the prologue job, the heist, every gig in the district", wc === 'start,wakako-first,heist,wakako-all', wc);
     const jc = real ? cardsFor(real, 'judy', { heist: 1, 'judy-bd': 1, 'pl-crash': 1 }, storyJ).map((c) => c.point).join() : '';
     check('  a save\'s cards: start, then the points passed, in the story\'s order', jc === 'start,judy-bd,heist', jc);
+    const jt = real ? cardsFor(real, 'judy', { heist: 200000, 'judy-bd': 300000, clouds: 0 }, storyJ).map((c) => `${c.point}@${c.at}`).join() : '';
+    check('  by the game time the save passed them (the last card is the newest); a point with no time counts as the earliest', jt === 'start@null,clouds@null,heist@200000,judy-bd@300000', jt);
     const bad = join(appsRoot, 'cards-test');
     rmSync(bad, { recursive: true, force: true });
     mkdirSync(bad, { recursive: true });
@@ -993,6 +995,17 @@ if (mode === 'apps') {
     p1 = await poster.post(rosterJ.find((a) => a.id === 'judy'));
     const hk = uasks.find((x) => x.model === 'haiku');
     check('the second check (Haiku) throws away a leak too, and knows only the points\' notes', p1?.text === 'New rig parts came in.' && hk.context.done.length === 1 && hk.context.notYet.length === storyJ.points.length - 1, JSON.stringify({ text: p1?.text, done: hk?.context?.done?.length }));
+    // Their mood now: each card with how long ago it came, the rule in the question, and the
+    // second check throws away a post off the newest card's Feels and Posts.
+    uasks.length = 0;
+    n = 0;
+    checkSays = () => (++n === 1 ? { leak: false, offTone: true, why: 'a joke while she grieves' } : { leak: false, offTone: false });
+    answers = [JSON.stringify({ text: 'lol what a day' }), JSON.stringify({ text: 'Another job done. Big plans, choom.' })];
+    p1 = await poster.post(rosterJ.find((a) => a.id === 'jackie'));
+    const mq = uasks.find((x) => x.model !== 'haiku');
+    const mk = uasks.find((x) => x.model === 'haiku');
+    const mcards = mq?.context?.cards ?? [];
+    check('the mood: cards with "when" (partners passed yesterday), the rule asked, and a post off their mood thrown away and asked again', p1?.text === 'Another job done. Big plans, choom.' && mcards[0]?.when === 'before the story' && mcards.at(-1)?.point === 'partners' && mcards.at(-1)?.when === 'yesterday' && /Their mood now/.test(mq.prompt) && /^Feels:/.test(mk?.context?.mood?.feels ?? '') && mk.context.mood.when === 'yesterday' && /offTone/.test(mk.prompt) && /its tone did not fit/.test(uasks.filter((x) => x.model !== 'haiku')[1]?.prompt ?? ''), JSON.stringify({ text: p1?.text, cards: mcards.map((c) => [c.point, c.when]), mood: mk?.context?.mood }));
     checkSays = () => ({ leak: false });
     // A photo post: the scene line for C4 is kept with it.
     media = () => ({ images: true, portrait: true, body: false, places: [{ description: 'her apartment', activities: ['editing a BD'] }] });

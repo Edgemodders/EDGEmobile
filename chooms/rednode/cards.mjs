@@ -34,12 +34,22 @@ export function loadCards(dir, { story, roster }) {
 
 /**
  * A person's cards for a save: their `start` card, then the card of each story point the save
- * has passed (`passed`: point id -> game time), in the story's order. Each as { point, text }.
+ * has passed (`passed`: point id -> game time), in the order the save passed them, so the last
+ * card is where they are now even when side quests were played out of the story's order. Points
+ * passed at the same time keep the story's order; one with no time (0) counts as the earliest.
+ * Each as { point, text, at } (at: the game time, null for start or unknown).
  */
 export function cardsFor(cards, id, passed, story) {
   const own = cards.get(id);
   if (!own) return [];
-  const out = own.has('start') ? [{ point: 'start', text: own.get('start') }] : [];
-  for (const p of story.points) if (p.id in (passed ?? {}) && own.has(p.id)) out.push({ point: p.id, text: own.get(p.id) });
-  return out;
+  const out = [];
+  for (const p of story.points) if (p.id in (passed ?? {}) && own.has(p.id)) out.push({ point: p.id, text: own.get(p.id), at: Number(passed[p.id]) > 0 ? Number(passed[p.id]) : null });
+  out.sort((x, y) => (x.at ?? -Infinity) - (y.at ?? -Infinity) || 0);
+  return own.has('start') ? [{ point: 'start', text: own.get('start'), at: null }, ...out] : out;
+}
+
+/** A card's mood: its Feels and Posts lines, or all of it when it has neither. */
+export function moodOf(text) {
+  const lines = String(text).split('\n').filter((l) => /^(Feels|Posts):/.test(l.trim()));
+  return (lines.length ? lines.join(' ') : String(text)).trim();
 }

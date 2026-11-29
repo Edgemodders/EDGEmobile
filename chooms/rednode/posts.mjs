@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
-import { cardsFor } from './cards.mjs';
+import { cardsFor, moodOf } from './cards.mjs';
 import { forbiddenFor, leaks, spoilerWords } from './spoilers.mjs';
 import { Store, faceOnly, isOrg } from './store.mjs';
 
@@ -151,6 +151,13 @@ const VOICE = {
 };
 
 const STORY_RULE = "Nothing in the story has happened beyond what the cards in the context say; the last card is where they are now. Never mention people, places or events from later in Cyberpunk 2077's story, even ones you know.";
+
+// Their mood now (the user's ask, 2026-11-29): the newest card's Feels and Posts lines, softening
+// with the game time since; the second check holds a post to it as well.
+const MOOD_RULE = 'Their mood now is the last card\'s Feels and Posts lines; each card\'s "when" says how long ago, in game time, it happened. Within the last few days it sets the tone fully. As weeks pass it softens and other things come back into their posts, but it is never forgotten, and the post must never go against it: no jokes or cheer while they grieve, nothing carefree while they are afraid, unless that card allows it.';
+
+// How long ago, in game time, from seconds.
+const ago = (s) => (s < 86400 ? 'today' : s < 2 * 86400 ? 'yesterday' : s < 14 * 86400 ? `${Math.floor(s / 86400)} days ago` : s < 60 * 86400 ? `${Math.floor(s / (7 * 86400))} weeks ago` : `${Math.floor(s / (30 * 86400))} months ago`);
 const V_RULE = 'V is the player: a merc they know. Mention V only as their cards allow; most posts are about their own life, not about V.';
 
 const FIGHT_RULE = 'V fought them lately: "fightsWithV" in the context says when, where and how many of theirs V downed or killed. They may call it out, threaten payback, mourn their own or play it down, as this gang would. Unless their cards name V, to them V is only a merc.';
@@ -206,7 +213,6 @@ export class Poster {
   /** The fights V had with a gang in the last FIGHT_MEMORY, newest first, as the questions tell them. */
   fightsWith(gang) {
     const now = this.store.data?.now ?? 0;
-    const ago = (s) => (s < 86400 ? 'today' : s < 2 * 86400 ? 'yesterday' : `${Math.floor(s / 86400)} days ago`);
     return (this.store.data?.fights ?? [])
       .filter((f) => f.gang === gang && now - f.at <= FIGHT_MEMORY && Object.keys(f.people).length)
       .sort((a, b) => b.at - a.at)
@@ -255,13 +261,24 @@ export class Poster {
     return picked;
   }
 
+  #cards(a) {
+    return cardsFor(this.cards, a.id, this.passed(), this.story);
+  }
+
+  // Their mood now, for the second check: the last card's Feels and Posts, and when it happened.
+  #mood(a) {
+    const last = this.#cards(a).at(-1);
+    if (!last) return null;
+    return { feels: moodOf(last.text), when: last.point === 'start' ? 'before the story' : last.at == null ? 'some time ago' : ago(Math.max(0, this.store.data.now - last.at)) };
+  }
+
   // What a question says about the account: who they are, their cards for this save, their last posts.
   #about(a) {
     const s = this.store;
     const story = s.data.story;
     const out = {
       account: { name: a.name, handle: `@${a.handle}`, is: KIND_WORDS[a.kind] ?? 'a person', tag: a.tag ?? null, bio: a.bio ?? '', home: a.home ?? null, districts: a.districts },
-      cards: cardsFor(this.cards, a.id, this.passed(), this.story).map(({ point, text }) => ({ point, text })),
+      cards: this.#cards(a).map(({ point, text, at }) => ({ point, when: point === 'start' ? 'before the story' : at == null ? 'some time ago' : ago(Math.max(0, s.data.now - at)), text })),
       theirRecentPosts: s.data.posts.filter((p) => p.by === a.id).sort((x, y) => y.at - x.at).slice(0, 3).map((p) => p.text),
       now: { district: this.where.district, area: this.where.area, time: this.where.time, day: this.where.day },
     };
@@ -336,15 +353,21 @@ export class Poster {
     return { text: String(res?.text ?? ''), cost };
   }
 
-  // The second check: a cheap model reads the text against the story points passed and not.
+  // The second check: a cheap model reads the text against the story points passed and not, and
+  // against their mood now (the last card's Feels and Posts, and how long ago it came).
   async #check(a, text) {
     const passed = this.passed();
     const done = this.story.points.filter((p) => p.id in passed).map((p) => p.note);
     const notYet = this.story.points.filter((p) => !(p.id in passed)).map((p) => p.note);
-    const prompt = `Check one post on Chooms!, a social feed in Cyberpunk 2077's Night City, for spoilers. It is by ${a.name}. The player's story has reached only the points in "done"; those in "notYet" have not happened. Does the post mention, hint at or depend on anything that has not happened yet, or that ${a.name} could not know by now? Public facts about Night City are fine. Answer only with JSON: {"leak": true or false, "why": "a few words"}.`;
-    const res = await this.#ask(prompt, { post: text, by: a.name, done, notYet }, 'haiku', { capped: false });
+    const mood = this.#mood(a);
+    const prompt = [
+      `Check one post on Chooms!, a social feed in Cyberpunk 2077's Night City, for spoilers. It is by ${a.name}. The player's story has reached only the points in "done"; those in "notYet" have not happened. Does the post mention, hint at or depend on anything that has not happened yet, or that ${a.name} could not know by now? Public facts about Night City are fine.`,
+      mood ? `Also: "mood" is how ${a.name} feels now and how they post, from something that happened "when" in game time. Is the post's tone plainly against it, such as a joke or cheer while they grieve? A mood from weeks ago may have softened; only a plain clash counts.` : '',
+      'Answer only with JSON: {"leak": true or false, "offTone": true or false, "why": "a few words"}.',
+    ].filter(Boolean).join(' ');
+    const res = await this.#ask(prompt, { post: text, by: a.name, done, notYet, ...(mood ? { mood } : {}) }, 'haiku', { capped: false });
     const o = parseAnswer(res.text);
-    return { leak: o?.leak === true, why: String(o?.why ?? '').slice(0, 120), cost: res.cost };
+    return { leak: o?.leak === true, offTone: !!mood && o?.offTone === true, why: String(o?.why ?? '').slice(0, 120), cost: res.cost };
   }
 
   // Asks, checks, and asks once more if the answer is thrown away. Returns { answer, cost, why }.
@@ -374,6 +397,11 @@ export class Poster {
           this.log(`${a.name}: an answer thrown away by the check: ${chk.why}`);
           continue;
         }
+        if (chk.offTone) {
+          why = `its tone did not fit how they feel now: ${chk.why}`;
+          this.log(`${a.name}: an answer thrown away by the check, off their mood: ${chk.why}`);
+          continue;
+        }
       }
       return { answer: ans, cost, why: '' };
     }
@@ -388,6 +416,7 @@ export class Poster {
       `Write one new post for Chooms!, Night City's social feed in 2077, as ${a.name} (@${a.handle}), ${KIND_WORDS[a.kind] ?? 'a person'}. Who they are and what they know is in the context: their knowledge cards, in the story's order.`,
       `${this.#voice(a)} Short: one to three sentences, under 280 characters. No hashtags or emoji unless they would use them. Do not repeat their recent posts. It is ${this.where.time ?? 'some time'} in ${this.where.area ? `${this.where.area}, ` : ''}${this.where.district ?? 'Night City'}; the post may fit the hour, but need not be about the place.`,
       STORY_RULE,
+      MOOD_RULE,
       isOrg(a) ? '' : V_RULE,
       a.kind === 'gang' && this.fightsWith(a.id).length ? FIGHT_RULE : '',
       photo.kind === 'text'
@@ -426,6 +455,7 @@ export class Poster {
       toV ? 'V wrote the last comment, or the post: answer V.' : '',
       `${this.#voice(a)} One or two short sentences, under 200 characters.`,
       STORY_RULE,
+      MOOD_RULE,
       isOrg(a) ? '' : V_RULE,
       'Answer only with JSON: {"text": "the comment"}.',
     ].filter(Boolean);
