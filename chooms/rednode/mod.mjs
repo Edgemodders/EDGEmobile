@@ -10,7 +10,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { cardsFor, loadCards } from './cards.mjs';
 import { readStory } from './journal.mjs';
 import { DISTRICTS, Ledger, Poster, grownLikes, placeName } from './posts.mjs';
-import { Store, faceOnly, isOrg } from './store.mjs';
+import { Store, faceOnly, isOrg, onlyV, portraitOnly } from './store.mjs';
 
 const roster = JSON.parse(readFileSync(join(pkg.dir, 'roster.json'), 'utf8')).accounts;
 const seed = JSON.parse(readFileSync(join(pkg.dir, 'seed.json'), 'utf8'));
@@ -55,6 +55,9 @@ const DEFAULTS = {
   // The fewest game days between two photos of a person at their places (selfies and activities),
   // so they do not seem to fast travel around the city; and never the same place twice running.
   placeGapDays: 1,
+  // Johnny Silverhand, from the relic point: his chance each check to comment (one at most), and
+  // to answer a new post of V's. Only V sees what he says.
+  johnnyChance: 25,
 };
 let settings = { general: { ...DEFAULTS }, people: {} };
 try {
@@ -413,6 +416,10 @@ async function postNow(who) {
     return;
   }
   const out = await runCheck({ force: true, who });
+  if (who && who === poster.johnny?.id) {
+    channel.post({ type: out.comments ? 'note' : 'error', text: out.comments ? 'Johnny commented: open Chooms! on the phone.' : out.stopped ? statusLine() : 'Johnny said nothing: no post of the last game day in V\'s feed is left for him, or see the log.' });
+    return;
+  }
   const text = out.posts ? `${out.posts} new post${out.posts === 1 ? '' : 's'}: open Chooms! on the phone.` : out.stopped ? statusLine() : who ? `${byId.get(who)?.name ?? who} did not post: see the log.` : 'No one may post here now: see the log.';
   channel.post({ type: out.posts ? 'note' : 'error', text });
 }
@@ -446,7 +453,8 @@ function postingState() {
     spent: ledger.today,
     cap: settings.general.dailyCapUsd,
     district: lastWhere?.district ?? null,
-    who: [...c.people, ...c.corps, ...c.gangs].map((a) => ({ id: a.id, name: a.name, kind: a.kind })),
+    // Johnny never posts: Post now with him picked makes him comment.
+    who: [...c.people, ...c.corps, ...c.gangs, ...(poster.johnnyCanTalk() ? [{ ...poster.johnny, name: `${poster.johnny.name} (a comment only V sees)` }] : [])].map((a) => ({ id: a.id, name: a.name, kind: a.kind })),
     log: ledger.log.slice(0, 20).map((e) => ({ ...e, name: name(e.who) })),
   };
 }
@@ -476,7 +484,10 @@ function ago(at) {
 const vFans = () => 40 + 300 * PEOPLE.filter((a) => store.known(a.id) && store.relation(a.id).followsV).length;
 const grown = (item, comment = false) => grownLikes(item, { now: store.data.now, account: byId.get(item.by), vFans: item.by === 'v' ? vFans() : 0, comment });
 
+// Johnny's comments (onlyV): marked so the app sets them apart, with no likes; no one else sees them.
+const isJohnny = (c) => onlyV(byId.get(c.by));
 function commentView(c) {
+  if (isJohnny(c)) return { id: c.id, by: author(c.by), ago: ago(c.at), text: c.text, onlyV: true };
   return { id: c.id, by: author(c.by), ago: ago(c.at), text: c.text, likes: c.likes + grown(c, true) + (c.liked ? 1 : 0), liked: !!c.liked };
 }
 
@@ -489,7 +500,7 @@ function postView(p, full = false) {
     image: p.image ? { $media: p.image.file, alt: p.image.alt ?? '' } : null,
     likes: p.likes + grown(p) + (p.liked ? 1 : 0),
     liked: !!p.liked,
-    comments: p.comments.length,
+    comments: p.comments.filter((c) => !isJohnny(c)).length, // never counted
     ...(full ? { commentList: p.comments.map(commentView) } : {}),
   };
 }
@@ -527,7 +538,8 @@ function feed() {
 
 function profile(id) {
   if (id === 'v') return me();
-  if (!store.known(id)) throw new Error('No such account.');
+  // Johnny has no public account: no one in Night City knows he is in V's head.
+  if (!store.known(id) || onlyV(byId.get(id))) throw new Error('No such account.');
   const a = byId.get(id);
   const posts = store.data.posts.filter((p) => p.by === id).sort(newestFirst);
   return { account: { ...author(id), bio: a.bio ?? '', home: a.home ?? null }, relation: relationView(id), posts: posts.slice(0, 30).map((p) => postView(p)), postCount: posts.length };
@@ -566,6 +578,7 @@ const ORDER = (a) => (a.kind === 'gang' ? 2 : a.kind === 'corp' ? 1 : 0);
 function search(q) {
   const term = String(q ?? '').trim().toLowerCase().slice(0, 40);
   const results = known()
+    .filter((a) => !onlyV(a))
     .filter((a) => !term || a.name.toLowerCase().includes(term) || a.handle.toLowerCase().includes(term))
     .sort((a, b) => ORDER(a) - ORDER(b) || a.name.localeCompare(b.name))
     .map((a) => author(a.id));
@@ -617,6 +630,8 @@ export function answer(call, args) {
       changed();
       return post(a);
     case 'likeComment':
+      // Johnny's comments are never liked.
+      if (store.data.posts.find((x) => x.id === a)?.comments.some((x) => x.id === b && isJohnny(x))) throw new Error('No such comment.');
       store.likeComment(a, b, c);
       changed();
       return post(a);
@@ -802,6 +817,7 @@ function personState(id) {
     body: preview(p.body),
     defaults: !!content.people?.[id],
     faceOnly: faceOnly(byId.get(id)),
+    engram: onlyV(byId.get(id)),
     settings: p.settings.map((s) => ({ description: s.description, activities: s.activities.join('\n'), image: preview(s.file) })),
   };
 }
@@ -810,7 +826,7 @@ function removeFile(rel) {
   if (rel) rmSync(join(pkg.dataDir, rel), { force: true });
 }
 
-const NUMBERS = { everyMinutes: [1, 240], peopleChance: [0, 100], corpChance: [0, 100], gangChance: [0, 100], maxPerCheck: [0, 10], maxCommentsPerCheck: [0, 10], weightText: [0, 100], weightSelfie: [0, 100], weightActivity: [0, 100], dailyCapUsd: [0, 100], placeGapDays: [0, 14] };
+const NUMBERS = { everyMinutes: [1, 240], peopleChance: [0, 100], corpChance: [0, 100], gangChance: [0, 100], maxPerCheck: [0, 10], maxCommentsPerCheck: [0, 10], weightText: [0, 100], weightSelfie: [0, 100], weightActivity: [0, 100], dailyCapUsd: [0, 100], placeGapDays: [0, 14], johnnyChance: [0, 100] };
 
 channel.on((m) => {
   const id = m?.person;
@@ -883,8 +899,8 @@ channel.on((m) => {
       // an image picked in the window, already made smaller there. folder is where it came from,
       // so the picker opens there next time.
       if (!p || !KINDS.includes(m.kind) || typeof m.chunk !== 'string') break;
-      // Delamain has only his portrait (faceOnly).
-      if (m.kind !== 'portrait' && faceOnly(byId.get(id))) break;
+      // Delamain and Johnny have only a portrait (portraitOnly).
+      if (m.kind !== 'portrait' && portraitOnly(byId.get(id))) break;
       let u = uploads.get(m.upload);
       if (!u) uploads.set(m.upload, (u = { person: id, kind: m.kind, chunks: [], got: 0, n: m.n, folder: m.folder, name: m.name }));
       u.chunks[m.i] = Buffer.from(m.chunk, 'base64');

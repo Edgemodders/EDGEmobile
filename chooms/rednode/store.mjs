@@ -12,6 +12,16 @@ export const isOrg = (a) => a?.kind === 'corp' || a?.kind === 'gang';
 /** Delamain: an AI whose only body is the face on his cabs' screens. He has a portrait and no body image or places; his photos are that face, changed to fit the post. */
 export const faceOnly = (a) => a?.kind === 'delamain';
 
+/**
+ * Johnny Silverhand's engram, on the chip in V's head (from the `relic` story point). No one in
+ * Night City knows he is there: no public account, no posts, no images, no follows or requests.
+ * He comments only to V, and only V sees it; no one else counts, likes, reads or answers it.
+ */
+export const onlyV = (a) => a?.kind === 'engram';
+
+/** Accounts with a portrait and nothing else of a person's images: Delamain and Johnny. */
+export const portraitOnly = (a) => faceOnly(a) || onlyV(a);
+
 const MAX_TEXT = 500;
 
 // A value that can change back and forth (a follow, a like, a request): its value before any
@@ -191,7 +201,7 @@ export class Store {
   }
 
   follow(id, on) {
-    if (!this.known(id)) throw new Error('No such account.');
+    if (!this.known(id) || onlyV(this.roster.get(id))) throw new Error('No such account.');
     const r = this.relation(id);
     if (r.follows === !!on) return false;
     stamp(r, 'follows', !!on, this.data.now);

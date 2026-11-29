@@ -15,6 +15,8 @@ A corporation or gang has a folder too, with one image: `portrait.png`, its prof
 
 Delamain is an AI, so his folder has only `portrait.png`: his face as his cabs' screens show it. He has no body image or places. His photos are that face, its look changed to fit what he posts.
 
+Johnny Silverhand never posts and has no photos, so his folder has only `portrait.png`: his picture beside his comments, which only V sees.
+
 PNG, JPG and WebP all work. A place's `.md` looks like this:
 
 ```markdown
@@ -48,6 +50,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Viktor Vektor](viktor/README.md) | — | — | 0 | 2 |
 | [Misty Olszewski](misty/README.md) | — | — | 0 | 2 |
 | [Delamain](delamain/README.md) | — | not needed (an AI) | not needed | 0 |
+| [Johnny Silverhand](johnny/README.md) | — | not needed (never posts) | not needed | 0 |
 | [Rogue Amendiares](rogue/README.md) | — | — | 0 | 2 |
 | [Regina Jones](regina/README.md) | — | — | 0 | 2 |
 | [Wakako Okada](wakako/README.md) | — | — | 0 | 2 |

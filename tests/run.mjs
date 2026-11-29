@@ -883,7 +883,7 @@ if (mode === 'apps') {
   // The cards themselves (chooms/rednode/cards/): every file a person, every heading start or a
   // story point; a save's cards in the story's order; a typo stops the load.
   {
-    const { loadCards, cardsFor } = await import(pathToFileURL(join(REPO, 'chooms', 'rednode', 'cards.mjs')).href);
+    const { loadCards, cardsFor, moodOf } = await import(pathToFileURL(join(REPO, 'chooms', 'rednode', 'cards.mjs')).href);
     const storyJ = JSON.parse(readFileSync(join(REPO, 'chooms', 'rednode', 'story.json'), 'utf8'));
     const rosterJ = JSON.parse(readFileSync(join(REPO, 'chooms', 'rednode', 'roster.json'), 'utf8')).accounts;
     let real = null;
@@ -1116,6 +1116,42 @@ if (mode === 'apps') {
     const kinds = ['"chooms" must ask for the agent permission: "permissions": ["agent"] in its rednode-app.json', 'The player has not allowed this package to ask the assistant yet. They can allow it in the launcher or the Mod Manager.', 'No assistant is running. Install REDagent and switch it on.', 'This mod has reached its daily limit of $0.25 in REDagent.', 'The player has paused this mod in REDagent.', 'The assistant did not answer within 5 minutes.'].map(P.problemOf);
     check('  REDnode\'s and REDagent\'s refusals each name what is wrong', kinds.join() === 'not-allowed,not-allowed,no-agent,agent-cap,agent-paused,error', kinds.join());
     check('  an answer in a sentence or a code block is still read', P.parseAnswer('Sure!\n```json\n{"text": "hi"}\n```')?.text === 'hi' && P.parseAnswer('no json') === null);
+
+    // Johnny Silverhand (the user's rule, 2026-11-29): in from relic; never posts; comments under
+    // V's posts and others' in V's feed, which only V sees and no one else reads or answers.
+    const jn = rosterJ.find((a) => a.id === 'johnny');
+    G.johnnyChance = 100;
+    const beforeRelic = poster.johnnyCanTalk();
+    ust.setStory({ ...ust.data.story, points: { partners: 252000, heist: 300000, relic: 320000 }, met: [...ust.data.story.met, 'johnny'] });
+    const jcards = real ? cardsFor(real, 'johnny', ust.data.story.points, storyJ).map((c) => c.point).join() : '';
+    check('Johnny: his cards from relic, Says read as his mood; met, he still never posts', jn?.kind === 'engram' && !beforeRelic && poster.johnnyCanTalk() && jcards === 'start,relic' && /Says:/.test(moodOf(real?.get('johnny')?.get('relic') ?? '')) && !ids(poster.candidates('Watson').people).includes('johnny') && !poster.pick('Watson', { who: 'johnny' }).length, `${beforeRelic} ${jcards} ${ids(poster.candidates('Watson').people)}`);
+    const jvp = ust.newPost('Long night. Heading home.');
+    G.secondCheck = false;
+    uasks.length = 0;
+    answers = [JSON.stringify({ text: 'Home. Like you have one. Keep walking, merc.' })];
+    const jmade = await poster.johnnyComments({ force: true });
+    const jcm = jvp.comments.at(-1);
+    const jq = uasks.find((x) => x.model !== 'haiku');
+    check("  his comment: under V's own post, marked only V, asked with his rule (the future never), his own recent comments, and the second check even with it off", jmade === 1 && jcm?.by === 'johnny' && jcm.onlyV === true && /The future: never/.test(jq?.prompt ?? '') && /Only V sees it/.test(jq.prompt) && Array.isArray(jq.context.theirRecentComments) && !('theirRecentPosts' in jq.context) && uasks.some((x) => x.model === 'haiku' && /how the story ends/.test(x.prompt)), JSON.stringify({ jmade, jcm, models: uasks.map((x) => x.model) }));
+    uasks.length = 0;
+    answers = [JSON.stringify({ text: 'Get home safe, V.' })];
+    await poster.comment(rosterJ.find((a) => a.id === 'judy'), jvp);
+    const oq = uasks.find((x) => x.model !== 'haiku');
+    check("  no one else reads it: Judy's question on that post leaves it out; it gathers no likes", !!oq && !oq.context.comments.some((c) => c.by === 'Johnny Silverhand') && P.grownLikes(jcm, { now: ust.data.now + 86400, account: jn, vFans: 0, comment: true }) === 0, JSON.stringify(oq?.context?.comments));
+    ust.npcComment(jvp.id, 'johnny', 'Still here, by the way.', { onlyV: true });
+    ust.comment(jvp.id, 'Shut up, Johnny.');
+    poster.onV({ post: jvp.id });
+    const queued = poster.replies.filter((r) => r.post === jvp.id).map((r) => r.by).join();
+    answers = [JSON.stringify({ text: 'Make me.' })];
+    await poster.tick();
+    check('  V answers him: Johnny alone answers back, only V sees it', queued === 'johnny' && jvp.comments.at(-1)?.by === 'johnny' && jvp.comments.at(-1).toV && jvp.comments.at(-1).onlyV, `${queued} ${JSON.stringify(jvp.comments.at(-1))}`);
+    G.johnnyChance = 0;
+    const silent = poster.johnnyCanTalk() || (await poster.johnnyComments({ force: true }));
+    check('  his chance at 0: he says nothing', !silent);
+    G.secondCheck = true;
+    const allPassed = Object.fromEntries(storyJ.points.map((p) => [p.id, 1]));
+    const endWords = SP.forbiddenFor(poster.words, allPassed);
+    check('the words no story point reaches (Mikoshi): never sayable, even with every point passed', SP.leaks('Meet me at Mikoshi.', endWords).includes('Mikoshi') && !endWords.has('Takemura'), [...endWords].join(' '));
   }
   const jc0 = H.journalCalls;
   // A late save: the heist done (Jackie dies), Jackie's second contact, Hanako and Vik met, Kerry not (yet).
@@ -1132,7 +1168,7 @@ if (mode === 'apps') {
   await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
   check('  a read is a few hundred calls, not thousands', H.journalCalls - jc0 < 500 && c2logs.some((x) => x.startsWith('The story: corpo, feminine, 5 of')), `${H.journalCalls - jc0} calls; ${c2logs.filter((x) => x.startsWith('The story')).join(' | ')}`);
   ws = await winMsg({ type: 'hello' }, (m) => m.type === 'state');
-  check('a late save: more story points (done, and started even when failed), Jackie gone', ws?.story?.points === 5 && ws.story.gone.join() === 'Jackie Welles' && ws.story.met.includes('Hanako Arasaka') && ws.story.met.includes('Viktor Vektor') && !ws.story.met.includes('Kerry Eurodyne'), JSON.stringify(ws?.story));
+  check('a late save: more story points (done, and started even when failed), Jackie gone, Johnny in V\'s head (relic passed)', ws?.story?.points === 5 && ws.story.gone.join() === 'Jackie Welles' && ws.story.met.includes('Hanako Arasaka') && ws.story.met.includes('Viktor Vektor') && ws.story.met.includes('Johnny Silverhand') && !ws.story.met.includes('Kerry Eurodyne'), JSON.stringify(ws?.story));
   f = await callApp('feed');
   check('  Jackie leaves the chooms strip; Vik joins You Might Already Know', !f.chooms.some((a) => a.id === 'jackie') && f.suggestions.some((a) => a.id === 'viktor') && !f.suggestions.some((a) => a.id === 'jackie'), `${f.chooms.map((a) => a.id)} | ${f.suggestions.map((a) => a.id)}`);
   p = await callApp('profile', 'jackie');
@@ -1364,6 +1400,36 @@ if (mode === 'apps') {
   const tcp = f.posts.find((x) => x.by.id === 'tygerclaws');
   const mp = f.posts.find((x) => x.by.kind === 'gang' && x.by.id !== 'tygerclaws') ?? { by: { avatar: null } };
   check('  a gang with a bundled profile picture shows it; others keep their initials', /^\/media\//.test(tcp?.by.avatar?.url ?? '') && !mp.by.avatar, JSON.stringify(tcp?.by));
+
+  // Johnny Silverhand in the package: a save past relic (Playing for Time). Post now makes him
+  // comment under V's post, shown apart, never counted or liked; V answers him and he alone
+  // answers back; he has no profile and no search result.
+  ws = await switchTo(pid, { ...early, entries: { ...early.entries, 'quests/main_quest/prologue/q005_heist': { state: 'Succeeded', at: 1029600 }, 'quests/main_quest/act_01/q101_resurrection': { state: 'Succeeded', at: 1625295 } } });
+  H.chan.chooms.toMod({ type: 'general', values: { johnnyChance: 0 } });
+  const vpost = await callApp('newPost', 'Johnny test: back at the megabuilding.');
+  // The first answer from those who follow V comes on the mod's next tick; a second one waits 15 s more.
+  for (let i = 0; i < 40 && !(await callApp('post', vpost.id)).commentList.length; i++) await wait(250);
+  H.chan.chooms.toMod({ type: 'general', values: { johnnyChance: 100 } });
+  const pst = await winWait({ type: 'hello' }, (m) => m.type === 'posting');
+  H.asks.length = 0;
+  wm = await winWait({ type: 'post-now', who: 'johnny' }, said);
+  pv = await callApp('post', vpost.id);
+  const jcv = pv.commentList.find((c) => c.onlyV);
+  check("Johnny in the package: met at relic; Post now makes him comment under V's post, shown apart, not counted, with no likes", ws?.story?.met.includes('Johnny Silverhand') && pst?.who.some((a) => a.id === 'johnny') && wm?.type === 'note' && jcv?.by.id === 'johnny' && !('likes' in jcv) && pv.comments === pv.commentList.length - 1 && H.asks.some((x) => x.model === 'haiku'), JSON.stringify({ wm: wm?.text, comments: pv?.comments, list: pv?.commentList?.map((c) => [c.by.id, !!c.onlyV]) }));
+  await callApp('comment', vpost.id, 'Nobody asked you, Johnny.');
+  let after = [];
+  for (let i = 0; i < 40; i++) {
+    pv = await callApp('post', vpost.id);
+    after = pv.commentList.slice(pv.commentList.findLastIndex((c) => c.by.id === 'v') + 1);
+    if (after.length) break;
+    await wait(250);
+  }
+  const likeFail = jcv ? await callApp('likeComment', vpost.id, jcv.id, true).then(() => null, (e) => e.message) : null;
+  const profFail = await callApp('profile', 'johnny').then(() => null, (e) => e.message);
+  s = await callApp('search', 'john');
+  const jperson = await winWait({ type: 'person', person: 'johnny' }, (m) => m.type === 'person' && m.id === 'johnny');
+  check('  V answers him: he alone answers back; his comments cannot be liked; no profile, no search result; in the settings window, a portrait only', after.length === 1 && after[0].onlyV && likeFail === 'No such comment.' && profFail === 'No such account.' && !s.results.some((a) => a.id === 'johnny') && jperson?.engram === true, JSON.stringify({ after: after.map((c) => c.by.id), likeFail, profFail, search: s.results.map((a) => a.id) }));
+  H.chan.chooms.toMod({ type: 'general', values: { johnnyChance: 25 } });
 
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed.`);
   process.exit(results.every(Boolean) ? 0 : 1);

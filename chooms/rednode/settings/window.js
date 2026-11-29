@@ -5,7 +5,7 @@
 
 const { channel } = await import('rednode');
 const $ = (id) => document.getElementById(id);
-const SLIDERS = ['everyMinutes', 'peopleChance', 'corpChance', 'gangChance', 'maxPerCheck', 'maxCommentsPerCheck', 'weightText', 'weightSelfie', 'weightActivity', 'placeGapDays'];
+const SLIDERS = ['everyMinutes', 'peopleChance', 'corpChance', 'gangChance', 'maxPerCheck', 'maxCommentsPerCheck', 'weightText', 'weightSelfie', 'weightActivity', 'placeGapDays', 'johnnyChance'];
 
 let people = [];
 let current = null;
@@ -121,7 +121,7 @@ $('dailyCapUsd').addEventListener('change', () => setGeneral('dailyCapUsd', Numb
 
 // --- People ----------------------------------------------------------------------------------
 
-const KIND = { cast: '', delamain: '', figure: 'story' };
+const KIND = { cast: '', delamain: '', figure: 'story', engram: "in V's head" };
 function drawList() {
   const list = $('peopleList');
   list.replaceChildren(
@@ -168,6 +168,14 @@ function drawPerson(p) {
     q('.bodyPanel').style.display = 'none';
     q('.placesPanel').style.display = 'none';
     q('.portraitNote').textContent = 'His face as his cabs\' screens show it. It is his picture in the app; he has no body or places, so his photos are this face, its look changed to fit what he posts.';
+  }
+  // Johnny never posts and never has photos: his portrait is only his picture beside his comments.
+  if (p.engram) {
+    q('.pOn').setAttribute('label', 'Comments on Chooms! (only V sees them)');
+    q('.pImages').style.display = 'none';
+    q('.bodyPanel').style.display = 'none';
+    q('.placesPanel').style.display = 'none';
+    q('.portraitNote').textContent = 'His picture beside his comments, which only V sees. He never posts and has no photos.';
   }
 
   // Back to the pictures and places Chooms! comes with: a second press within a few seconds.

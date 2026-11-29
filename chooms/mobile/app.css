@@ -86,6 +86,11 @@ textarea.field-text { flex: 1; height: 140px; padding: 12px; resize: none; line-
 .clike { flex: none; align-self: center; display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-width: 44px; min-height: 44px; padding: 0; background: none; border: 0; cursor: pointer; font-family: var(--font-mono); font-size: 11px; color: var(--ink-dim); }
 .clike svg { width: 18px; height: 18px; }
 .clike[aria-pressed="true"] { color: var(--red); }
+/* Johnny Silverhand's comments: only V sees them. Set apart in the theme's cyan, in italics, with a mark. */
+.comment.only-v { margin: 4px 0; padding: 12px 12px 12px 10px; border-left: 2px solid var(--cyan); background: color-mix(in srgb, var(--cyan) 6%, transparent); }
+.comment.only-v .name { color: var(--cyan); }
+.comment.only-v p { font-style: italic; color: var(--cyan); }
+.only-v-mark { margin-top: 4px; font-family: var(--font-mono); font-size: 11px; line-height: 14px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
 
 /* Strips of people: chooms, You Might Already Know */
 .strip { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 4px; }

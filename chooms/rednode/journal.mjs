@@ -83,7 +83,8 @@ export async function readStory({ api, game, story, roster }) {
   for (const a of roster) {
     const g = a.game;
     if (!g) continue;
-    if (g.codex?.some((id) => codex.has(id)) || g.contacts?.some((id) => contacts.has(id))) met.push(a.id);
+    // Met: a codex entry or a contact, or (Johnny) a story point passed.
+    if (g.codex?.some((id) => codex.has(id)) || g.contacts?.some((id) => contacts.has(id)) || (g.point && g.point in points)) met.push(a.id);
     if (g.dead?.some((d) => (d.contact && contacts.has(d.contact)) || (d.point && d.point in points))) dead.push(a.id);
   }
   return { lifepath, body, points, met, dead, calls, ms: Date.now() - t0 };

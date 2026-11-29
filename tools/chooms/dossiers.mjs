@@ -62,7 +62,9 @@ const roster = JSON.parse(readFileSync(join(repo, 'chooms', 'rednode', 'roster.j
 const isOrg = (a) => a.kind === 'corp' || a.kind === 'gang';
 // Delamain, an AI: only his face on his cabs' screens, no body or places (chooms/rednode/store.mjs, faceOnly).
 const faceOnly = (a) => a.kind === 'delamain';
-const portraitOnly = (a) => isOrg(a) || faceOnly(a);
+// Johnny Silverhand's engram: a portrait beside his comments, which only V sees; he never posts (store.mjs, onlyV).
+const onlyV = (a) => a.kind === 'engram';
+const portraitOnly = (a) => isOrg(a) || faceOnly(a) || onlyV(a);
 const errors = [];
 const notes = [];
 const rel = (p) => relative(root, p).split('\\').join('/');
@@ -146,6 +148,7 @@ for (const a of roster) {
   for (const p of status.places) if (!p.description) errors.push(`${a.id}/places/${p.name}.md: no line describing the place`);
   if (isOrg(a) && (status.body || names.length)) errors.push(`${a.id}/: a ${a.kind === 'gang' ? 'gang' : 'corporation'} has only a profile picture (portrait.png); no body image or places`);
   if (faceOnly(a) && (status.body || names.length)) errors.push(`${a.id}/: ${a.name} is an AI with only his face (portrait.png); no body image or places`);
+  if (onlyV(a) && (status.body || names.length)) errors.push(`${a.id}/: ${a.name} never posts or has photos: only a portrait (portrait.png); no body image or places`);
 
   // content/: the images by their hash, and the lines.
   if (build) {
@@ -170,7 +173,7 @@ for (const a of roster) {
     '<!-- checklist: written by tools/chooms/dossiers.mjs -->',
     '## Checklist',
     '',
-    `- [${status.portrait ? 'x' : ' '}] ${faceOnly(a) ? 'Portrait' : 'Profile picture'}${status.portrait ? `: \`${rel(status.portrait).split('/').pop()}\`` : ' (`portrait.png`)'}`,
+    `- [${status.portrait ? 'x' : ' '}] ${faceOnly(a) || onlyV(a) ? 'Portrait' : 'Profile picture'}${status.portrait ? `: \`${rel(status.portrait).split('/').pop()}\`` : ' (`portrait.png`)'}`,
     '<!-- /checklist -->',
   ].join('\n') : [
     '<!-- checklist: written by tools/chooms/dossiers.mjs -->',
@@ -186,6 +189,8 @@ for (const a of roster) {
     ? readFileSync(readme, 'utf8')
     : faceOnly(a)
     ? `# ${a.name}\n\n${a.tag ? `${a.tag}, ` : ''}${a.home ?? ''}. ${a.bio ?? ''}\n\n- **Portrait:** ${a.name}'s face as his cabs' screens show it, filling a square. It is his picture in the app.\n\n${a.name} is an AI: he has no body image or places. His photos are this face, its look changed to fit what he posts.\n\n<!-- checklist --><!-- /checklist -->\n`
+    : onlyV(a)
+    ? `# ${a.name}\n\nThe engram on the chip in V's head, from Playing for Time on.\n\n- **Portrait:** ${a.name}'s face, shoulders up, filling a square. It is his picture beside his comments, which only V sees.\n\nHe never posts and has no photos: no body image or places.\n\n<!-- checklist --><!-- /checklist -->\n`
     : isOrg(a)
     ? `# ${a.name}\n\n${a.tag ?? ''}${a.districts?.length ? ` in ${a.districts.join(', ')}` : ''}. ${a.bio ?? ''}\n\n- **Profile picture:** ${a.name}'s picture in the app, beside each of its posts and on its profile, shown in a circle. ${a.kind === 'gang' ? 'Their tag or graffiti on a wall, or one of their own in their colours' : 'Its logo on a building, a sign or a screen'}, from photo mode, filling a square. Save it here as \`portrait.png\`.\n\nA ${a.kind === 'gang' ? 'gang' : 'corporation'} has no body image or places: its posts are text.\n\n<!-- checklist --><!-- /checklist -->\n`
     : `# ${a.name}\n\n${a.tag ? `${a.tag}, ` : ''}${a.home ?? ''}. ${a.bio ?? ''}\n\n- **Portrait:** ${a.name}'s face, shoulders up, in good light. It is their picture in the app.\n- **Body:** ${a.name} head to toe, standing, on a plain background if you can. Used for photos of them doing something.\n- **Places:** where photos of them are taken. Each is an image in \`places/\` with a \`.md\` of the same name beside it.\n\n<!-- checklist --><!-- /checklist -->\n`;
@@ -193,6 +198,7 @@ for (const a of roster) {
   if (!dry && next !== text) writeFileSync(readme, next);
   if (isOrg(a)) orgRows.push(`| [${a.name}](${a.id}/README.md) | ${a.kind === 'gang' ? 'Gang' : 'Corporation'} | ${status.portrait ? 'yes' : '—'} |`);
   else if (faceOnly(a)) rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | not needed (an AI) | not needed | 0 |`);
+  else if (onlyV(a)) rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | not needed (never posts) | not needed | 0 |`);
   else rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | ${status.body ? 'yes' : '—'} | ${status.places.length} | ${status.toTake.length} |`);
 }
 

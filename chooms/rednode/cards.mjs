@@ -48,8 +48,8 @@ export function cardsFor(cards, id, passed, story) {
   return own.has('start') ? [{ point: 'start', text: own.get('start'), at: null }, ...out] : out;
 }
 
-/** A card's mood: its Feels and Posts lines, or all of it when it has neither. */
+/** A card's mood: its Feels and Posts lines (Says for Johnny, who only comments), or all of it when it has none. */
 export function moodOf(text) {
-  const lines = String(text).split('\n').filter((l) => /^(Feels|Posts):/.test(l.trim()));
+  const lines = String(text).split('\n').filter((l) => /^(Feels|Posts|Says):/.test(l.trim()));
   return (lines.length ? lines.join(' ') : String(text)).trim();
 }

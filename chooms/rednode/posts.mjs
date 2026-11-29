@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { cardsFor, moodOf } from './cards.mjs';
 import { forbiddenFor, leaks, spoilerWords } from './spoilers.mjs';
-import { Store, faceOnly, isOrg } from './store.mjs';
+import { Store, faceOnly, isOrg, onlyV } from './store.mjs';
 
 /** How long a gang remembers a fight with V, in game seconds: three game days. */
 export const FIGHT_MEMORY = 3 * 86400;
@@ -75,7 +75,7 @@ const RISE = 4 * 3600; // game seconds
 
 /** The likes a post (or, with `comment`, a comment) has gathered by game time `now`. */
 export function grownLikes(item, { now, account, vFans, comment = false }) {
-  if (item.seed || (!item.gen && item.by !== 'v')) return 0;
+  if (item.seed || (!item.gen && item.by !== 'v') || onlyV(account)) return 0;
   const fans = item.by === 'v' ? vFans : fansOf(account);
   const age = Math.max(0, now - item.at);
   return Math.round(fans * (comment ? 0.002 : 0.03) * share(item.id) * (1 - Math.exp(-age / RISE)));
@@ -142,10 +142,11 @@ export class Stop extends Error {
 
 // --- The questions --------------------------------------------------------------------------
 
-const KIND_WORDS = { cast: 'a person', figure: 'a person', delamain: "the AI that runs the Delamain cab company", corp: 'a corporation', gang: 'a gang' };
+const KIND_WORDS = { cast: 'a person', figure: 'a person', delamain: "the AI that runs the Delamain cab company", engram: "Johnny Silverhand's engram, on the chip in V's head", corp: 'a corporation', gang: 'a gang' };
 
 const VOICE = {
   person: 'Write in their own voice, as they would post it.',
+  engram: "Write as Johnny Silverhand himself: the rockerboy's engram on the chip in V's head. He sees and hears everything V does, and only V can see or hear him; no one in Night City knows he is there. So he talks to V, never to anyone else, even under someone else's post. Rough, sarcastic, quick to swear, never polite.",
   corp: "Write as the corporation's official account, in its public voice. It knows nothing about V.",
   gang: 'Write as the gang\'s account: one of the crew posting for all of them, in their voice. It knows V only as its cards say.',
 };
@@ -154,11 +155,15 @@ const STORY_RULE = "Nothing in the story has happened beyond what the cards in t
 
 // Their mood now (the user's ask, 2026-11-29): the newest card's Feels and Posts lines, softening
 // with the game time since; the second check holds a post to it as well.
-const MOOD_RULE = 'Their mood now is the last card\'s Feels and Posts lines; each card\'s "when" says how long ago, in game time, it happened. Within the last few days it sets the tone fully. As weeks pass it softens and other things come back into their posts, but it is never forgotten, and the post must never go against it: no jokes or cheer while they grieve, nothing carefree while they are afraid, unless that card allows it.';
+const MOOD_RULE = 'Their mood now is the last card\'s Feels and Posts (or Says) lines; each card\'s "when" says how long ago, in game time, it happened. Within the last few days it sets the tone fully. As weeks pass it softens and other things come back into their posts, but it is never forgotten, and the post must never go against it: no jokes or cheer while they grieve, nothing carefree while they are afraid, unless that card allows it.';
 
 // How long ago, in game time, from seconds.
 const ago = (s) => (s < 86400 ? 'today' : s < 2 * 86400 ? 'yesterday' : s < 14 * 86400 ? `${Math.floor(s / 86400)} days ago` : s < 60 * 86400 ? `${Math.floor(s / (7 * 86400))} weeks ago` : `${Math.floor(s / (30 * 86400))} months ago`);
 const V_RULE = 'V is the player: a merc they know. Mention V only as their cards allow; most posts are about their own life, not about V.';
+
+// Johnny (the user's rule, 2026-11-29): the public record before 2077 always; his own memories
+// only as his cards give them back; the present only as his cards say; the future never.
+const JOHNNY_RULE = "Johnny's past: the public record from before 2077 (Samurai and their songs, the war in Mexico, the 2023 bombing of Arasaka Tower as history tells it) he may bring up freely; his own memories of those years only as his cards give them back. The present: only what his cards say. The future: never, not even a hint of what is to come, or of how it ends for V or for him. V is the merc whose head he is in.";
 
 const FIGHT_RULE = 'V fought them lately: "fightsWithV" in the context says when, where and how many of theirs V downed or killed. They may call it out, threaten payback, mourn their own or play it down, as this gang would. Unless their cards name V, to them V is only a merc.';
 
@@ -180,6 +185,7 @@ export class Poster {
   constructor({ store, roster, story, cards, general, personOn = () => true, media = () => null, ask, ledger, gate = () => null, onChange = () => {}, log = () => {}, rand = Math.random, replyDelayMs = [60000, 120000] }) {
     Object.assign(this, { store, roster, story, cards, general, personOn, media, ask, ledger, gate, onChange, log, rand, replyDelayMs });
     this.byId = new Map(roster.map((a) => [a.id, a]));
+    this.johnny = roster.find(onlyV) ?? null;
     this.words = spoilerWords({ cards, story, roster });
     this.where = { district: null, area: null, time: null, day: null };
     this.problem = null; // { kind, text } from the last question that failed, cleared by the next answer
@@ -197,7 +203,7 @@ export class Poster {
     const out = { people: [], corps: [], gangs: [] };
     if (!s.data?.story) return out;
     for (const a of this.roster) {
-      if (!s.known(a.id)) continue;
+      if (!s.known(a.id) || onlyV(a)) continue; // Johnny never posts (johnnyCanTalk)
       if (isOrg(a)) {
         if (district && a.districts?.includes(district)) (a.kind === 'gang' ? out.gangs : out.corps).push(a);
         continue;
@@ -208,6 +214,12 @@ export class Poster {
       out.people.push(a);
     }
     return out;
+  }
+
+  /** Whether Johnny may comment now: the save has passed his point, he is on in the settings, and his chance is above 0. */
+  johnnyCanTalk() {
+    const j = this.johnny;
+    return !!j && !!this.store.data?.story && this.store.known(j.id) && this.personOn(j.id) && Number(this.general().johnnyChance) > 0;
   }
 
   /** The fights V had with a gang in the last FIGHT_MEMORY, newest first, as the questions tell them. */
@@ -279,14 +291,18 @@ export class Poster {
     const out = {
       account: { name: a.name, handle: `@${a.handle}`, is: KIND_WORDS[a.kind] ?? 'a person', tag: a.tag ?? null, bio: a.bio ?? '', home: a.home ?? null, districts: a.districts },
       cards: this.#cards(a).map(({ point, text, at }) => ({ point, when: point === 'start' ? 'before the story' : at == null ? 'some time ago' : ago(Math.max(0, s.data.now - at)), text })),
-      theirRecentPosts: s.data.posts.filter((p) => p.by === a.id).sort((x, y) => y.at - x.at).slice(0, 3).map((p) => p.text),
+      ...(onlyV(a)
+        ? { theirRecentComments: s.data.posts.flatMap((p) => p.comments.filter((c) => c.by === a.id)).sort((x, y) => y.at - x.at).slice(0, 3).map((c) => c.text) }
+        : { theirRecentPosts: s.data.posts.filter((p) => p.by === a.id).sort((x, y) => y.at - x.at).slice(0, 3).map((p) => p.text) }),
       now: { district: this.where.district, area: this.where.area, time: this.where.time, day: this.where.day },
     };
     if (a.kind === 'gang') {
       const fights = this.fightsWith(a.id);
       if (fights.length) out.fightsWithV = fights;
     }
-    if (!isOrg(a)) {
+    if (onlyV(a)) {
+      out.v = { pronouns: pronouns(story?.body), relation: "he is on the chip in V's head" };
+    } else if (!isOrg(a)) {
       const r = s.relation(a.id);
       out.v = { pronouns: pronouns(story?.body), relation: r.request === 'accepted' ? 'V is their choom on Chooms!' : r.followsV ? 'they follow V on Chooms!' : 'they know V' };
     }
@@ -294,7 +310,7 @@ export class Poster {
   }
 
   #voice(a) {
-    return VOICE[isOrg(a) ? a.kind : 'person'];
+    return VOICE[isOrg(a) || onlyV(a) ? a.kind : 'person'];
   }
 
   // A person's photo for this post, by the weights, if their images allow one: a selfie at one of
@@ -362,6 +378,7 @@ export class Poster {
     const mood = this.#mood(a);
     const prompt = [
       `Check one post on Chooms!, a social feed in Cyberpunk 2077's Night City, for spoilers. It is by ${a.name}. The player's story has reached only the points in "done"; those in "notYet" have not happened. Does the post mention, hint at or depend on anything that has not happened yet, or that ${a.name} could not know by now? Public facts about Night City are fine.`,
+      onlyV(a) ? 'It is a comment only V sees, by the engram in V\'s head: any hint at what is to come, or at how the story ends for V or for him, counts as a leak.' : '',
       mood ? `Also: "mood" is how ${a.name} feels now and how they post, from something that happened "when" in game time. Is the post's tone plainly against it, such as a joke or cheer while they grieve? A mood from weeks ago may have softened; only a plain clash counts.` : '',
       'Answer only with JSON: {"leak": true or false, "offTone": true or false, "why": "a few words"}.',
     ].filter(Boolean).join(' ');
@@ -389,7 +406,8 @@ export class Poster {
         this.log(`${a.name}: an answer thrown away: it named ${found.join(', ')}`);
         continue;
       }
-      if (this.general().secondCheck) {
+      // Always for Johnny, who is the most tempted to bring up what the model knows of the story.
+      if (this.general().secondCheck || onlyV(a)) {
         const chk = await this.#check(a, ans.text);
         cost += chk.cost;
         if (chk.leak) {
@@ -444,29 +462,44 @@ export class Poster {
   async comment(a, post, { toV = false } = {}) {
     const pid = this.store.id;
     const nameOf = (id) => (id === 'v' ? 'V' : this.byId.get(id)?.name ?? id);
+    const johnny = onlyV(a);
+    // Only V sees Johnny's comments: no one else reads them, so no one reacts to them.
+    const seen = johnny ? post.comments : post.comments.filter((c) => !onlyV(this.byId.get(c.by)));
     const context = {
       ...this.#about(a),
       post: { by: nameOf(post.by), text: post.text },
-      comments: post.comments.slice(-6).map((c) => ({ by: nameOf(c.by), text: c.text })),
+      comments: seen.slice(-6).map((c) => ({ by: nameOf(c.by), text: c.text })),
     };
-    const lines = [
-      `Write one comment on a Chooms! post, as ${a.name} (@${a.handle}). The post and the latest comments under it are in the context, with their knowledge cards.`,
-      post.by === 'v' ? `The post is V's own.` : post.by === a.id ? 'The post is their own.' : '',
-      toV ? 'V wrote the last comment, or the post: answer V.' : '',
-      `${this.#voice(a)} One or two short sentences, under 200 characters.`,
-      STORY_RULE,
-      MOOD_RULE,
-      isOrg(a) ? '' : V_RULE,
-      'Answer only with JSON: {"text": "the comment"}.',
-    ].filter(Boolean);
-    const { answer, cost, why } = await this.#write(a, lines.join('\n'), context);
+    const lines = johnny
+      ? [
+          `Write one comment as Johnny Silverhand, under a post on Chooms!, Night City's social feed in 2077. Only V sees it, as if he said it in V's ear while V reads. The post and the latest comments under it are in the context, with his knowledge cards.`,
+          post.by === 'v' ? "The post is V's own." : `The post is ${nameOf(post.by)}'s, but he speaks to V about it, never to them.`,
+          toV ? 'V wrote the last comment, or the post: answer V.' : '',
+          `${this.#voice(a)} One or two short sentences, under 200 characters.`,
+          STORY_RULE,
+          MOOD_RULE,
+          JOHNNY_RULE,
+          'Answer only with JSON: {"text": "the comment"}.',
+        ]
+      : [
+          `Write one comment on a Chooms! post, as ${a.name} (@${a.handle}). The post and the latest comments under it are in the context, with their knowledge cards.`,
+          post.by === 'v' ? `The post is V's own.` : post.by === a.id ? 'The post is their own.' : '',
+          toV ? 'V wrote the last comment, or the post: answer V.' : '',
+          `${this.#voice(a)} One or two short sentences, under 200 characters.`,
+          STORY_RULE,
+          MOOD_RULE,
+          isOrg(a) ? '' : V_RULE,
+          'Answer only with JSON: {"text": "the comment"}.',
+        ];
+    const prompt = lines.filter(Boolean);
+    const { answer, cost, why } = await this.#write(a, prompt.join('\n'), context);
     const what = toV ? 'reply' : 'comment';
     if (this.store.id !== pid || !this.store.data.posts.includes(post)) return null;
     if (!answer) {
       this.ledger.add({ who: a.id, what, cost, note: `not posted: ${why}` });
       return null;
     }
-    const c = this.store.npcComment(post.id, a.id, answer.text, toV ? { toV: true } : {});
+    const c = this.store.npcComment(post.id, a.id, answer.text, { ...(toV ? { toV: true } : {}), ...(johnny ? { onlyV: true } : {}) });
     this.ledger.add({ who: a.id, what, cost, text: c.text });
     this.log(`${a.name} ${toV ? 'answered V' : 'commented'} ($${cost.toFixed(4)}): ${c.text.slice(0, 80)}`);
     this.onChange();
@@ -508,6 +541,30 @@ export class Poster {
     return made;
   }
 
+  // A post V sees in the feed: V's own, a corporation's or a gang's, or one by someone V follows.
+  #inFeed(p) {
+    if (p.by === 'v') return true;
+    const a = this.byId.get(p.by);
+    return !!a && this.store.known(a.id) && (isOrg(a) || !!this.store.relation(a.id).follows);
+  }
+
+  /**
+   * Johnny's comment this check, at most one, with the johnnyChance setting: under V's newest
+   * post of the last game day that he has not spoken under yet, else under another such post in
+   * V's feed. `force` (Post now) skips the dice. Returns how many he made (0 or 1).
+   */
+  async johnnyComments({ force = false } = {}) {
+    if (!this.johnnyCanTalk()) return 0;
+    if (!force && this.rand() * 100 >= Number(this.general().johnnyChance)) return 0;
+    const j = this.johnny;
+    const now = this.store.data.now;
+    const seq = (p) => Number(String(p.id).slice(1)) || 0; // the store's order, for posts at the same game time
+    const open = this.store.data.posts.filter((p) => now - p.at <= 86400 && this.#inFeed(p) && !p.comments.some((c) => c.by === j.id)).sort((x, y) => y.at - x.at || seq(y) - seq(x));
+    const post = open.find((p) => p.by === 'v') ?? open[Math.floor(this.rand() * open.length)];
+    if (!post) return 0;
+    return (await this.comment(j, post)) ? 1 : 0;
+  }
+
   /**
    * Follows and Choom Requests (no AI): each cast member and Delamain whom V has met follows V;
    * the first whose story point (`requestAt`) the save has passed sends V a Choom Request, one
@@ -535,23 +592,27 @@ export class Poster {
 
   /**
    * V posted or commented (the app): who answers, in a minute or two. A new post of V's: some of
-   * those who follow V. A comment on someone's post: its author. A comment on V's own post: the
-   * last who commented on it.
+   * those who follow V, and Johnny with his chance. A comment right after one of Johnny's: Johnny
+   * alone, since V is talking to him and no one else can see him. A comment on someone's post:
+   * its author. A comment on V's own post: the last who commented on it.
    */
   onV({ post: postId }) {
     const s = this.store;
     const post = s.data?.posts.find((p) => p.id === postId);
     if (!post) return;
     const pool = new Map(this.#commenters().map((a) => [a.id, a]));
+    const j = this.johnny;
     let who = [];
     const last = post.comments.at(-1);
-    if (last?.by === 'v' && post.by !== 'v') who = pool.has(post.by) ? [post.by] : [];
+    if (last?.by === 'v' && j && post.comments.at(-2)?.by === j.id) who = this.johnnyCanTalk() ? [j.id] : [];
+    else if (last?.by === 'v' && post.by !== 'v') who = pool.has(post.by) ? [post.by] : [];
     else if (last?.by === 'v') {
       const other = [...post.comments].reverse().find((c) => c.by !== 'v' && pool.has(c.by));
       if (other) who = [other.by];
     } else if (post.by === 'v' && !post.comments.length) {
       const fans = this.#shuffle([...pool.values()].filter((a) => s.relation(a.id).followsV).map((a) => a.id));
       who = fans.slice(0, Math.max(1, this.general().maxCommentsPerCheck)).filter((_, i) => i === 0 || this.rand() < 0.6);
+      if (this.johnnyCanTalk() && this.rand() * 100 < Number(this.general().johnnyChance)) who.push(j.id);
     }
     const [lo, hi] = this.replyDelayMs;
     who.forEach((by, i) => {
@@ -590,9 +651,9 @@ export class Poster {
   }
 
   /**
-   * A check: follows and requests, posts, then comments. `where` is { district, area, time, day }.
-   * Options: `force` and `who` for Post now (`who` posts and nothing else). Resolves with
-   * { posts, comments, stopped }.
+   * A check: follows and requests, posts, then comments, then Johnny's. `where` is { district,
+   * area, time, day }. Options: `force` and `who` for Post now (`who` posts and nothing else;
+   * Johnny, who never posts, comments instead). Resolves with { posts, comments, stopped }.
    */
   cycle(where, { force = false, who = null } = {}) {
     return this.#serial(async () => {
@@ -601,9 +662,14 @@ export class Poster {
       if (why) return { ...out, stopped: why };
       this.where = where;
       try {
+        if (who && who === this.johnny?.id) {
+          out.comments = await this.johnnyComments({ force: true });
+          return out;
+        }
         if (!who) this.social();
         for (const a of this.pick(where.district, { force, who })) if (await this.post(a)) out.posts++;
         if (!who) out.comments = await this.comments(this.general().maxCommentsPerCheck);
+        if (!who) out.comments += await this.johnnyComments();
       } catch (err) {
         out.stopped = this.#stopped(err);
       }

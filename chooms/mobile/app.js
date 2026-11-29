@@ -183,6 +183,16 @@ function postCard(p, { full = false } = {}) {
       mobile.canShare && window.choomsCard ? h('button', { type: 'button', class: 'act share', 'aria-label': 'Share', onclick: () => sharePost(p) }, icon(SHARE), h('span', {}, 'Share')) : null));
 }
 
+// Johnny Silverhand's comment: only V sees it, so it is set apart, with no profile to open and no likes.
+function onlyVComment(c) {
+  return h('div', { class: 'comment only-v' },
+    avatar(c.by, 32, false),
+    h('div', { class: 'body' },
+      h('div', { class: 'who-line' }, h('span', { class: 'name' }, c.by.name), h('span', { class: 'meta' }, c.ago)),
+      h('p', {}, c.text),
+      h('span', { class: 'only-v-mark' }, 'Only you can see this')));
+}
+
 function peopleStrip(title, people, extra) {
   if (!people.length) return null;
   return h('section', { class: 'nc-panel', 'aria-label': title },
@@ -212,7 +222,7 @@ const VIEWS = {
       postCard(p, { full: true }),
       h('section', { 'aria-label': 'Comments' },
         h('div', { class: 'nc-panel__head' }, h('h2', { class: 'nc-panel__title' }, 'Comments'), h('span', { class: 'nc-panel__meta' }, String(p.comments))),
-        p.commentList.length ? p.commentList.map((c) => h('div', { class: 'comment' },
+        p.commentList.length ? p.commentList.map((c) => c.onlyV ? onlyVComment(c) : h('div', { class: 'comment' },
           avatar(c.by, 32),
           h('div', { class: 'body' },
             h('div', { class: 'who-line' }, c.by.id === 'v' ? h('span', { class: 'name' }, 'V') : nameButton(c.by), h('span', { class: 'meta' }, c.ago)),
