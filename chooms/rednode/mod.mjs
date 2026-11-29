@@ -10,7 +10,7 @@ import { basename, dirname, extname, join, resolve } from 'node:path';
 import { cardsFor, loadCards } from './cards.mjs';
 import { readStory } from './journal.mjs';
 import { DISTRICTS, Ledger, Poster, grownLikes, placeName } from './posts.mjs';
-import { Store, isOrg } from './store.mjs';
+import { Store, faceOnly, isOrg } from './store.mjs';
 
 const roster = JSON.parse(readFileSync(join(pkg.dir, 'roster.json'), 'utf8')).accounts;
 const seed = JSON.parse(readFileSync(join(pkg.dir, 'seed.json'), 'utf8'));
@@ -798,6 +798,7 @@ function personState(id) {
     portrait: preview(p.portrait),
     body: preview(p.body),
     defaults: !!content.people?.[id],
+    faceOnly: faceOnly(byId.get(id)),
     settings: p.settings.map((s) => ({ description: s.description, activities: s.activities.join('\n'), image: preview(s.file) })),
   };
 }
@@ -879,6 +880,8 @@ channel.on((m) => {
       // an image picked in the window, already made smaller there. folder is where it came from,
       // so the picker opens there next time.
       if (!p || !KINDS.includes(m.kind) || typeof m.chunk !== 'string') break;
+      // Delamain has only his portrait (faceOnly).
+      if (m.kind !== 'portrait' && faceOnly(byId.get(id))) break;
       let u = uploads.get(m.upload);
       if (!u) uploads.set(m.upload, (u = { person: id, kind: m.kind, chunks: [], got: 0, n: m.n, folder: m.folder, name: m.name }));
       u.chunks[m.i] = Buffer.from(m.chunk, 'base64');

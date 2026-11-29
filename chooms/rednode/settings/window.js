@@ -163,6 +163,12 @@ function drawPerson(p) {
     q(`.choose${cls}`).addEventListener('click', () => openPicker(p.id, kind));
   }
   q('.choosePlace').addEventListener('click', () => openPicker(p.id, 'setting'));
+  // Delamain is an AI: only his face, on his cabs' screens. His photos are that face, changed to fit the post.
+  if (p.faceOnly) {
+    q('.bodyPanel').style.display = 'none';
+    q('.placesPanel').style.display = 'none';
+    q('.portraitNote').textContent = 'His face as his cabs\' screens show it. It is his picture in the app; he has no body or places, so his photos are this face, its look changed to fit what he posts.';
+  }
 
   // Back to the pictures and places Chooms! comes with: a second press within a few seconds.
   const reset = q('.reset');

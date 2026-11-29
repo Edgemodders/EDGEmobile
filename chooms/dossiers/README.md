@@ -13,6 +13,8 @@ Each person has a folder named by their id in `chooms/rednode/roster.json`:
 
 A corporation or gang has a folder too, with one image: `portrait.png`, its profile picture in the app (a gang's tag or graffiti, or one of its own in its colours; a corporation's logo on a building, a sign or a screen), from photo mode, filling a square, as it is shown in a circle. It has no body image or places, since its posts are text. Its picture is the bundled one only: the settings window in the game does not change it.
 
+Delamain is an AI, so his folder has only `portrait.png`: his face as his cabs' screens show it. He has no body image or places. His photos are that face, its look changed to fit what he posts.
+
 PNG, JPG and WebP all work. A place's `.md` looks like this:
 
 ```markdown
@@ -45,7 +47,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Kerry Eurodyne](kerry/README.md) | — | — | 0 | 3 |
 | [Viktor Vektor](viktor/README.md) | — | — | 0 | 2 |
 | [Misty Olszewski](misty/README.md) | — | — | 0 | 2 |
-| [Delamain](delamain/README.md) | — | — | 0 | 2 |
+| [Delamain](delamain/README.md) | — | not needed (an AI) | not needed | 0 |
 | [Rogue Amendiares](rogue/README.md) | — | — | 0 | 2 |
 | [Regina Jones](regina/README.md) | — | — | 0 | 2 |
 | [Wakako Okada](wakako/README.md) | — | — | 0 | 2 |

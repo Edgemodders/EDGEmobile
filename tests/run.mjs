@@ -783,6 +783,11 @@ if (mode === 'apps') {
   dr = dossiers('--dry');
   check('  a corporation with a place is refused: it has only a profile picture', dr.status === 1 && /arasaka\/: a corporation has only a profile picture/.test(dr.stderr), dr.stderr);
   rmSync(join(dos, 'arasaka', 'places'), { recursive: true });
+  const dreadme = fs.existsSync(join(dos, 'delamain', 'README.md')) ? readFileSync(join(dos, 'delamain', 'README.md'), 'utf8') : '';
+  writeFileSync(join(dos, 'delamain', 'body.png'), await solid(10, 10, 0));
+  dr = dossiers('--dry');
+  check('  Delamain, an AI: a portrait only (no places folder, no body on the checklist); a body image is refused', dr.status === 1 && /delamain\/: Delamain is an AI with only his face/.test(dr.stderr) && !fs.existsSync(join(dos, 'delamain', 'places')) && /- \[ \] Portrait/.test(dreadme) && !/Body|Place/.test(dreadme.slice(dreadme.indexOf('## Checklist'))), dr.stderr + dreadme);
+  rmSync(join(dos, 'delamain', 'body.png'));
   writeFileSync(join(dos, 'panam', 'places', 'stray.png'), await solid(10, 10, 0));
   mkdirSync(join(dos, 'nobody'));
   dr = dossiers('--build', '--out', built);
@@ -991,6 +996,12 @@ if (mode === 'apps') {
     answers = [JSON.stringify({ text: 'Home.', scene: 'Judy smiling at the camera in her apartment, neon through the blinds.' })];
     p1 = await poster.post(rosterJ.find((a) => a.id === 'judy'));
     check('a photo post (a selfie at one of her places): the caption, and the scene line kept for C4', p1?.kind === 'selfie' && /neon/.test(p1.scene) && /"scene"/.test(uasks[0].prompt), JSON.stringify(p1));
+    // Delamain, an AI: with only his portrait (no body, no places) his photo is his face, changed to fit the post.
+    media = () => ({ images: true, portrait: true, body: false, places: [] });
+    uasks.length = 0;
+    answers = [JSON.stringify({ text: 'All cabs accounted for. Mostly.', scene: 'Delamain\'s face, its glow dimmed to an uneasy amber, one eye narrowed.' })];
+    p1 = await poster.post(rosterJ.find((a) => a.id === 'delamain'));
+    check('  Delamain\'s photo is his face from the portrait, its look changed to fit the post; no place', p1?.kind === 'face' && /amber/.test(p1.scene) && p1.place === null && /their face/.test(uasks[0].prompt) && !/selfie/.test(uasks[0].prompt), JSON.stringify(p1));
     G.weightSelfie = 0;
     G.weightText = 100;
     media = () => null;

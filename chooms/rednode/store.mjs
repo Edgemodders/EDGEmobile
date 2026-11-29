@@ -9,6 +9,9 @@ import { join } from 'node:path';
 /** A corporation or a gang: an organisation, with no Choom Requests, no DMs and no person's settings. */
 export const isOrg = (a) => a?.kind === 'corp' || a?.kind === 'gang';
 
+/** Delamain: an AI whose only body is the face on his cabs' screens. He has a portrait and no body image or places; his photos are that face, changed to fit the post. */
+export const faceOnly = (a) => a?.kind === 'delamain';
+
 const MAX_TEXT = 500;
 
 // A value that can change back and forth (a follow, a like, a request): its value before any

@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { cardsFor } from './cards.mjs';
 import { forbiddenFor, leaks, spoilerWords } from './spoilers.mjs';
-import { Store, isOrg } from './store.mjs';
+import { Store, faceOnly, isOrg } from './store.mjs';
 
 /** How long a gang remembers a fight with V, in game seconds: three game days. */
 export const FIGHT_MEMORY = 3 * 86400;
@@ -282,12 +282,19 @@ export class Poster {
 
   // A person's photo for this post, by the weights, if their images allow one: a selfie at one of
   // their places, or them doing one of its activities (which needs their body image). C4 makes
-  // the picture from the scene line; until then the post is shown as text.
+  // the picture from the scene line; until then the post is shown as text. Delamain has no body
+  // and no places: his photo is his face from the portrait, its look changed to fit the post,
+  // with the weights of a selfie and an activity together.
   #photo(a) {
     if (isOrg(a)) return { kind: 'text' };
     const m = this.media(a.id);
-    if (!m?.images || !m.portrait || !m.places?.length) return { kind: 'text' };
     const g = this.general();
+    if (faceOnly(a)) {
+      if (!m?.images || !m.portrait) return { kind: 'text' };
+      const [t, f] = [g.weightText, (Number(g.weightSelfie) || 0) + (Number(g.weightActivity) || 0)].map((x) => Math.max(0, Number(x) || 0));
+      return t + f > 0 && this.rand() * (t + f) >= t ? { kind: 'face' } : { kind: 'text' };
+    }
+    if (!m?.images || !m.portrait || !m.places?.length) return { kind: 'text' };
     const withActs = m.places.map((p, i) => ({ ...p, i })).filter((p) => p.activities?.length);
     const w = [g.weightText, g.weightSelfie, m.body && withActs.length ? g.weightActivity : 0].map((x) => Math.max(0, Number(x) || 0));
     let r = this.rand() * (w[0] + w[1] + w[2]);
@@ -377,6 +384,8 @@ export class Poster {
       a.kind === 'gang' && this.fightsWith(a.id).length ? FIGHT_RULE : '',
       photo.kind === 'text'
         ? 'Answer only with JSON: {"text": "the post"}.'
+        : photo.kind === 'face'
+        ? 'The post comes with a picture of their face: the face from their portrait, as their cabs\' screens show it, its look changed to fit the post. It shows what the caption leaves unsaid: the feeling under the words. Write the caption, and "scene": one line describing that face for an image model (how its expression, colours and glow change from the portrait; the same face, no body, no place). Answer only with JSON: {"text": "the caption", "scene": "the face"}.'
         : `The post comes with a photo: ${photo.kind === 'selfie' ? 'a selfie of them' : `them ${photo.activity}`} at ${photo.description}. Write the caption, and "scene": one line describing that photo for an image model (them, the place, what they are doing, their expression, the light). Answer only with JSON: {"text": "the caption", "scene": "the photo"}.`,
     ].filter(Boolean);
     const { answer, cost, why } = await this.#write(a, lines.join('\n'), this.#about(a));
@@ -386,7 +395,7 @@ export class Poster {
       return null;
     }
     const extra = { gen: true, kind: photo.kind };
-    if (photo.kind !== 'text') Object.assign(extra, { scene: String(answer.scene ?? '').slice(0, 300), place: photo.place, activity: photo.activity ?? null });
+    if (photo.kind !== 'text') Object.assign(extra, { scene: String(answer.scene ?? '').slice(0, 300), place: photo.place ?? null, activity: photo.activity ?? null });
     const p = this.store.newPost(answer.text, a.id, null, 0, extra);
     this.ledger.add({ who: a.id, what: 'post', cost, text: p.text });
     this.log(`${a.name} posted ($${cost.toFixed(4)}): ${p.text.slice(0, 80)}`);

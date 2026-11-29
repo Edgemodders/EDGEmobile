@@ -78,7 +78,7 @@
               <rn-slider id="weightText" label="Text" min="0" max="100" value="40"></rn-slider>
               <rn-slider id="weightSelfie" label="Selfie, with one of their places behind" min="0" max="100" value="45"></rn-slider>
               <rn-slider id="weightActivity" label="Photo of them doing something at one of their places" min="0" max="100" value="15"></rn-slider>
-              <p class="fine">A photo needs that person's Post images on, a portrait and a place, or the post is text. A photo of them doing something needs their body image too, or it becomes a selfie.</p>
+              <p class="fine">A photo needs that person's Post images on, a portrait and a place, or the post is text. A photo of them doing something needs their body image too, or it becomes a selfie. Delamain has only his face: his photos are that face, changed to fit the post.</p>
             </div>
           </rn-panel>
           <rn-panel title="AI">
@@ -143,7 +143,7 @@
     <div class="row">
       <img class="portrait" alt="">
       <div class="stack">
-        <p class="fine">A clear picture of their face. It is their picture in the app, and the image model uses it for their selfies.</p>
+        <p class="fine portraitNote">A clear picture of their face. It is their picture in the app, and the image model uses it for their selfies.</p>
         <div class="row">
           <rn-button class="choosePortrait">Choose image</rn-button>
           <rn-button class="removePortrait" variant="ghost">Remove</rn-button>
@@ -151,7 +151,7 @@
       </div>
     </div>
   </rn-panel>
-  <rn-panel title="Body">
+  <rn-panel class="bodyPanel" title="Body">
     <div class="row">
       <img class="body" alt="">
       <div class="stack">
@@ -163,7 +163,7 @@
       </div>
     </div>
   </rn-panel>
-  <rn-panel title="Places">
+  <rn-panel class="placesPanel" title="Places">
     <div class="stack">
       <p class="fine">Where they might be when they post: an image of the place, a line describing it, and what they might be doing there, one per line. Most photos are selfies with a place behind them.</p>
       <div class="places stack"></div>
