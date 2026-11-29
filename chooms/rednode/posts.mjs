@@ -295,17 +295,25 @@ export class Poster {
       return t + f > 0 && this.rand() * (t + f) >= t ? { kind: 'face' } : { kind: 'text' };
     }
     if (!m?.images || !m.portrait || !m.places?.length) return { kind: 'text' };
-    const withActs = m.places.map((p, i) => ({ ...p, i })).filter((p) => p.activities?.length);
-    const w = [g.weightText, g.weightSelfie, m.body && withActs.length ? g.weightActivity : 0].map((x) => Math.max(0, Number(x) || 0));
+    const all = m.places.map((p, i) => ({ ...p, i }));
+    // Their last photo at a place: the next waits placeGapDays of game time, and is somewhere else
+    // (unless they have only one place).
+    const last = this.store.data.posts.filter((p) => p.by === a.id && (p.kind === 'selfie' || p.kind === 'activity')).sort((x, y) => y.at - x.at)[0];
+    const gap = Math.max(0, Number(g.placeGapDays) || 0) * 86400;
+    const same = (pl) => (last?.placeKey ? pl.key === last.placeKey : pl.i === last?.place);
+    const open = last && this.store.data.now - last.at < gap ? [] : all.length > 1 && last ? all.filter((pl) => !same(pl)) : all;
+    const withActs = open.filter((p) => p.activities?.length);
+    const w = [g.weightText, open.length ? g.weightSelfie : 0, m.body && withActs.length ? g.weightActivity : 0].map((x) => Math.max(0, Number(x) || 0));
+    if (!(w[1] + w[2] > 0)) return { kind: 'text' };
     let r = this.rand() * (w[0] + w[1] + w[2]);
     if (!(r >= 0) || r < w[0]) return { kind: 'text' };
     r -= w[0];
     if (r < w[1]) {
-      const i = Math.floor(this.rand() * m.places.length);
-      return { kind: 'selfie', place: i, description: m.places[i].description || 'one of their places' };
+      const p = open[Math.floor(this.rand() * open.length)];
+      return { kind: 'selfie', place: p.i, placeKey: p.key ?? null, description: p.description || 'one of their places' };
     }
     const p = withActs[Math.floor(this.rand() * withActs.length)];
-    return { kind: 'activity', place: p.i, description: p.description || 'one of their places', activity: p.activities[Math.floor(this.rand() * p.activities.length)] };
+    return { kind: 'activity', place: p.i, placeKey: p.key ?? null, description: p.description || 'one of their places', activity: p.activities[Math.floor(this.rand() * p.activities.length)] };
   }
 
   // One question, counted against the cap. A refusal names what is wrong (problemOf) and ends the
@@ -395,7 +403,7 @@ export class Poster {
       return null;
     }
     const extra = { gen: true, kind: photo.kind };
-    if (photo.kind !== 'text') Object.assign(extra, { scene: String(answer.scene ?? '').slice(0, 300), place: photo.place ?? null, activity: photo.activity ?? null });
+    if (photo.kind !== 'text') Object.assign(extra, { scene: String(answer.scene ?? '').slice(0, 300), place: photo.place ?? null, placeKey: photo.placeKey ?? null, activity: photo.activity ?? null });
     const p = this.store.newPost(answer.text, a.id, null, 0, extra);
     this.ledger.add({ who: a.id, what: 'post', cost, text: p.text });
     this.log(`${a.name} posted ($${cost.toFixed(4)}): ${p.text.slice(0, 80)}`);

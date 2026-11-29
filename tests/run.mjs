@@ -1002,6 +1002,18 @@ if (mode === 'apps') {
     answers = [JSON.stringify({ text: 'Home.', scene: 'Judy smiling at the camera in her apartment, neon through the blinds.' })];
     p1 = await poster.post(rosterJ.find((a) => a.id === 'judy'));
     check('a photo post (a selfie at one of her places): the caption, and the scene line kept for C4', p1?.kind === 'selfie' && /neon/.test(p1.scene) && /"scene"/.test(uasks[0].prompt), JSON.stringify(p1));
+    // Photos at places: placeGapDays of game time between them, and never the same place twice running.
+    media = () => ({ images: true, portrait: true, body: false, places: [{ key: 'a', description: 'her apartment', activities: [] }, { key: 'b', description: "Lizzie's", activities: [] }] });
+    G.placeGapDays = 1;
+    const selfie = p1;
+    answers = [JSON.stringify({ text: 'Still home.' })];
+    p1 = await poster.post(rosterJ.find((a) => a.id === 'judy'));
+    const soon = p1?.kind;
+    selfie.at -= 2 * 86400;
+    answers = [JSON.stringify({ text: 'Out.', scene: "Judy at Lizzie's." })];
+    p1 = await poster.post(rosterJ.find((a) => a.id === 'judy'));
+    check('  a day between photos at places (text until then), and the next one somewhere else', soon === 'text' && p1?.kind === 'selfie' && p1.place === 1 && p1.placeKey === 'b', JSON.stringify({ soon, p1 }));
+    G.placeGapDays = 0;
     // Delamain, an AI: with only his portrait (no body, no places) his photo is his face, changed to fit the post.
     media = () => ({ images: true, portrait: true, body: false, places: [] });
     uasks.length = 0;

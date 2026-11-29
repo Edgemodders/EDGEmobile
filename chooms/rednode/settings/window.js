@@ -5,7 +5,7 @@
 
 const { channel } = await import('rednode');
 const $ = (id) => document.getElementById(id);
-const SLIDERS = ['everyMinutes', 'peopleChance', 'corpChance', 'gangChance', 'maxPerCheck', 'maxCommentsPerCheck', 'weightText', 'weightSelfie', 'weightActivity'];
+const SLIDERS = ['everyMinutes', 'peopleChance', 'corpChance', 'gangChance', 'maxPerCheck', 'maxCommentsPerCheck', 'weightText', 'weightSelfie', 'weightActivity', 'placeGapDays'];
 
 let people = [];
 let current = null;

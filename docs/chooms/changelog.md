@@ -17,6 +17,7 @@ How to keep it (the Edgemodders convention):
 - Your feed belongs to the playthrough you play. Loading an older save of it takes the feed back to that point.
 - A settings window on the PC: how often people and corporations post, and for each person a portrait (their face), a body image (head to toe, for photos of them doing something) and the places where their photos are taken. Images are chosen in the window itself, from your Steam screenshots, Pictures or any folder, so nothing opens behind the game, and are kept at most 1440 pixels across.
 - Chooms! can come with pictures and places for its people, yours to change; **Reset to default** brings a person's back. Corporations and gangs can come with a profile picture.
+- Photos at people's places are spaced out: a setting for the fewest game days between a person's photos (1 by default), and never the same place twice running, so no one seems to fast travel around the city.
 - Delamain, an AI, has only his portrait in the settings window: his face on his cabs' screens. He has no body image or places, so his photos will be that face, changed to fit what he posts.
 - Chooms! follows your save's story: only people V has met show in the feed and in search, and someone who has died in your story is marked **Remembered**, with their old posts and messages kept and no new messages. Read from the game's journal each time you load a save.
 - Search starts with everyone you know, people first, then corporations and gangs, and narrows the list as you type.

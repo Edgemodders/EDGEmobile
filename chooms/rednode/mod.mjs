@@ -52,6 +52,9 @@ const DEFAULTS = {
   gangChance: 10,
   maxCommentsPerCheck: 2,
   secondCheck: true,
+  // The fewest game days between two photos of a person at their places (selfies and activities),
+  // so they do not seem to fast travel around the city; and never the same place twice running.
+  placeGapDays: 1,
 };
 let settings = { general: { ...DEFAULTS }, people: {} };
 try {
@@ -271,7 +274,7 @@ const poster = new Poster({
   media: (id) => {
     const p = settings.people[id];
     if (!p) return null;
-    return { images: !!p.images, portrait: !!p.portrait, body: !!p.body, places: p.settings.map((s) => ({ description: s.description, activities: s.activities })) };
+    return { images: !!p.images, portrait: !!p.portrait, body: !!p.body, places: p.settings.map((s) => ({ key: s.file, description: s.description, activities: s.activities })) };
   },
   ask: (prompt, options) => agent.ask(prompt, options),
   ledger,
@@ -807,7 +810,7 @@ function removeFile(rel) {
   if (rel) rmSync(join(pkg.dataDir, rel), { force: true });
 }
 
-const NUMBERS = { everyMinutes: [1, 240], peopleChance: [0, 100], corpChance: [0, 100], gangChance: [0, 100], maxPerCheck: [0, 10], maxCommentsPerCheck: [0, 10], weightText: [0, 100], weightSelfie: [0, 100], weightActivity: [0, 100], dailyCapUsd: [0, 100] };
+const NUMBERS = { everyMinutes: [1, 240], peopleChance: [0, 100], corpChance: [0, 100], gangChance: [0, 100], maxPerCheck: [0, 10], maxCommentsPerCheck: [0, 10], weightText: [0, 100], weightSelfie: [0, 100], weightActivity: [0, 100], dailyCapUsd: [0, 100], placeGapDays: [0, 14] };
 
 channel.on((m) => {
   const id = m?.person;
