@@ -755,7 +755,11 @@ if (mode === 'apps') {
   const sharp = sharpLib('sharp');
   const dos = join(appsRoot, 'dossiers-test');
   const built = join(appsRoot, 'content-test');
+  const originals = join(appsRoot, 'originals-test'); // never the player's Pictures\Chooms
   rmSync(dos, { recursive: true, force: true });
+  rmSync(originals, { recursive: true, force: true });
+  mkdirSync(join(originals, 'panam'), { recursive: true });
+  writeFileSync(join(originals, 'panam', 'portrait.png'), 'an earlier backup');
   mkdirSync(join(dos, 'panam', 'places'), { recursive: true });
   const solid = (w, hgt, r) => sharp({ create: { width: w, height: hgt, channels: 3, background: { r, g: 40, b: 60 } } }).png().toBuffer();
   writeFileSync(join(dos, 'panam', 'portrait.png'), await solid(3000, 2000, 200));
@@ -764,11 +768,13 @@ if (mode === 'apps') {
   writeFileSync(join(dos, 'panam', 'places', 'road.md'), '# A Badlands road\n- driving\n');
   mkdirSync(join(dos, 'maelstrom'), { recursive: true });
   writeFileSync(join(dos, 'maelstrom', 'portrait.png'), await solid(600, 600, 250));
-  const dossiers = (...a) => spawnSync(process.execPath, [join(REPO, 'tools', 'chooms', 'dossiers.mjs'), '--dossiers', dos, ...a], { encoding: 'utf8' });
+  const dossiers = (...a) => spawnSync(process.execPath, [join(REPO, 'tools', 'chooms', 'dossiers.mjs'), '--dossiers', dos, '--backup', originals, ...a], { encoding: 'utf8' });
   let dr = dossiers();
   const pm = fs.existsSync(join(dos, 'panam', 'portrait.webp')) ? await sharp(join(dos, 'panam', 'portrait.webp')).metadata() : null;
   const preadme = fs.existsSync(join(dos, 'panam', 'README.md')) ? readFileSync(join(dos, 'panam', 'README.md'), 'utf8') : '';
   check('dossiers: a big image made a 1440-pixel WebP in place, a PNG made WebP, every person given a folder', dr.status === 0 && pm?.format === 'webp' && pm.width === 1440 && pm.height === 960 && !fs.existsSync(join(dos, 'panam', 'portrait.png')) && fs.existsSync(join(dos, 'panam', 'places', 'camp.webp')) && fs.existsSync(join(dos, 'judy', 'README.md')), dr.stdout + dr.stderr);
+  const om = fs.existsSync(join(originals, 'panam', 'portrait-2.png')) ? await sharp(join(originals, 'panam', 'portrait-2.png')).metadata() : null;
+  check('  the originals copied first to the backup folder, same paths; an earlier backup kept, the new one numbered', om?.format === 'png' && om.width === 3000 && readFileSync(join(originals, 'panam', 'portrait.png'), 'utf8') === 'an earlier backup' && fs.existsSync(join(originals, 'panam', 'places', 'camp.png')) && /the original is in/.test(dr.stdout), dr.stdout);
   check('  the checklist: what is there, and the place still to take', /- \[x\] Portrait: `portrait\.webp`/.test(preadme) && /- \[ \] Body/.test(preadme) && /- \[x\] Place: The Aldecaldos camp/.test(preadme) && /- \[ \] Place: A Badlands road \(`places\/road\.png`\)/.test(preadme), preadme.slice(preadme.indexOf('## Checklist')));
   dr = dossiers('--build', '--out', built);
   const cj = dr.status === 0 ? JSON.parse(readFileSync(join(built, 'content.json'), 'utf8')) : null;

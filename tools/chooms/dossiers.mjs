@@ -8,6 +8,8 @@
 //   --dossiers <folder>   other dossiers than chooms/dossiers (tests)
 //   --out <folder>        with --build: another folder than chooms/rednode/content (the release zip)
 //   --dry                 says what it would do, writes nothing
+//   --backup <folder>     where the originals are copied before an image is changed in place
+//                         (default: Pictures\Chooms in the user's folder, outside the repo)
 //
 // A dossier is chooms/dossiers/<id>/, <id> an account in chooms/rednode/roster.json:
 //   portrait.<png|jpg|jpeg|webp>   their face (their picture in the app); for a corporation or a
@@ -24,7 +26,8 @@
 // a player already has is not added twice (chooms/rednode/mod.mjs, "Bundled pictures and places").
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
 import { dirname, extname, join, relative } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -36,6 +39,7 @@ const dry = args.includes('--dry');
 const build = args.includes('--build');
 const root = opt('--dossiers') ?? join(repo, 'chooms', 'dossiers');
 const out = opt('--out') ?? join(repo, 'chooms', 'rednode', 'content');
+const backup = opt('--backup') ?? join(homedir(), 'Pictures', 'Chooms');
 
 const MAX_SIDE = 1440;
 const QUALITY = 90; // the settings window's toDataURL('image/webp', 0.9)
@@ -100,18 +104,26 @@ for (const a of roster) {
   if (!existsSync(dir) && !dry) mkdirSync(portraitOnly(a) ? dir : join(dir, 'places'), { recursive: true });
   const status = { portrait: null, body: null, places: [], toTake: [] };
 
-  // Shrinks an image in place (not with --build, which leaves the dossiers as they are).
+  // Shrinks an image in place (not with --build, which leaves the dossiers as they are), after
+  // copying the original to the backup folder at the same path (<id>/portrait.png). A backup
+  // already there is never overwritten: the copy gets a number (portrait-2.png).
   const prepare = async (file) => {
     if (build || dry || !(await needsWork(file))) return file;
     const m = await sharp(file).metadata();
     const webp = await toWebp(file);
     const to = file.slice(0, -extname(file).length) + '.webp';
     const was = statSync(file).size;
+    const ext = extname(file);
+    let keep = join(backup, rel(file));
+    for (let n = 2; existsSync(keep); n++) keep = join(backup, `${rel(file).slice(0, -ext.length)}-${n}${ext}`);
+    mkdirSync(dirname(keep), { recursive: true });
+    copyFileSync(file, keep);
+    if (statSync(keep).size !== was) throw new Error(`${rel(file)}: the copy in ${keep} is not whole; nothing was changed`);
     writeFileSync(to, webp);
     if (to !== file) rmSync(file);
     shrunk++;
     const mb = (n) => `${(n / 1048576).toFixed(2)} MB`;
-    notes.push(`${rel(file)}: made a WebP${Math.max(m.width, m.height) > MAX_SIDE ? ` ${MAX_SIDE} pixels across` : ''} (${mb(was)} to ${mb(webp.length)})`);
+    notes.push(`${rel(file)}: made a WebP${Math.max(m.width, m.height) > MAX_SIDE ? ` ${MAX_SIDE} pixels across` : ''} (${mb(was)} to ${mb(webp.length)}); the original is in ${keep}`);
     return to;
   };
 
