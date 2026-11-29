@@ -344,7 +344,7 @@ Chooms! lives in this repo beside EDGEphone (the user's choice, 2026-10-30), wit
 | C2 The game's story | A spike: facts, journal, texts, contacts, who is alive, whether facts are saved. Then the story points and cards for the first cast, who V is aware of, and the corporations by district |
 | C3 Posts | The cycle with Sonnet, entities by district, NPCs commenting and liking, follows and Choom Requests, the spoiler check, the caps; gangs on their turf, and the fights V has with them ([C3 plan](#c3-plan)) |
 | C4 Images | The bundled pictures and places for the cast, from the user's photo mode screenshots (the dossiers in `chooms/dossiers/`, built 2026-11-21). Selfies and activities from the person's portrait, body image and places, with the scene line from the post: Nano Banana Pro or GPT Image, a setting, each with the player's own key. Cached on the PC, 1080 × 1080. Both tried on the same posts, for how well each keeps a person looking like themselves |
-| C5 DMs | Conversations with Opus, remembering earlier ones |
+| C5 DMs | Conversations with Opus, remembering earlier ones. Each reply carries their mood now as posts do (the user's ask, 2026-11-29): the cards in the order the save passed them with `when`, the mood rule, and the second check for tone (`MOOD_RULE`, `#mood` and `#check` in `posts.mjs`, shared, not copied). In a private talk with V the mood may show more openly than in a post |
 | M4 Mobile apps | The C1 parts made general for other modders: a sample app and a guide |
 
 ### C1 plan
