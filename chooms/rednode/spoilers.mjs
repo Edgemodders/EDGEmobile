@@ -55,15 +55,18 @@ export function spoilerWords({ cards, story, roster }) {
     for (const w of known) set.delete(w);
     byPoint.set(p.id, set);
   }
-  return { byPoint, known };
+  // Names from the endings, which no story point reaches (story.json's `never`).
+  const never = new Set(story.never ?? []);
+  return { byPoint, known, never };
 }
 
-/** The words a save may not name: those of the points not passed, less those of the points passed. */
-export function forbiddenFor({ byPoint }, passed) {
+/** The words a save may not name: those of the points not passed, less those of the points passed, and the `never` words always. */
+export function forbiddenFor({ byPoint, never }, passed) {
   const allowed = new Set();
   const out = new Set();
   for (const [id, words] of byPoint) for (const w of words) (id in (passed ?? {}) ? allowed : out).add(w);
   for (const w of allowed) out.delete(w);
+  for (const w of never ?? []) out.add(w);
   return out;
 }
 
