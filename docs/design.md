@@ -347,6 +347,8 @@ Chooms! lives in this repo beside EDGEphone (the user's choice, 2026-10-30), wit
 | C5 DMs | Conversations with Opus, remembering earlier ones. Each reply carries their mood now as posts do (the user's ask, 2026-11-29): the cards in the order the save passed them with `when`, the mood rule, and the second check for tone (`MOOD_RULE`, `#mood` and `#check` in `posts.mjs`, shared, not copied). In a private talk with V the mood may show more openly than in a post |
 | M4 Mobile apps | The C1 parts made general for other modders: a sample app and a guide |
 
+**Johnny Silverhand: deferred** (the user's call, 2026-11-29). Not in the roster for now; the user will probably add him later, maybe unlocked once the main story is done. His engram is alive in its way, an AI with his own thoughts and acts in the story, so he would be a person, not a fan account. The shape offered: no public account (no one in Night City knows he is in V's head), but a Johnny DM thread only V has and now and then an aside under a post, on V's phone only, with his own cards and moods; built on C5's DMs, with a setting for how often he speaks. Until then his name stays a spoiler word as the cards have it.
+
 ### C1 plan
 
 *Agreed with the user on 2026-10-30.* The app with hand-written posts, and the parts of the OS it needs. EDGEmobile becomes 0.1.0, Chooms! starts at 0.1.0.
