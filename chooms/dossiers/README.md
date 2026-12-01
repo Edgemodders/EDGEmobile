@@ -42,25 +42,25 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 <!-- table: written by tools/chooms/dossiers.mjs -->
 | Person | Portrait | Body | Places | To take |
 |---|---|---|---|---|
-| [Judy Alvarez](judy/README.md) | — | — | 0 | 3 |
-| [Panam Palmer](panam/README.md) | — | — | 0 | 3 |
-| [Jackie Welles](jackie/README.md) | — | — | 0 | 3 |
-| [River Ward](river/README.md) | — | — | 0 | 2 |
-| [Kerry Eurodyne](kerry/README.md) | — | — | 0 | 3 |
-| [Viktor Vektor](viktor/README.md) | — | — | 0 | 2 |
-| [Misty Olszewski](misty/README.md) | — | — | 0 | 2 |
-| [Delamain](delamain/README.md) | — | not needed (an AI) | not needed | 0 |
+| [Judy Alvarez](judy/README.md) | yes | yes | 3 | 0 |
+| [Panam Palmer](panam/README.md) | yes | yes | 3 | 0 |
+| [Jackie Welles](jackie/README.md) | yes | yes | 3 | 0 |
+| [River Ward](river/README.md) | yes | yes | 0 | 2 |
+| [Kerry Eurodyne](kerry/README.md) | yes | yes | 0 | 3 |
+| [Viktor Vektor](viktor/README.md) | yes | yes | 0 | 2 |
+| [Misty Olszewski](misty/README.md) | yes | yes | 0 | 2 |
+| [Delamain](delamain/README.md) | yes | not needed (an AI) | not needed | 0 |
 | [Johnny Silverhand](johnny/README.md) | — | not needed (never posts) | not needed | 0 |
-| [Rogue Amendiares](rogue/README.md) | — | — | 0 | 2 |
-| [Regina Jones](regina/README.md) | — | — | 0 | 2 |
-| [Wakako Okada](wakako/README.md) | — | — | 0 | 2 |
-| [Padre](padre/README.md) | — | — | 0 | 2 |
-| [Dakota Smith](dakota/README.md) | — | — | 0 | 2 |
-| [Mr. Hands](hands/README.md) | — | — | 0 | 2 |
-| [Dino Dinovic](dino/README.md) | — | — | 0 | 2 |
-| [El Capitan](capitan/README.md) | — | — | 0 | 2 |
-| [Hanako Arasaka](hanako/README.md) | — | — | 0 | 2 |
-| [Kurt Hansen](kurt/README.md) | — | — | 0 | 2 |
+| [Rogue Amendiares](rogue/README.md) | yes | yes | 2 | 0 |
+| [Regina Jones](regina/README.md) | yes | yes | 0 | 2 |
+| [Wakako Okada](wakako/README.md) | yes | yes | 0 | 2 |
+| [Padre](padre/README.md) | yes | yes | 0 | 2 |
+| [Dakota Smith](dakota/README.md) | yes | yes | 0 | 2 |
+| [Mr. Hands](hands/README.md) | yes | yes | 0 | 2 |
+| [Dino Dinovic](dino/README.md) | yes | yes | 0 | 2 |
+| [El Capitan](capitan/README.md) | yes | yes | 0 | 2 |
+| [Hanako Arasaka](hanako/README.md) | yes | yes | 0 | 2 |
+| [Kurt Hansen](kurt/README.md) | yes | yes | 0 | 2 |
 <!-- /table -->
 
 ### Corporations and gangs

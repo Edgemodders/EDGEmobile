@@ -9,8 +9,8 @@ Fixer, Santo Domingo. Muamar Reyes. Santo Domingo's fixer. Ask me about cars.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: The streets of Arroyo (`places/arroyo-streets.png`)
 - [ ] Place: A car lot in Santo Domingo (`places/car-lot.png`)
 <!-- /checklist -->

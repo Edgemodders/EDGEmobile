@@ -9,8 +9,8 @@ Barghest, Dogtown. Dogtown.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: The streets of Dogtown (`places/dogtown-streets.png`)
 - [ ] Place: The stadium in Dogtown (`places/the-stadium.png`)
 <!-- /checklist -->

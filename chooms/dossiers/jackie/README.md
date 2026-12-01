@@ -9,9 +9,9 @@ Merc, Heywood. Heywood born and raised. Mama Welles' cooking, big plans, bigger 
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
-- [ ] Place: El Coyote Cojo, Mama Welles' bar (`places/el-coyote-cojo.png`)
-- [ ] Place: The streets of Heywood (`places/heywood-streets.png`)
-- [ ] Place: The Afterlife (`places/the-afterlife.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
+- [x] Place: El Coyote Cojo, Mama Welles' bar (`places/el-coyote-cojo.webp`)
+- [x] Place: The streets of Heywood (`places/heywood-streets.webp`)
+- [x] Place: The Afterlife (`places/the-afterlife.webp`)
 <!-- /checklist -->

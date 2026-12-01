@@ -9,8 +9,8 @@ Fixer, Westbrook. Westbrook. Jig-Jig Street. Business is business.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: Her office in Japantown (`places/her-office.png`)
 - [ ] Place: Jig-Jig Street (`places/jig-jig-street.png`)
 <!-- /checklist -->

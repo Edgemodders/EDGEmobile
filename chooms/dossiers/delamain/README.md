@@ -9,5 +9,5 @@ Delamain is an AI: he has no body image or places. His photos are this face, its
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
+- [x] Portrait: `portrait.webp`
 <!-- /checklist -->

@@ -9,8 +9,8 @@ Fixer, City Center. City Center's fixer. Clean work for clients who pay on time.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: Corpo Plaza (`places/corpo-plaza.png`)
 - [ ] Place: A bar in Downtown (`places/downtown-bar.png`)
 <!-- /checklist -->

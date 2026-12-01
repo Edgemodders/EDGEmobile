@@ -9,8 +9,8 @@ Arasaka, City Center. Arasaka Corporation.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: A tea room (`places/a-tea-room.png`)
 - [ ] Place: Arasaka Tower (`places/arasaka-tower.png`)
 <!-- /checklist -->

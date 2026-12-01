@@ -9,8 +9,8 @@ Fixer, Watson. The Afterlife. If you have to ask, you can't afford it.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
-- [ ] Place: The Afterlife, her booth (`places/her-booth.png`)
-- [ ] Place: The Afterlife's bar (`places/the-bar.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
+- [x] Place: The Afterlife, her booth (`places/her-booth.webp`)
+- [x] Place: The Afterlife's bar (`places/the-bar.webp`)
 <!-- /checklist -->

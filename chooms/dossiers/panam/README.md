@@ -9,9 +9,9 @@ Nomad, Badlands. Aldecaldos. Fixing cars, fixing problems. City types need not a
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
-- [ ] Place: The Aldecaldos camp (`places/aldecaldos-camp.png`)
-- [ ] Place: A Badlands road (`places/badlands-road.png`)
-- [ ] Place: The Sunset Motel (`places/sunset-motel.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
+- [x] Place: The Aldecaldos camp (`places/aldecaldos-camp.webp`)
+- [x] Place: A Badlands road (`places/badlands-road.webp`)
+- [x] Place: The Sunset Motel (`places/sunset-motel.webp`)
 <!-- /checklist -->

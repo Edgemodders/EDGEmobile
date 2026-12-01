@@ -9,8 +9,8 @@ Fixer, Heywood. Heywood's fixer. Faith, family, and favors.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: A chapel in Heywood (`places/a-chapel.png`)
 - [ ] Place: El Coyote Cojo (`places/el-coyote-cojo.png`)
 <!-- /checklist -->

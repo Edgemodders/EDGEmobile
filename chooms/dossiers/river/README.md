@@ -9,8 +9,8 @@ NCPD, Badlands. Detective. Family man. Likes it quiet.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: A diner in the city (`places/a-diner.png`)
 - [ ] Place: His sister's farm in the Badlands (`places/the-farm.png`)
 <!-- /checklist -->

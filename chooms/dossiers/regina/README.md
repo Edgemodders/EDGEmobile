@@ -9,8 +9,8 @@ Fixer, Watson. Watson's fixer. Ex-journalist. I keep an eye on this district.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: A café in Kabuki (`places/a-cafe.png`)
 - [ ] Place: The streets of Watson (`places/watson-streets.png`)
 <!-- /checklist -->

@@ -9,8 +9,8 @@ Esoterica, Watson. Tarot, crystals and good vibes, next door to Vik's.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: Misty's Esoterica (`places/esoterica.png`)
 - [ ] Place: Viktor's clinic, next door (`places/the-clinic-next-door.png`)
 <!-- /checklist -->

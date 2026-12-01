@@ -9,8 +9,8 @@ Musician, Westbrook. Yeah, that Kerry Eurodyne. Still writing. Still loud.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: His villa in North Oak (`places/north-oak-villa.png`)
 - [ ] Place: On stage (`places/on-stage.png`)
 - [ ] Place: A recording studio (`places/recording-studio.png`)

@@ -9,8 +9,8 @@ Fixer, Badlands. Badlands fixer. Out past the city's edge, where the work is hon
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
 - [ ] Place: Her garage in the Badlands (`places/her-garage.png`)
 - [ ] Place: The Badlands at dusk (`places/the-badlands-at-dusk.png`)
 <!-- /checklist -->

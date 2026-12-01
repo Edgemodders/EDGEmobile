@@ -9,9 +9,9 @@ BD editor, Watson. Braindance editor. Laguna Bend kid. Bring me your broken BDs,
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
-- [ ] Body (`body.png`)
-- [ ] Place: Her apartment in Watson (`places/her-apartment.png`)
-- [ ] Place: Laguna Bend, by the reservoir (`places/laguna-bend.png`)
-- [ ] Place: Lizzie's Bar, the back room (`places/lizzies-bar.png`)
+- [x] Portrait: `portrait.webp`
+- [x] Body: `body.webp`
+- [x] Place: Her apartment in Watson (`places/her-apartment.webp`)
+- [x] Place: Laguna Bend, by the reservoir (`places/laguna-bend.webp`)
+- [x] Place: Lizzie's Bar, the back room (`places/lizzies-bar.webp`)
 <!-- /checklist -->
