@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <defs>
+    <clipPath id="box"><rect x="86" y="126" width="340" height="260"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#f2b705"/>
+  <!-- the frame -->
+  <rect x="86" y="126" width="340" height="260" fill="none" stroke="#111111" stroke-width="18"/>
+  <g clip-path="url(#box)" stroke="#111111" stroke-width="16" fill="none" stroke-linecap="butt">
+    <!-- two bands from the top left down to the bottom, a road or a pipeline -->
+    <line x1="86" y1="150" x2="316" y2="386"/>
+    <line x1="86" y1="232" x2="236" y2="386"/>
+    <!-- a line from the top right meeting them, closing a small trapezoid -->
+    <line x1="430" y1="182" x2="258" y2="334"/>
+    <line x1="200" y1="270" x2="334" y2="270"/>
+  </g>
+</svg>

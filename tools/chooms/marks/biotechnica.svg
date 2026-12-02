@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <defs>
+    <clipPath id="c"><circle cx="256" cy="256" r="232"/></clipPath>
+  </defs>
+  <rect width="512" height="512" fill="#0d1a12"/>
+  <g clip-path="url(#c)">
+    <rect x="0" y="0" width="256" height="512" fill="#5cc45a"/>
+    <rect x="256" y="0" width="256" height="512" fill="#3e9f45"/>
+  </g>
+  <g fill="#ffffff">
+    <!-- the stem, rising from the bottom of the circle -->
+    <path d="M246 470 C 244 400, 250 330, 258 262 C 262 228, 268 204, 280 182 L 292 188 C 282 208, 275 232, 271 264 C 264 330, 260 400, 264 470 Z"/>
+    <!-- the lower pair of leaves -->
+    <path d="M252 330 C 214 340, 160 330, 132 284 C 118 260, 116 236, 120 222 C 170 222, 222 250, 244 296 C 248 306, 251 318, 252 330 Z"/>
+    <path d="M264 300 C 290 250, 340 222, 398 226 C 402 254, 392 288, 366 310 C 336 334, 296 334, 264 318 Z"/>
+    <!-- the upper pair, smaller -->
+    <path d="M262 214 C 232 214, 196 196, 182 160 C 176 144, 178 126, 182 116 C 216 120, 250 144, 260 180 C 262 190, 263 202, 262 214 Z"/>
+    <path d="M286 176 C 300 136, 334 108, 376 104 C 382 126, 376 152, 356 170 C 336 188, 308 192, 286 186 Z"/>
+  </g>
+</svg>
