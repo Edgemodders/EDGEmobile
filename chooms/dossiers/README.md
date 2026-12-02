@@ -50,7 +50,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Viktor Vektor](viktor/README.md) | yes | yes | 0 | 2 |
 | [Misty Olszewski](misty/README.md) | yes | yes | 0 | 2 |
 | [Delamain](delamain/README.md) | yes | not needed (an AI) | not needed | 0 |
-| [Johnny Silverhand](johnny/README.md) | — | not needed (never posts) | not needed | 0 |
+| [Johnny Silverhand](johnny/README.md) | yes | not needed (never posts) | not needed | 0 |
 | [Rogue Amendiares](rogue/README.md) | yes | yes | 2 | 0 |
 | [Regina Jones](regina/README.md) | yes | yes | 0 | 2 |
 | [Wakako Okada](wakako/README.md) | yes | yes | 0 | 2 |

@@ -9,5 +9,5 @@ He never posts and has no photos: no body image or places.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [ ] Portrait (`portrait.png`)
+- [x] Portrait: `portrait.webp`
 <!-- /checklist -->
