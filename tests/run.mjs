@@ -783,7 +783,8 @@ if (mode === 'apps') {
   const again = dossiers('--build', '--out', built);
   check('  the same image keeps the same name', again.status === 0 && JSON.parse(readFileSync(join(built, 'content.json'), 'utf8')).people.panam.portrait === cp?.portrait);
   const mreadme = fs.existsSync(join(dos, 'maelstrom', 'README.md')) ? readFileSync(join(dos, 'maelstrom', 'README.md'), 'utf8') : '';
-  check('  a gang: its profile picture built and checked off; a corporation with none still to provide', /^people\/maelstrom\/[0-9a-f]{16}\.webp$/.test(cj?.people.maelstrom?.portrait ?? '') && !cj.people.maelstrom.body && /- \[x\] Profile picture: `portrait\.webp`/.test(mreadme) && /- \[ \] Profile picture \(`portrait\.png`\)/.test(fs.existsSync(join(dos, 'arasaka', 'README.md')) ? readFileSync(join(dos, 'arasaka', 'README.md'), 'utf8') : ''), JSON.stringify(cj?.people.maelstrom) + mreadme.slice(mreadme.indexOf('## Checklist')));
+  const orgReadme = (id) => (fs.existsSync(join(dos, id, 'README.md')) ? readFileSync(join(dos, id, 'README.md'), 'utf8') : '');
+  check("  a gang: its profile picture built and checked off; a corporation with a game logo needs none; one without (Petrochem) still to provide", /^people\/maelstrom\/[0-9a-f]{16}\.webp$/.test(cj?.people.maelstrom?.portrait ?? '') && !cj.people.maelstrom.body && /- \[x\] Profile picture: `portrait\.webp`/.test(mreadme) && /- \[x\] Profile picture: the game's own logo/.test(orgReadme('arasaka')) && /- \[ \] Profile picture \(`portrait\.png`\)/.test(orgReadme('petrochem')), JSON.stringify(cj?.people.maelstrom) + mreadme.slice(mreadme.indexOf('## Checklist')));
   mkdirSync(join(dos, 'arasaka', 'places'), { recursive: true });
   writeFileSync(join(dos, 'arasaka', 'places', 'tower.md'), '# Arasaka Tower\n');
   dr = dossiers('--dry');
@@ -1430,6 +1431,76 @@ if (mode === 'apps') {
   const jperson = await winWait({ type: 'person', person: 'johnny' }, (m) => m.type === 'person' && m.id === 'johnny');
   check('  V answers him: he alone answers back; his comments cannot be liked; no profile, no search result; in the settings window, a portrait only', after.length === 1 && after[0].onlyV && likeFail === 'No such comment.' && profFail === 'No such account.' && !s.results.some((a) => a.id === 'johnny') && jperson?.engram === true, JSON.stringify({ after: after.map((c) => c.by.id), likeFail, profFail, search: s.results.map((a) => a.id) }));
   H.chan.chooms.toMod({ type: 'general', values: { johnnyChance: 25 } });
+
+  // Logos from the game (logos.mjs): gangs' and corporations' profile pictures read from the
+  // player's own game through REDbridge. A stand-in atlas of three parts on an 8 by 8 texture in
+  // four colours; nothing from the game is used here.
+  const PNG = await import(pathToFileURL(join(CHOOMS, 'png.mjs')).href);
+  {
+    // The reader takes every row filter a PNG writer may use: rows written with filters 0 to 4.
+    const W = 5, Hh = 5, px = Buffer.alloc(W * Hh * 4);
+    for (let i = 0; i < px.length; i++) px[i] = (i * 37 + (i >> 3) * 11) & 0xff;
+    const stride = W * 4, raw = Buffer.alloc((stride + 1) * Hh);
+    for (let y = 0; y < Hh; y++) {
+      const f = y % 5;
+      raw[y * (stride + 1)] = f;
+      for (let x = 0; x < stride; x++) {
+        const cur = px[y * stride + x], a = x >= 4 ? px[y * stride + x - 4] : 0, b = y ? px[(y - 1) * stride + x] : 0, c = y && x >= 4 ? px[(y - 1) * stride + x - 4] : 0;
+        const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c);
+        const pred = [0, a, b, (a + b) >> 1, pa <= pb && pa <= pc ? a : pb <= pc ? b : c][f];
+        raw[y * (stride + 1) + 1 + x] = (cur - pred) & 0xff;
+      }
+    }
+    const { deflateSync } = await import('node:zlib');
+    const one = PNG.encodePng({ width: W, height: Hh, data: px });
+    // The same image with filtered rows: the plain encoding's signature and IHDR (33 bytes), this
+    // IDAT (the reader does not check CRCs), and its IEND (12 bytes).
+    const idat = deflateSync(raw);
+    const len = Buffer.alloc(4);
+    len.writeUInt32BE(idat.length);
+    const back = PNG.decodePng(Buffer.concat([one.subarray(0, 33), len, Buffer.from('IDAT'), idat, Buffer.alloc(4), one.subarray(one.length - 12)]));
+    const cut = PNG.crop(PNG.decodePng(one), 1, 2, 3, 9);
+    check('logos: the PNG reader takes rows of every filter, and a crop is clipped to the image', back.data.equals(px) && cut.width === 3 && cut.height === 3 && cut.data.subarray(0, 4).equals(px.subarray((2 * W + 1) * 4, (2 * W + 1) * 4 + 4)));
+  }
+  const colour = [[220, 30, 40, 255], [30, 200, 60, 255], [40, 60, 220, 255], [250, 230, 20, 255]];
+  const tex = Buffer.alloc(8 * 8 * 4);
+  for (let y = 0; y < 8; y++) for (let x = 0; x < 8; x++) Buffer.from(colour[(y >> 2) * 2 + (x >> 2)]).copy(tex, (y * 8 + x) * 4);
+  const uv = (l, t) => ({ $type: 'RectF', Left: l, Top: t, Right: l + 0.5, Bottom: t + 0.5 });
+  const part = (name, r) => ({ $type: 'inkTextureAtlasMapper', clippingRectInUVCoords: r, partName: { $type: 'CName', $value: name } });
+  const atlas = { Header: {}, Data: { RootChunk: { $type: 'inkTextureAtlas', slots: { Elements: [{ $type: 'inkTextureSlot', parts: [part('logo_maelstrom', uv(0, 0)), part('logo_tygerclaws', uv(0.5, 0)), part('logo_arasaka', uv(0.5, 0.5)), part('logo_valentinos', uv(0, 0.5))], texture: { DepotPath: { $type: 'ResourcePath', $value: 'base\\test\\logos.xbm' } } }] } } } };
+  H.bridge = async (method, params) => {
+    if (method === 'cr2w.toJson') return { path: params.path, json: JSON.stringify(atlas) };
+    if (method === 'texture.toPng') {
+      writeFileSync(params.outFile, PNG.encodePng({ width: 8, height: 8, data: tex }));
+      return { file: params.outFile };
+    }
+    throw new Error(`no method ${method}`);
+  };
+  // Every other faction the roster names has no logo here (None); Valentinos' record is not read
+  // at first (null), so it is tried again, and read on the second try.
+  const roster = JSON.parse(readFileSync(join(CHOOMS, 'roster.json'), 'utf8')).accounts;
+  H.tweak = Object.fromEntries(roster.filter((a) => a.faction || a.affiliations).map((a) => [`${a.faction ?? a.affiliations[0]}.iconPath`, 'None']));
+  Object.assign(H.tweak, { 'Factions.Maelstrom.iconPath': 'logo_maelstrom', 'Factions.TygerClaws.iconPath': 'logo_tygerclaws', 'Factions.Arasaka.iconPath': 'logo_arasaka', 'Factions.Valentinos.iconPath': null });
+  const startState = await winWait({ type: 'hello' }, (m) => m.type === 'state');
+  const startWhy = /REDbridge is not installed/.test(startState?.logos?.why ?? '');
+  H.bridgeAllowed = false;
+  let lw = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading && m.logos.why);
+  check('logos: with no REDbridge at the start, and before the player allows it, the window says why; the initials stay', startWhy && /Allow "chooms" to use REDbridge/.test(lw?.logos.why ?? '') && lw?.logos.n === 0, JSON.stringify(lw?.logos));
+  H.bridgeAllowed = true;
+  H.bridgeCalls.length = 0;
+  lw = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading && m.logos.n > 0);
+  const logoDir = join(dataDir, '..', 'chooms', 'logos');
+  const mlogo = existsSync(join(logoDir, 'maelstrom.png')) ? PNG.decodePng(readFileSync(join(logoDir, 'maelstrom.png'))) : null;
+  const alogo = existsSync(join(logoDir, 'arasaka.png')) ? PNG.decodePng(readFileSync(join(logoDir, 'arasaka.png'))) : null;
+  check('  allowed: each logo cut from its atlas part, by its faction record; one the game has none for is left out, one not read stays to try', lw?.logos.n === 3 && lw.logos.of === 15 && lw.logos.none.includes('Kang Tao') && !lw.logos.none.includes('Valentinos') && !lw.logos.why && mlogo?.width === 4 && mlogo.data.subarray(0, 4).equals(Buffer.from(colour[0])) && alogo?.data.subarray(0, 4).equals(Buffer.from(colour[3])) && !existsSync(join(logoDir, 'atlas.tmp.png')), JSON.stringify(lw?.logos));
+  s = await callApp('search', '');
+  const av = (id) => s.results.find((a) => a.id === id)?.avatar?.url ?? null;
+  check("  in the app: Maelstrom and Arasaka show their logos; the Tyger Claws' bundled picture comes first; Kang Tao keeps its initials", /^\/media\//.test(av('maelstrom') ?? '') && /^\/media\//.test(av('arasaka') ?? '') && av('tygerclaws') === tcp?.by.avatar?.url && av('kangtao') === null, JSON.stringify({ m: av('maelstrom'), a: av('arasaka'), t: av('tygerclaws'), k: av('kangtao') }));
+  H.tweak['Factions.Valentinos.iconPath'] = 'logo_valentinos';
+  lw = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading && m.logos.n === 4);
+  const calls = H.bridgeCalls.length;
+  const lw2 = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading);
+  check('  the record not read is read on the next try; then asking again calls REDbridge no more, as every logo the game has is kept', lw?.logos.n === 4 && existsSync(join(logoDir, 'valentinos.png')) && H.bridgeCalls.length === calls && lw2?.logos.n === 4, `${H.bridgeCalls.length} calls, ${JSON.stringify(lw?.logos)}`);
 
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed.`);
   process.exit(results.every(Boolean) ? 0 : 1);

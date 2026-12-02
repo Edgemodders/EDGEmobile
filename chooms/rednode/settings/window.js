@@ -45,7 +45,22 @@ function drawGeneral(s) {
   people = s.people;
   drawList();
   drawStory(s.story);
+  drawLogos(s.logos);
 }
+
+// The logos read from the player's game (logos.mjs), or why not.
+function drawLogos(l) {
+  const view = $('logosView');
+  if (!l) return;
+  const none = l.none?.length ? ` The game has none for ${l.none.join(', ')}.` : '';
+  if (l.reading) view.textContent = 'Reading the logos from your game…';
+  else if (l.why && /not installed|not found|no redbridge/i.test(l.why)) view.textContent = `${l.n} of ${l.of} read. REDbridge is not installed: in REDnode's Mod Manager, pick Chooms! and press Get REDbridge, then Read the logos again.`;
+  else if (l.why && /allow|permission|not granted/i.test(l.why)) view.textContent = `${l.n} of ${l.of} read. Chooms! may not use REDbridge yet: allow it in REDnode's Mod Manager (Chooms!, REDbridge), then Read the logos again.`;
+  else if (l.why) view.textContent = `${l.n} of ${l.of} read. Could not read the rest: ${l.why}`;
+  else view.textContent = `${l.n} of ${l.of} read from your game.${none}`;
+  $('logosAgain').toggleAttribute('disabled', !!l.reading);
+}
+$('logosAgain').addEventListener('click', () => channel.post({ type: 'logos' }));
 
 const LIFEPATHS = { corpo: 'Corpo', nomad: 'Nomad', streetkid: 'Street Kid' };
 function drawStory(st) {

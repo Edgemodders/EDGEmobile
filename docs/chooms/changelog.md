@@ -34,9 +34,10 @@ How to keep it (the Edgemodders convention):
 - Gangs remember a fight with V for three game days: they post more in their district, and may call out the merc who did it.
 - Two checks against spoilers: names from later in the story, and a quick read by a cheaper model. A post that fails is written again. A few names from the endings may never be said at all.
 - Johnny Silverhand, once your story puts him in V's head (Playing for Time). He never posts: he comments under V's posts and others' posts in your feed, and answers when you reply to him. Only V sees what he says, set apart in cyan italics and marked "Only you can see this"; no one else counts, likes or answers it. A setting for how often he speaks (25% by default), and his own knowledge cards, so he never tells what comes next.
+- The gangs and corporations show their logos as the game shows them, read from your own game through REDbridge the first time (the Mod Manager's **Get REDbridge**, then allow Chooms! to use it). Biotechnica and Petrochem, which the game has no logo for, have marks of their own. Without REDbridge their initials show; the settings window's **Story** tab says why, with **Read the logos again**.
 - The settings window's choices (the models, who posts) use REDnode's own dropdown, which opens in the game.
 - The settings window's Posting tab says why nothing posts, or when the next check is; **Post now** to try it; today's spending against a daily cap ($2 unless you change it), and a log of what was asked and what it cost.
 
 ### Other
 
-- Needs EDGEmobile 0.1.0, REDnode 0.73.1 and REDagent 0.4.6 or later. REDagent has a daily limit of its own for each mod, which you can raise in REDagent's Mods view.
+- Needs EDGEmobile 0.1.0, REDnode 0.73.1 and REDagent 0.4.6 or later. REDagent has a daily limit of its own for each mod, which you can raise in REDagent's Mods view. REDbridge is optional, for the logos.

@@ -56,5 +56,6 @@ For zips laid out like a release's, run `node tools/release/zip.mjs --draft` (th
 | Cyberpunk 2077 on PC with REDnode | EDGEmobile is a REDnode package |
 | A phone with a camera and a browser | To scan the QR code and run the phone app. Optional: the phone also shows in the game |
 | For Chooms!: REDnode 0.73.1, REDagent 0.4.6 and an Anthropic key | People post by themselves through REDagent, with your key; each post costs a little, within a daily cap ($2 unless you change it). Chooms! needs REDnode 0.73.1 to load; without REDagent or a key it still shows the feed and your own posts, and its Posting tab says why no one else posts |
+| Optional, for Chooms!: [REDbridge](https://github.com/Edgemodders/REDbridge) | The gangs' and corporations' logos, read once from your own game (nothing from the game comes with Chooms!). REDnode's Mod Manager gets it with **Get REDbridge**. Without it, their initials show |
 
 Not affiliated with CD Projekt RED or Cloudflare.

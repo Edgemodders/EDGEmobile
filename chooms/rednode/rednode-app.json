@@ -8,7 +8,8 @@
   "main": "mod.mjs",
   "service": "service.mjs",
   "permissions": [
-    "agent"
+    "agent",
+    "bridge"
   ],
   "isolation": "process",
   "requires": {

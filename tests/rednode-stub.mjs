@@ -168,8 +168,25 @@ export const agent = {
   },
 };
 
-// TweakDB ids (tweakdb.id): a stand-in hash in the game's "0x" and 16 hex digits form.
-export const tweakdb = { id: (path) => `0x${createHash('sha1').update(String(path)).digest('hex').slice(0, 16).toUpperCase()}` };
+// TweakDB ids (tweakdb.id): a stand-in hash in the game's "0x" and 16 hex digits form. Flats
+// (tweakdb.get) from H.tweak, a map of flat paths to values; null for any other.
+H.tweak ??= {};
+export const tweakdb = {
+  id: (path) => `0x${createHash('sha1').update(String(path)).digest('hex').slice(0, 16).toUpperCase()}`,
+  get: async (path) => H.tweak[path] ?? null,
+};
+
+// REDbridge (kernel.bridge, REDnode's W3): H.bridge(method, params) answers its calls, or with
+// none it is not installed; H.bridgeAllowed false is the player not having allowed it yet. The
+// refusals are REDnode's own words. Every call is kept in H.bridgeCalls.
+H.bridgeCalls ??= [];
+export const kernel = {
+  bridge: async () => {
+    if (H.bridgeAllowed === false) throw new Error(`Allow "${PKG}" to use REDbridge in the Mod Manager first`);
+    if (!H.bridge) throw new Error('REDbridge is not installed. Press Get REDbridge on this package in the Mod Manager, or get it with EDGEdeck or REDcode in VS Code.');
+    return { call: async (method, params) => (H.bridgeCalls.push({ pkg: PKG, method, params }), H.bridge(method, params)) };
+  },
+};
 
 // Services between packages. H.services[id] is a package's service file, once it runs; a call
 // sets that provider's caller to this package for the call. H.caller still overrides EDGEmobile's

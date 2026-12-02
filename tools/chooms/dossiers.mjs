@@ -65,6 +65,10 @@ const faceOnly = (a) => a.kind === 'delamain';
 // Johnny Silverhand's engram: a portrait beside his comments, which only V sees; he never posts (store.mjs, onlyV).
 const onlyV = (a) => a.kind === 'engram';
 const portraitOnly = (a) => isOrg(a) || faceOnly(a) || onlyV(a);
+// A gang or corporation with a faction record (roster.json's faction, or a gang's affiliations),
+// whose logo Chooms! reads from the player's game (chooms/rednode/logos.mjs). Biotechnica's record
+// names no logo, so it has no faction here.
+const gameLogo = (a) => isOrg(a) && !!(a.faction ?? a.affiliations?.[0]);
 const errors = [];
 const notes = [];
 const rel = (p) => relative(root, p).split('\\').join('/');
@@ -173,7 +177,11 @@ for (const a of roster) {
     '<!-- checklist: written by tools/chooms/dossiers.mjs -->',
     '## Checklist',
     '',
-    `- [${status.portrait ? 'x' : ' '}] ${faceOnly(a) || onlyV(a) ? 'Portrait' : 'Profile picture'}${status.portrait ? `: \`${rel(status.portrait).split('/').pop()}\`` : ' (`portrait.png`)'}`,
+    // A gang or corporation whose game logo Chooms! reads on the player's PC (logos.mjs) needs
+    // no picture here; one put here comes first.
+    status.portrait || !gameLogo(a)
+      ? `- [${status.portrait ? 'x' : ' '}] ${faceOnly(a) || onlyV(a) ? 'Portrait' : 'Profile picture'}${status.portrait ? `: \`${rel(status.portrait).split('/').pop()}\`` : ' (`portrait.png`)'}`
+      : "- [x] Profile picture: the game's own logo, which Chooms! reads from the player's game (a `portrait.png` here would come first)",
     '<!-- /checklist -->',
   ].join('\n') : [
     '<!-- checklist: written by tools/chooms/dossiers.mjs -->',
@@ -196,7 +204,7 @@ for (const a of roster) {
     : `# ${a.name}\n\n${a.tag ? `${a.tag}, ` : ''}${a.home ?? ''}. ${a.bio ?? ''}\n\n- **Portrait:** ${a.name}'s face, shoulders up, in good light. It is their picture in the app.\n- **Body:** ${a.name} head to toe, standing, on a plain background if you can. Used for photos of them doing something.\n- **Places:** where photos of them are taken. Each is an image in \`places/\` with a \`.md\` of the same name beside it.\n\n<!-- checklist --><!-- /checklist -->\n`;
   const next = text.replace(/<!-- checklist[^>]*-->[\s\S]*?<!-- \/checklist -->/, check);
   if (!dry && next !== text) writeFileSync(readme, next);
-  if (isOrg(a)) orgRows.push(`| [${a.name}](${a.id}/README.md) | ${a.kind === 'gang' ? 'Gang' : 'Corporation'} | ${status.portrait ? 'yes' : '—'} |`);
+  if (isOrg(a)) orgRows.push(`| [${a.name}](${a.id}/README.md) | ${a.kind === 'gang' ? 'Gang' : 'Corporation'} | ${status.portrait ? 'yes' : gameLogo(a) ? "the game's logo" : '—'} |`);
   else if (faceOnly(a)) rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | not needed (an AI) | not needed | 0 |`);
   else if (onlyV(a)) rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | not needed (never posts) | not needed | 0 |`);
   else rows.push(`| [${a.name}](${a.id}/README.md) | ${status.portrait ? 'yes' : '—'} | ${status.body ? 'yes' : '—'} | ${status.places.length} | ${status.toTake.length} |`);

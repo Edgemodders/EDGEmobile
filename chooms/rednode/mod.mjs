@@ -2,13 +2,14 @@
 // playthrough, the settings and their images, and the answers its mobile app gets through
 // EDGEmobile (service.mjs). C3: people, corporations and gangs post by themselves (posts.mjs).
 
-import { agent, api, channel, game, pkg, quests, service, tweakdb } from 'rednode';
+import { agent, api, channel, game, kernel, pkg, quests, service, tweakdb } from 'rednode';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { cardsFor, loadCards } from './cards.mjs';
 import { readStory } from './journal.mjs';
+import { factionOf, loadLogos, readLogos, wanted } from './logos.mjs';
 import { DISTRICTS, Ledger, Poster, grownLikes, placeName } from './posts.mjs';
 import { Store, faceOnly, isOrg, onlyV, portraitOnly } from './store.mjs';
 
@@ -138,6 +139,46 @@ function applyDefaults(id) {
 // Corporations and gangs have only a profile picture (portrait), from content/ alone.
 if (roster.map((a) => applyDefaults(a.id)).some(Boolean)) saveSettings();
 
+// --- Logos from the game (logos.mjs) ------------------------------------------------------------
+// A gang's or corporation's profile picture, when content/ has none: its logo as the game shows
+// it, read once from the player's own game through REDbridge (the bridge permission) and kept in
+// the data folder. Without REDbridge, or before the player allows it, the initials show; each
+// time V enters the world it is tried again until every logo the game has is read.
+
+let logos = loadLogos(pkg.dataDir);
+let logoState = { reading: false, why: null };
+const ORGS_WITH_FACTION = roster.filter(factionOf);
+async function getLogos() {
+  if (logoState.reading) return;
+  if (!wanted(roster, logos).length) {
+    logoState = { reading: false, why: null };
+    channel.post(windowState());
+    return;
+  }
+  logoState = { reading: true, why: null };
+  channel.post(windowState());
+  let why = null;
+  try {
+    const bridge = await kernel.bridge();
+    const r = await readLogos({ bridge, iconOf: (f) => tweakdb.get(`${f}.iconPath`), roster, dataDir: pkg.dataDir });
+    logos = { made: r.made, none: r.none };
+    if (r.added.length) {
+      console.log(`Logos from the game: ${r.added.join(', ')}`);
+      changed();
+    }
+  } catch (err) {
+    why = String(err?.message ?? err);
+  }
+  // Logged when the reason changes, not on every try.
+  if (why && why !== logoState.lastWhy) console.log(`The logos could not be read from the game: ${why}`);
+  logoState = { reading: false, why, lastWhy: why };
+  channel.post(windowState());
+}
+function logosView() {
+  return { n: Object.keys(logos.made).length, of: ORGS_WITH_FACTION.length, none: logos.none.map((id) => byId.get(id)?.name ?? id), reading: logoState.reading, why: logoState.why };
+}
+setTimeout(getLogos, 1000);
+
 // --- The game: the playthrough and its time ---------------------------------------------------
 // Only while V is in the world (REDnode's game.state().world): calls into the game's world before
 // V exists crashed it (EDGEmobile, 2026-10-29). A load can start between two calls; REDnode then
@@ -227,6 +268,7 @@ function onGameState(s) {
     storyAt = 0;
     nextCheckAt = 0; // the first check comes a full interval after V arrives
     readGame();
+    getLogos();
   }
   channel.post(postingState());
 }
@@ -467,7 +509,8 @@ function author(id) {
   if (id === 'v') return V;
   const a = byId.get(id);
   if (!a) return { ...V, id, name: 'Unknown', handle: id, initials: '?' };
-  const portrait = settings.people[id]?.portrait;
+  // A picture of the player's or from content/ first; then a gang's or corporation's game logo.
+  const portrait = settings.people[id]?.portrait ?? logos.made[id];
   return { id: a.id, name: a.name, handle: a.handle, initials: a.initials, color: a.color, kind: a.kind, tag: a.tag ?? null, avatar: portrait ? { $media: portrait } : null };
 }
 
@@ -788,6 +831,7 @@ function windowState() {
     }),
     playthrough: store.id,
     story: store.data?.story ? storySummary(store.data.story) : null,
+    logos: logosView(),
   };
 }
 
@@ -837,6 +881,10 @@ channel.on((m) => {
       channel.post(postingState());
       // Who may post where V is now, for Post now.
       if (!gate() && !cycling) readWhere().then((w) => ((lastWhere = w), channel.post(postingState())), () => {});
+      break;
+    case 'logos':
+      // Read the logos again, after the player got REDbridge or allowed Chooms! to use it.
+      getLogos();
       break;
     case 'post-now':
       // { who }: a check now, for testing; with who, that account posts and nothing else.
