@@ -68,21 +68,21 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 <!-- orgs: written by tools/chooms/dossiers.mjs -->
 | Account | Kind | Profile picture |
 |---|---|---|
-| [Arasaka](arasaka/README.md) | Corporation | — |
-| [Militech](militech/README.md) | Corporation | — |
-| [Kang Tao](kangtao/README.md) | Corporation | — |
-| [Biotechnica](biotechnica/README.md) | Corporation | — |
-| [Petrochem](petrochem/README.md) | Corporation | — |
-| [Trauma Team](traumateam/README.md) | Corporation | — |
-| [Maelstrom](maelstrom/README.md) | Gang | — |
-| [Tyger Claws](tygerclaws/README.md) | Gang | — |
-| [The Mox](mox/README.md) | Gang | — |
-| [Valentinos](valentinos/README.md) | Gang | — |
-| [6th Street](sixthstreet/README.md) | Gang | — |
-| [Voodoo Boys](voodooboys/README.md) | Gang | — |
-| [Animals](animals/README.md) | Gang | — |
-| [Aldecaldos](aldecaldos/README.md) | Gang | — |
-| [Wraiths](wraiths/README.md) | Gang | — |
-| [Scavengers](scavengers/README.md) | Gang | — |
-| [Barghest](barghest/README.md) | Gang | — |
+| [Arasaka](arasaka/README.md) | Corporation | the game's logo |
+| [Militech](militech/README.md) | Corporation | the game's logo |
+| [Kang Tao](kangtao/README.md) | Corporation | the game's logo |
+| [Biotechnica](biotechnica/README.md) | Corporation | yes |
+| [Petrochem](petrochem/README.md) | Corporation | yes |
+| [Trauma Team](traumateam/README.md) | Corporation | the game's logo |
+| [Maelstrom](maelstrom/README.md) | Gang | the game's logo |
+| [Tyger Claws](tygerclaws/README.md) | Gang | the game's logo |
+| [The Mox](mox/README.md) | Gang | the game's logo |
+| [Valentinos](valentinos/README.md) | Gang | the game's logo |
+| [6th Street](sixthstreet/README.md) | Gang | the game's logo |
+| [Voodoo Boys](voodooboys/README.md) | Gang | the game's logo |
+| [Animals](animals/README.md) | Gang | the game's logo |
+| [Aldecaldos](aldecaldos/README.md) | Gang | the game's logo |
+| [Wraiths](wraiths/README.md) | Gang | the game's logo |
+| [Scavengers](scavengers/README.md) | Gang | the game's logo |
+| [Barghest](barghest/README.md) | Gang | the game's logo |
 <!-- /orgs -->
