@@ -814,7 +814,7 @@ Each phase ends with a test by the user, on a real phone where it applies, befor
 
 Asked for by the user on 2026-11-22, earmarked for after the feature work: "The EDGEmobile and EDGEphone wikis should be very thorough with numerous detailed sections on how the platforms work. EDGEphone should have quickstarts, coding examples, and a tutorial for building a mini phone app with screenshots." Written after M4 (so they describe the finished features and M4's sample app), before the release. Not started.
 
-**Not released yet, said on every page.** EDGEweb's rule is that the wiki follows releases. The user chose on 2026-11-22 to write these pages before the launch, each marked as unreleased, as EDGEdir's pages are: a line under the title, "**EDGEmobile is not released yet.** This page describes what is built on its `main`, for review before the first release." The release's wiki step (below) takes the line off and sets the version.
+**Not released yet, said on every page.** EDGEweb's rule is that the wiki follows releases. The user chose on 2026-11-22 to write these pages before the launch, each marked as unreleased, as EDGEdirector's (formerly EDGEdir) pages are: a line under the title, "**EDGEmobile is not released yet.** This page describes what is built on its `main`, for review before the first release." The release's wiki step (below) takes the line off and sets the version.
 
 | Part | Where | What |
 |---|---|---|
