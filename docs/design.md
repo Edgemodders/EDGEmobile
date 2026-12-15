@@ -769,7 +769,7 @@ What the game credits to V (quickhacks, thrown objects, cars, non-lethal takedow
 
 ### C3 test
 
-On the PC, in the game, with Chooms! 0.2.0 (requiring REDnode 0.73.1 or later). Deployed for the test on 2026-12-12 (main bdb156f), beside REDnode 0.92.0 and REDagent 0.4.7 on game 2.51 (REDnode 0.97.0 in the game since 2026-12-13; nothing since 0.84.0 in REDnode's changelog touches what Chooms! calls: `game.state`, `game.onState`, `game.instance`, `game.on` for fights, `tweakdb`, `kernel.bridge`, REDagent); step 12 is the first fight on 2.51 (REDnode's fight events load but had not run a fight yet, the REDnode session, 2026-12-11). Step 12 can be run in the same session as REDnode's fight events test (REDnode's docs/world.md). A late save is best. About 30 minutes; it spends from the player's Anthropic key, up to the cap ($2 unless changed).
+On the PC, in the game, with Chooms! 0.2.0 (requiring REDnode 0.73.1 or later). Deployed for the test on 2026-12-12 (main bdb156f), beside REDnode 0.92.0 and REDagent 0.4.7 on game 2.51 (REDnode 0.98.1 in the game since 2026-12-14; nothing since 0.84.0 in REDnode's changelog touches what Chooms! calls: `game.state`, `game.onState`, `game.instance`, `game.on` for fights, `tweakdb`, `kernel.bridge`, REDagent); step 12 is the first fight on 2.51 (REDnode's fight events load but had not run a fight yet, the REDnode session, 2026-12-11). Step 12 can be run in the same session as REDnode's fight events test (REDnode's docs/world.md). A late save is best. About 30 minutes; it spends from the player's Anthropic key, up to the cap ($2 unless changed).
 
 | # | Do | Expect |
 |---|---|---|
