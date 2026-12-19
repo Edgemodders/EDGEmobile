@@ -775,22 +775,22 @@ On the PC, in the game, with Chooms! 0.2.0 (requiring REDnode 0.73.1 or later). 
 |---|---|---|
 | 1 | Start the game; allow Chooms! to ask the assistant if the launcher or the Mod Manager asks. Open Chooms!'s settings, **Posting** | The status line: "Waiting for V: load a save." |
 | 2 | Load a save. In REDagent's **Mods** view, check that Chooms!'s daily limit is at least $2 (REDagent 0.4.6 sets $2 by itself; 0.4.5's default is $0.25); Chooms!'s own cap on the Posting tab is $2 | The status line names the next check and V's district |
-| 3 | **Post now** with **Anyone** | A post within a minute; the log names who and its cost; **Spent today** goes up. The post in Chooms!, in character, about nothing past V's story |
-| 4 | **Post now** with three or four of the cast in turn | Each in their own voice; nothing from later in the story (the log says if an answer was thrown away) |
+| 3 | **Post now** with **Anyone** | A post within a minute; the log names who and its cost; **Spent today** goes up. The post shows in Chooms!. **Look:** is the post in character, about nothing past V's story? |
+| 4 | **Post now** with three or four of the cast in turn | The log says if an answer was thrown away. **Look:** is each in their own voice, with nothing from later in the story? |
 | 5 | In Chooms!, comment on one of those posts | Within two minutes the author answers V |
 | 6 | Write a post of your own in Chooms! | Within two minutes one or two of the people who follow V answer it |
-| 7 | In a district with gangs (Watson), pick a gang in the list and **Post now**. Then go somewhere with none (City Center) and look at the list | The gang posts in its voice; in City Center no gang is in the list |
+| 7 | In a district with gangs (Watson), pick a gang in the list and **Post now**. Then go somewhere with none (City Center) and look at the list | The gang posts; in City Center no gang is in the list. **Look:** does the gang's post sound like that gang? |
 | 8 | Set the check to every 1 minute and play for 10 minutes | A few posts and comments come by themselves; none while a menu or a scene is open |
 | 9 | Set the cap just above **Spent today** | Once it is reached, the status line says so and nothing more is asked |
 | 10 | On a late save, look at the Choom Requests | One at a time in Chooms!, only from the cast whose point V has passed |
 | 11 | Load an older save of the same playthrough | What Chooms! wrote after it is gone |
 | 12 | In Watson, fight some Maelstrom (or Tyger Claws) and leave the fight. Then pick that gang and **Post now** | The log: "a fight with V in Watson: N of theirs downed, M killed". The gang's post may call out the merc who did it |
 | 13 | On a save before Playing for Time, look at Post now's list and search Chooms! for "john" | Johnny is in neither |
-| 14 | On a save past Playing for Time, write a post of your own. Then pick **Johnny Silverhand (a comment only V sees)** and **Post now** | A comment from Johnny under your post, in cyan italics, marked "Only you can see this", with no like button; the post's comment count leaves it out. In his voice, talking to V, nothing from later in the story |
+| 14 | On a save past Playing for Time, write a post of your own. Then pick **Johnny Silverhand (a comment only V sees)** and **Post now** | A comment from Johnny under your post, in cyan italics, marked "Only you can see this", with no like button; the post's comment count leaves it out. **Look:** is it in his voice, talking to V, with nothing from later in the story? |
 | 15 | Reply to Johnny under that post | Within two minutes Johnny answers, and no one else does. Tapping his name or picture opens nothing |
 | 16 | Set his chance to 0% and play through a few checks | He says nothing |
 | 17 | Open Chooms!'s settings, **Story**: the panel **Logos from your game**. If it says REDbridge is not installed, open REDnode's Mod Manager, pick Chooms!, press **Get REDbridge**; if it says Chooms! may not use it, allow it there. Then **Read the logos again** | "15 of 15 read from your game." |
-| 18 | In Chooms!, search with nothing typed and look at the gangs and corporations | The 11 gangs and Arasaka, Militech, Kang Tao and Trauma Team show the game's logos; Biotechnica and Petrochem their drawn marks |
+| 18 | In Chooms!, search with nothing typed and look at the gangs and corporations | The 11 gangs and Arasaka, Militech, Kang Tao and Trauma Team show the game's logos; Biotechnica and Petrochem their drawn marks. **Look:** are those the game's own logos, sharp and not cut off? |
 | 19 | Quit the game and start it again; open the Story tab | Still 15 of 15, with no REDbridge running for it (the Mod Manager shows REDbridge not running, unless another package uses it) |
 
 ## Phases
