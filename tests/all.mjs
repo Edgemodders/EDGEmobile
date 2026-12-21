@@ -1,6 +1,7 @@
 // Runs every check outside the game, mode by mode, and adds up the results.
-//   node tests/all.mjs              boot, apps, then full, relink and auto against real quick tunnels
-//   node tests/all.mjs --offline    boot and apps only: no tunnel, no cloudflared, no internet
+//   node tests/all.mjs              boot, apps, loader, then full, relink and auto against real quick tunnels
+//   node tests/all.mjs --offline    boot, apps and loader only: no tunnel, no cloudflared, no internet
+// loader is tests/loader.mjs (the phone's loader as an installed app); every other mode is run.mjs's.
 //   node tests/all.mjs apps boot    the modes named, in that order
 // full leaves the tunnel's keeper running for relink, so those two run in this one command.
 // Exits with 1 when a check fails or a mode stops early.
@@ -8,10 +9,11 @@ import { spawn } from 'node:child_process';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const run = join(dirname(fileURLToPath(import.meta.url)), 'run.mjs');
+const here = dirname(fileURLToPath(import.meta.url));
+const run = join(here, 'run.mjs');
 const args = process.argv.slice(2);
 const named = args.filter((a) => !a.startsWith('--'));
-const modes = named.length ? named : args.includes('--offline') ? ['boot', 'apps'] : ['boot', 'apps', 'full', 'relink', 'auto'];
+const modes = named.length ? named : args.includes('--offline') ? ['boot', 'apps', 'loader'] : ['boot', 'apps', 'loader', 'full', 'relink', 'auto'];
 
 const rows = [];
 for (const mode of modes) {
@@ -19,7 +21,7 @@ for (const mode of modes) {
   const t0 = Date.now();
   const { code, out } = await new Promise((resolve) => {
     let out = '';
-    const p = spawn(process.execPath, [run, mode], { stdio: ['ignore', 'pipe', 'inherit'] });
+    const p = spawn(process.execPath, mode === 'loader' ? [join(here, 'loader.mjs')] : [run, mode], { stdio: ['ignore', 'pipe', 'inherit'] });
     p.stdout.on('data', (d) => {
       out += d;
       process.stdout.write(d);

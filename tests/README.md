@@ -14,6 +14,7 @@ Before the first run, install EDGEmobile's libraries: `npm ci` in `edgemobile/` 
 |---|---|---|
 | `boot` | The game starting with the phone window open, V arriving, a load from the pause menu, the main menu: no call into the world while V is not in it. EDGEphone's screen through EDGEmobile's service | Nothing |
 | `apps` | Mobile apps: the app frame, `/mobile.js`, the bridge to an app's package, media addresses. Chooms!: the feed per playthrough, older saves, the settings window, its image picker, bundled pictures and places, Reset to default, the export tool, the dossiers (shrinking, checklists, the build). C3: posts by themselves (who posts, the spoiler checks, V answered first, follows and Choom Requests, likes, the cap) with a stand-in REDagent, both driven directly and through the running package. Ends with headless Chrome screenshots in `tests/.out/shots/` | Chrome |
+| `loader` | The phone's loader (`docs/phone/`) as an installed app, served from 127.0.0.1 in headless Chrome (`loader.mjs`): its icons and manifest, Chrome's installability check, the service worker, the offer to install and Not now, the iPhone hint, the Scan the code shortcut with a stand-in camera, opening with the network gone. Screenshots in `tests/.out/loader/`. `LOADER_DIR=<folder>` checks another copy of the loader | Chrome |
 | `full` | The tunnel, pairing (the QR link's key and Allow), every refusal, the phone back by its signature, themes, fonts, what is and is not served | The internet, `cloudflared` |
 | `relink` | A restarted mod finds the running tunnel; the paired phone is in by signature | `full` just before, in the same command |
 | `auto` | With the setting on and a phone paired, the tunnel starts with the mod | `full` before it |
@@ -32,6 +33,7 @@ The tunnel gives the test mod a private web address. As in the game, a phone get
 | File | What |
 |---|---|
 | `run.mjs` | The checks, by mode |
+| `loader.mjs` | The `loader` mode's checks |
 | `all.mjs` | Runs the modes and adds up the results |
 | `rednode-stub.mjs` | The stand-in `rednode`: the game's state, the world flag, `loc.text`, quest facts, services between packages, windows' channels, and a stand-in REDagent for `agent.ask` (`H.agent` gives the answers; with none, REDnode's refusal; `H.asks` keeps every question). It follows REDnode 0.47.2's shapes, and 0.72.0's for `agent.ask` |
 | `hooks.mjs` | Gives each package its own `rednode` (`?pkg=<id>`) |
