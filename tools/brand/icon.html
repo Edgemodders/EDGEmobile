@@ -24,9 +24,18 @@ html, body { margin: 0; background: transparent; }
 .mark { font-family: "Chakra Petch", sans-serif; font-weight: 700; font-size: 112px; line-height: 1; color: #e3e6ee; letter-spacing: -.02em; }
 .mark span { color: #fcee0a; }
 .bar { position: absolute; left: 50%; transform: translateX(-50%); bottom: 58px; width: 120px; height: 6px; background: linear-gradient(90deg, #fcee0a 0 36px, #19f3ff 36px); }
+/* ?maskable: the ground to every edge, for Android's adaptive icons and iPhones, which cut their own
+   shape. Everything drawn stays inside the middle circle (80% across) that every shape keeps. */
+.maskable .icon { clip-path: none; }
+.maskable .icon::before, .maskable .icon::after { width: 22px; height: 22px; border-width: 5px; }
+.maskable .icon::before { top: 62px; left: 62px; }
+.maskable .icon::after { bottom: 62px; right: 62px; }
+.maskable .mark { font-size: 76px; margin-bottom: 8px; }
+.maskable .bar { bottom: 90px; width: 82px; height: 5px; background: linear-gradient(90deg, #fcee0a 0 25px, #19f3ff 25px); }
 </style>
 </head>
 <body>
+<script>if (location.search.includes('maskable')) document.body.classList.add('maskable');</script>
 <div class="icon"><div class="mark">E<span>M</span></div><div class="bar"></div></div>
 </body>
 </html>

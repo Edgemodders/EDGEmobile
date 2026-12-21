@@ -16,7 +16,11 @@
 <title>EDGEmobile</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EDGEmobile">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <style>
   html, body { margin: 0; height: 100%; background: #05070b; color: #e3e6ee; font: 500 17px/1.45 Rajdhani, "Segoe UI", sans-serif; }
   iframe { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; background: #05070b; }
@@ -31,6 +35,8 @@
     clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
   button.secondary { background: transparent; color: #19f3ff; box-shadow: inset 0 0 0 1px #19f3ff; }
   .row { display: flex; gap: 8px; flex-wrap: wrap; }
+  /* The offer to install sits at the top, clear of the other panels and the phone's dock. */
+  #install { inset: max(env(safe-area-inset-top), 16px) 16px auto; }
   #scanner { inset: max(env(safe-area-inset-top), 16px) 16px max(env(safe-area-inset-bottom), 24px); display: flex; flex-direction: column; gap: 12px; }
   #scanner video { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #000; }
   [hidden] { display: none !important; }
@@ -68,7 +74,7 @@
 </section>
 
 <section id="install" class="panel" hidden>
-  <p>Add EDGEmobile to your home screen?</p>
+  <p id="installText">Add EDGEmobile to your home screen?</p>
   <div class="row"><button id="installYes">Install</button><button id="installNo" class="secondary">Not now</button></div>
 </section>
 

@@ -16,7 +16,9 @@ const STORE = 'edgemobile.host';
 const WAIT_MS = 10000;
 
 const hash = new URLSearchParams(location.hash.slice(1));
-if (location.hash) history.replaceState(null, '', location.pathname);
+// ?scan is the installed app's "Scan the code" shortcut (a long press on its icon).
+const wantScan = new URLSearchParams(location.search).has('scan');
+if (location.hash || location.search) history.replaceState(null, '', location.pathname);
 let host = hash.get('h');
 const key = hash.get('k');
 if (host && HOST_RE.test(host)) keepHost(host);
@@ -190,9 +192,11 @@ function stopScan() {
 }
 
 for (const b of document.querySelectorAll('.scan-btn')) b.addEventListener('click', startScan);
+// Cancel goes back to the game the phone knows, if it still answers.
 $('scanCancel').addEventListener('click', () => {
   stopScan();
-  panel(host ? 'offline' : 'scan');
+  if (host) open(null);
+  else panel('scan');
 });
 $('retry').addEventListener('click', () => open(null));
 canScan().then((yes) => {
@@ -201,12 +205,26 @@ canScan().then((yes) => {
 
 // --- Installing ----------------------------------------------------------------------------------
 
+// The offer to install shows at most once in two weeks after Not now (or OK on an iPhone).
+const NOT_NOW = 'edgemobile.installNotNow';
+const QUIET_MS = 14 * 24 * 3600 * 1000;
+function quiet() {
+  try {
+    return Date.now() - Number(localStorage.getItem(NOT_NOW) ?? 0) < QUIET_MS;
+  } catch {
+    return false;
+  }
+}
+
 // Android offers to install once the page qualifies; show our own button for it.
 let prompt = null;
 window.addEventListener('beforeinstallprompt', (e) => {
   e.preventDefault();
   prompt = e;
-  $('install').hidden = false;
+  if (!quiet()) $('install').hidden = false;
+});
+window.addEventListener('appinstalled', () => {
+  $('install').hidden = true;
 });
 $('installYes').addEventListener('click', async () => {
   $('install').hidden = true;
@@ -215,8 +233,25 @@ $('installYes').addEventListener('click', async () => {
 });
 $('installNo').addEventListener('click', () => {
   $('install').hidden = true;
+  try {
+    localStorage.setItem(NOT_NOW, String(Date.now()));
+  } catch {
+    // storage blocked: the offer may show again next time
+  }
 });
+
+// An iPhone or iPad has no install button for a page: say how, in Safari, outside the installed app.
+const apple = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const installed = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+if (apple && !installed && !quiet()) {
+  $('installText').textContent = 'To add EDGEmobile to your home screen, tap Share, then Add to Home Screen.';
+  $('installYes').hidden = true;
+  $('installNo').textContent = 'OK';
+  $('install').hidden = false;
+}
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
-open(key);
+// From the shortcut, straight to the camera where the phone can scan; otherwise the game it knows.
+if (wantScan) canScan().then((yes) => (yes ? startScan() : open(key)));
+else open(key);

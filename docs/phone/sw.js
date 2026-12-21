@@ -2,8 +2,8 @@
 // a network, then shows its "Can't reach your game" screen. It never touches the PC's page,
 // which is on another origin.
 
-const CACHE = 'edgemobile-loader-4';
-const FILES = ['./', 'index.html', 'loader.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png'];
+const CACHE = 'edgemobile-loader-5';
+const FILES = ['./', 'index.html', 'loader.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

@@ -9,6 +9,12 @@
 #   docs/assets/brand/badges/*.svg
 #   docs/assets/brand/icon.png           256 x 256, app and site icon
 #   docs/phone/icon-192.png, icon-512.png  the phone loader's install icons
+#   docs/phone/icon-maskable-512.png       Android's adaptive icon (the ground to the edges)
+#   docs/phone/apple-touch-icon.png        180 x 180, for iPhones, also to the edges
+#
+#   .\tools\brand\render.ps1 -PhoneIcons   only the four phone icons
+
+param([switch] $PhoneIcons)
 
 $ErrorActionPreference = 'Stop'
 
@@ -41,33 +47,41 @@ function Render($query, $file, $width, $height, $scale) {
     Write-Output "Rendered $target"
 }
 
-Render 'banner' 'banner.png' 1280 320 2
-Render 'social' 'social.png' 1280 640 1
-
-# Square icon, 256 x 256 with transparent cut corners.
 $iconUrl = 'file:///' + ((Join-Path $PSScriptRoot 'icon.html') -replace '\\', '/')
-$icon = Join-Path $repo 'docs\assets\brand\icon.png'
-New-Item -ItemType Directory -Force (Split-Path $icon) | Out-Null
-if (Test-Path $icon) { Remove-Item $icon }
-$ErrorActionPreference = 'Continue'
-& $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run "--user-data-dir=$profileDir" `
-    --window-size=256,256 --default-background-color=00000000 --virtual-time-budget=8000 `
-    "--screenshot=$icon" $iconUrl 2>$null | Out-Null
-$ErrorActionPreference = 'Stop'
-if (-not (Test-Path $icon)) { throw 'Render failed: icon.png' }
-Write-Output "Rendered $icon"
 
-# The phone loader's install icons, 192 and 512 px, from the same source.
-foreach ($size in 192, 512) {
-    $target = Join-Path $repo "docs\phone\icon-$size.png"
+if (-not $PhoneIcons) {
+    Render 'banner' 'banner.png' 1280 320 2
+    Render 'social' 'social.png' 1280 640 1
+
+    # Square icon, 256 x 256 with transparent cut corners.
+    $icon = Join-Path $repo 'docs\assets\brand\icon.png'
+    New-Item -ItemType Directory -Force (Split-Path $icon) | Out-Null
+    if (Test-Path $icon) { Remove-Item $icon }
+    $ErrorActionPreference = 'Continue'
+    & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run "--user-data-dir=$profileDir" `
+        --window-size=256,256 --default-background-color=00000000 --virtual-time-budget=8000 `
+        "--screenshot=$icon" $iconUrl 2>$null | Out-Null
+    $ErrorActionPreference = 'Stop'
+    if (-not (Test-Path $icon)) { throw 'Render failed: icon.png' }
+    Write-Output "Rendered $icon"
+}
+
+# The phone loader's install icons, from the same source: the cut-corner icon at 192 and 512 px, and
+# the version to the edges for Android's adaptive icon (512) and iPhones (180).
+foreach ($icon in @(
+        @{ File = 'icon-192.png'; Size = 192; Query = '' },
+        @{ File = 'icon-512.png'; Size = 512; Query = '' },
+        @{ File = 'icon-maskable-512.png'; Size = 512; Query = '?maskable' },
+        @{ File = 'apple-touch-icon.png'; Size = 180; Query = '?maskable' })) {
+    $target = Join-Path $repo "docs\phone\$($icon.File)"
     if (Test-Path $target) { Remove-Item $target }
     $ErrorActionPreference = 'Continue'
     & $chrome --headless=new --disable-gpu --hide-scrollbars --no-first-run "--user-data-dir=$profileDir" `
-        --window-size=256,256 "--force-device-scale-factor=$($size / 256)" --default-background-color=00000000 `
-        --virtual-time-budget=8000 "--screenshot=$target" $iconUrl 2>$null | Out-Null
+        --window-size=256,256 "--force-device-scale-factor=$($icon.Size / 256)" --default-background-color=00000000 `
+        --virtual-time-budget=8000 "--screenshot=$target" "$iconUrl$($icon.Query)" 2>$null | Out-Null
     $ErrorActionPreference = 'Stop'
-    if (-not (Test-Path $target)) { throw "Render failed: icon-$size.png" }
+    if (-not (Test-Path $target)) { throw "Render failed: $($icon.File)" }
     Write-Output "Rendered $target"
 }
 
-python -I (Join-Path $PSScriptRoot 'badges.py') (Join-Path $out 'badges')
+if (-not $PhoneIcons) { python -I (Join-Path $PSScriptRoot 'badges.py') (Join-Path $out 'badges') }
