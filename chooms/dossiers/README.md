@@ -48,7 +48,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Panam Palmer](panam/README.md) | yes | yes | 3 | 0 |
 | [Jackie Welles](jackie/README.md) | yes | yes | 3 | 0 |
 | [River Ward](river/README.md) | yes | yes | 2 | 0 |
-| [Kerry Eurodyne](kerry/README.md) | yes | yes | 2 | 1 |
+| [Kerry Eurodyne](kerry/README.md) | yes | yes | 3 | 0 |
 | [Viktor Vektor](viktor/README.md) | yes | yes | 2 | 0 |
 | [Misty Olszewski](misty/README.md) | yes | yes | 2 | 0 |
 | [Delamain](delamain/README.md) | yes | not needed (an AI) | not needed | 0 |

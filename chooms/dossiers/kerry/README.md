@@ -13,5 +13,5 @@ Musician, Westbrook. Yeah, that Kerry Eurodyne. Still writing. Still loud.
 - [x] Body: `body.webp`
 - [x] Place: His villa in North Oak (`places/north-oak-villa.webp`)
 - [x] Place: On stage (`places/on-stage.webp`)
-- [ ] Place: A recording studio (`places/recording-studio.png`). Where: No quest marker available for a recording studio. Closest: the News 54 broadcast studio, `quests/side_quest/sq011_johnny/04_nancy/10_drive_to_news54/news54` (-724.60, 650.08, 35.48)
+- [x] Place: His villa in North Oak, from the garden (`places/villa-garden.webp`)
 <!-- /checklist -->
