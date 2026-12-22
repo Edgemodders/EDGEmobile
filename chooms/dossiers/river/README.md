@@ -11,6 +11,6 @@ NCPD, Badlands. Detective. Family man. Likes it quiet.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [ ] Place: A diner in the city (`places/a-diner.png`)
-- [ ] Place: His sister's farm in the Badlands (`places/the-farm.png`)
+- [x] Place: A diner in the city (`places/a-diner.webp`)
+- [x] Place: His sister's farm in the Badlands (`places/the-farm.webp`)
 <!-- /checklist -->

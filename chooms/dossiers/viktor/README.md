@@ -11,6 +11,6 @@ Ripperdoc, Watson. Ripperdoc. Fair prices, steady hands, old boxing posters.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
+- [x] Place: His clinic, under the boxing gym (`places/the-clinic.webp`)
 - [ ] Place: The boxing gym upstairs (`places/the-boxing-gym.png`)
-- [ ] Place: His clinic, under the boxing gym (`places/the-clinic.png`)
 <!-- /checklist -->

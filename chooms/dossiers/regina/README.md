@@ -11,6 +11,6 @@ Fixer, Watson. Watson's fixer. Ex-journalist. I keep an eye on this district.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
+- [x] Place: The streets of Watson (`places/watson-streets.webp`)
 - [ ] Place: A café in Kabuki (`places/a-cafe.png`)
-- [ ] Place: The streets of Watson (`places/watson-streets.png`)
 <!-- /checklist -->

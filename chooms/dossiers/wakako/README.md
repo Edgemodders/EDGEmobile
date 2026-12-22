@@ -11,6 +11,6 @@ Fixer, Westbrook. Westbrook. Jig-Jig Street. Business is business.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [ ] Place: Her office in Japantown (`places/her-office.png`)
-- [ ] Place: Jig-Jig Street (`places/jig-jig-street.png`)
+- [x] Place: Her office in Japantown (`places/her-office.webp`)
+- [x] Place: Jig-Jig Street (`places/jig-jig-street.webp`)
 <!-- /checklist -->

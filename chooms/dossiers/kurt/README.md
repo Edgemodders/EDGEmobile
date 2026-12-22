@@ -11,6 +11,6 @@ Barghest, Dogtown. Dogtown.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
+- [x] Place: The stadium in Dogtown (`places/the-stadium.webp`)
 - [ ] Place: The streets of Dogtown (`places/dogtown-streets.png`)
-- [ ] Place: The stadium in Dogtown (`places/the-stadium.png`)
 <!-- /checklist -->

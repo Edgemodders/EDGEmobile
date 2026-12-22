@@ -11,6 +11,6 @@ Fixer, Heywood. Heywood's fixer. Faith, family, and favors.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
+- [x] Place: El Coyote Cojo (`places/el-coyote-cojo.webp`)
 - [ ] Place: A chapel in Heywood (`places/a-chapel.png`)
-- [ ] Place: El Coyote Cojo (`places/el-coyote-cojo.png`)
 <!-- /checklist -->

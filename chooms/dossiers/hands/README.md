@@ -11,6 +11,6 @@ Fixer, Pacifica. Pacifica. A gentleman's business, conducted with discretion.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [ ] Place: The Heavy Hearts club (`places/heavy-hearts.png`)
+- [x] Place: The Heavy Hearts club (`places/heavy-hearts.webp`)
 - [ ] Place: The streets of Pacifica (`places/pacifica.png`)
 <!-- /checklist -->
