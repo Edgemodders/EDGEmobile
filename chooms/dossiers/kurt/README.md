@@ -11,6 +11,6 @@ Barghest, Dogtown. Dogtown.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [x] Place: Dogtown, from a rooftop (`places/dogtown-streets.webp`)
+- [x] Place: The entrance of the Black Sapphire, his hotel in Dogtown (`places/black-sapphire.webp`)
 - [x] Place: The stadium in Dogtown (`places/the-stadium.webp`)
 <!-- /checklist -->

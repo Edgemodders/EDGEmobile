@@ -11,6 +11,6 @@ Fixer, City Center. City Center's fixer. Clean work for clients who pay on time.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [x] Place: Corpo Plaza (`places/corpo-plaza.webp`)
+- [x] Place: Corpo Plaza, on the walkway at night (`places/corpo-plaza.webp`)
 - [x] Place: The Red Dirt bar in Heywood (`places/downtown-bar.webp`)
 <!-- /checklist -->

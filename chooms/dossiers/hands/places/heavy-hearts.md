@@ -1,3 +1,3 @@
-# The Heavy Hearts club
-- in his booth
-- a drink and a deal
+# The dance floor at Heavy Hearts
+- watching the crowd from the edge of the floor
+- a word with a bouncer
