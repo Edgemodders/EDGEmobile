@@ -12,5 +12,5 @@ Fixer, City Center. City Center's fixer. Clean work for clients who pay on time.
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
 - [x] Place: Corpo Plaza (`places/corpo-plaza.webp`)
-- [ ] Place: A bar in Downtown (`places/downtown-bar.png`). Where: quest marker `quests/street_stories/city_center/downtown/sts_cct_dtn_03/sts_cct_dtn_03/get_in_the_club/club` (-1630.40, 405.52, 8.09): the Empathy club in Downtown, "Gig: A Lack of Empathy", objective "Enter the Empathy club"; its bar inside
+- [x] Place: The Red Dirt bar in Heywood (`places/downtown-bar.webp`)
 <!-- /checklist -->

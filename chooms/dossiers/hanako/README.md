@@ -11,6 +11,6 @@ Arasaka, City Center. Arasaka Corporation.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [x] Place: A tea room (`places/a-tea-room.webp`)
+- [x] Place: The bar at Embers (`places/a-tea-room.webp`)
 - [x] Place: Arasaka Tower (`places/arasaka-tower.webp`)
 <!-- /checklist -->

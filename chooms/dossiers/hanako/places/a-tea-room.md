@@ -1,4 +1,4 @@
-# A tea room
-- a tea ceremony
+# The bar at Embers
 - a quiet meeting
-<!-- shot: No quest marker available for a tea room. Do not use the Embers pins (`quests/meta/02_sickness/q115/02_meet_hanako/...`): standing there puts up the game's Point of No Return notice (EDGEweb, 2026-12-22). A place still to find -->
+- a drink by the window over the city
+<!-- shot: taken by the owner at Embers, up its elevator, 2026-12-22. Do not use the Embers quest pins (`quests/meta/02_sickness/q115/02_meet_hanako/...`): standing there puts up the game's Point of No Return notice; a stand-in for a tea room -->

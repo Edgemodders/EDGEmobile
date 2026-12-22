@@ -1,5 +1,5 @@
-# A bar in Downtown
+# The Red Dirt bar in Heywood
 - a drink with a client
 - going over a contract
 - watching the door
-<!-- shot: quest marker `quests/street_stories/city_center/downtown/sts_cct_dtn_03/sts_cct_dtn_03/get_in_the_club/club` (-1630.40, 405.52, 8.09): the Empathy club in Downtown, "Gig: A Lack of Empathy", objective "Enter the Empathy club"; its bar inside -->
+<!-- shot: taken at the Red Dirt's bar counter, `quests/side_quest/sq011_concert/05_concert/01_red_dirt/01_red_dirt` (-725.06, -991.85, 9.30) (EDGEweb, 2026-12-22); a stand-in for a bar in Downtown -->
