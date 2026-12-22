@@ -13,5 +13,5 @@ Musician, Westbrook. Yeah, that Kerry Eurodyne. Still writing. Still loud.
 - [x] Body: `body.webp`
 - [x] Place: His villa in North Oak (`places/north-oak-villa.webp`)
 - [x] Place: On stage (`places/on-stage.webp`)
-- [x] Place: His villa in North Oak, from the garden (`places/villa-garden.webp`)
+- [x] Place: The lounge of his villa in North Oak (`places/villa-lounge.webp`)
 <!-- /checklist -->
