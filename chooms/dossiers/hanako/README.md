@@ -11,6 +11,6 @@ Arasaka, City Center. Arasaka Corporation.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
-- [ ] Place: A tea room (`places/a-tea-room.png`). Where: No quest marker available for a tea room. Closest: Embers, where V meets Hanako (objective "Meet Hanako at Embers"), `quests/meta/02_sickness/q115/02_meet_hanako/entrance` (-1794.75, -535.95, 11.34)
-- [ ] Place: Arasaka Tower (`places/arasaka-tower.png`). Where: quest marker `quests/main_quest/prologue/q000_corpo/office/01_to_desk/q000_corpo_mp_vs_desk_mappin` (-1408.68, 128.51, 142.82): a desk on Arasaka Tower's office floor, "The Corpo-Rat" (prologue); unverified whether that floor can be reached outside the prologue. Else Corpo Plaza below the tower (as Dino's corpo-plaza)
+- [x] Place: Arasaka Tower (`places/arasaka-tower.webp`)
+- [ ] Place: A tea room (`places/a-tea-room.png`). Where: No quest marker available for a tea room. Do not use the Embers pins (`quests/meta/02_sickness/q115/02_meet_hanako/...`): standing there puts up the game's Point of No Return notice (EDGEweb, 2026-12-22). A place still to find
 <!-- /checklist -->

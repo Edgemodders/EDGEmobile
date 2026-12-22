@@ -48,7 +48,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Panam Palmer](panam/README.md) | yes | yes | 3 | 0 |
 | [Jackie Welles](jackie/README.md) | yes | yes | 3 | 0 |
 | [River Ward](river/README.md) | yes | yes | 2 | 0 |
-| [Kerry Eurodyne](kerry/README.md) | yes | yes | 0 | 3 |
+| [Kerry Eurodyne](kerry/README.md) | yes | yes | 1 | 2 |
 | [Viktor Vektor](viktor/README.md) | yes | yes | 1 | 1 |
 | [Misty Olszewski](misty/README.md) | yes | yes | 2 | 0 |
 | [Delamain](delamain/README.md) | yes | not needed (an AI) | not needed | 0 |
@@ -57,11 +57,11 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Regina Jones](regina/README.md) | yes | yes | 1 | 1 |
 | [Wakako Okada](wakako/README.md) | yes | yes | 2 | 0 |
 | [Padre](padre/README.md) | yes | yes | 1 | 1 |
-| [Dakota Smith](dakota/README.md) | yes | yes | 0 | 2 |
-| [Mr. Hands](hands/README.md) | yes | yes | 1 | 1 |
-| [Dino Dinovic](dino/README.md) | yes | yes | 0 | 2 |
-| [El Capitan](capitan/README.md) | yes | yes | 0 | 2 |
-| [Hanako Arasaka](hanako/README.md) | yes | yes | 0 | 2 |
+| [Dakota Smith](dakota/README.md) | yes | yes | 2 | 0 |
+| [Mr. Hands](hands/README.md) | yes | yes | 2 | 0 |
+| [Dino Dinovic](dino/README.md) | yes | yes | 1 | 1 |
+| [El Capitan](capitan/README.md) | yes | yes | 1 | 1 |
+| [Hanako Arasaka](hanako/README.md) | yes | yes | 1 | 1 |
 | [Kurt Hansen](kurt/README.md) | yes | yes | 1 | 1 |
 <!-- /table -->
 
