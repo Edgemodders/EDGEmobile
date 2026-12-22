@@ -28,6 +28,8 @@ PNG, JPG and WebP all work. A place's `.md` looks like this:
 
 The places already written are suggestions: change them, remove them, or add your own. A `.md` with no image beside it yet is a place still to take; it is left out until its image is there. Name the image as the `.md`: `places/aldecaldos-camp.md` takes `places/aldecaldos-camp.png`.
 
+A place still to take may have a line `<!-- shot: ... -->` saying where in the game to take it: a quest map pin's journal path that REDnode's `world_place` and `game_teleport` take (with its position), or a place on the map, or "No quest marker available". It shows in the person's checklist, and never reaches Chooms!. The pins were read from the game's journal on 2026-12-22.
+
 ## After adding images
 
 1. Run `node tools/chooms/dossiers.mjs`. It makes every image at most 1440 pixels across, as WebP, in place (as the settings window does with a picked image). First it copies each original it changes outside the repo, to `Pictures\Chooms\` in your user folder, at the same path (`Pictures\Chooms\judy\portrait.png`); a copy already there is kept, and the new one gets a number (`portrait-2.png`). `--backup <folder>` picks another folder. It brings each person's checklist and the table below up to date, and says what is wrong: an image with no `.md`, two portraits, a folder that is not a person.

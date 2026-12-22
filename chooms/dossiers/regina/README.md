@@ -12,5 +12,5 @@ Fixer, Watson. Watson's fixer. Ex-journalist. I keep an eye on this district.
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
 - [x] Place: The streets of Watson (`places/watson-streets.webp`)
-- [ ] Place: A café in Kabuki (`places/a-cafe.png`)
+- [ ] Place: A café in Kabuki (`places/a-cafe.png`). Where: No quest marker available for a café. Nearest: a Kabuki food stall, `points_of_interest/service_points/wat_kab_foodshop_02` (-1172.29, 1572.53, 25.06), 25 m from Lizzie's Bar
 <!-- /checklist -->

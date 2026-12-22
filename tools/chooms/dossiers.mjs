@@ -19,6 +19,9 @@
 //                                    # The place, in one line
 //                                    - something they might do there
 //                                    - one per line
+//                                    <!-- shot: where in the game to take it (optional) -->
+//                                  The shot line shows in the README's checklist while the
+//                                  picture is still to take.
 // An image is kept at most 1440 pixels on its longest side, as WebP, as Chooms!'s settings
 // window keeps a picked one: a bigger image, or one that is not WebP, is made so (in place,
 // or only in content/ with --build). A place's .md with no image yet is a place still to take.
@@ -83,12 +86,16 @@ async function toWebp(file) {
   return sharp(file).rotate().resize({ width: MAX_SIDE, height: MAX_SIDE, fit: 'inside', withoutEnlargement: true }).webp({ quality: QUALITY }).toBuffer();
 }
 
-// Reads a place's .md: the first line (# ...) is the place, each line after it an activity.
+// Reads a place's .md: the first line (# ...) is the place, each line after it an activity. A line
+// `<!-- shot: ... -->` says where in the game to take the picture (a quest map pin, or a place on the
+// map); like every line starting `<!--`, it is no activity and never reaches Chooms!.
 function readPlace(md) {
   const lines = readFileSync(md, 'utf8').split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
   const head = lines.shift() ?? '';
   if (!head.startsWith('#')) errors.push(`${rel(md)}: the first line must be the place, as "# The place"`);
+  const shot = lines.map((l) => l.match(/^<!--\s*shot:\s*(.*?)\s*-->$/i)?.[1]).find(Boolean) ?? null;
   return {
+    shot,
     description: head.replace(/^#+\s*/, ''),
     activities: lines.filter((l) => !l.startsWith('<!--')).map((l) => l.replace(/^[-*]\s*/, '')).filter(Boolean),
   };
@@ -190,7 +197,7 @@ for (const a of roster) {
     `- [${status.portrait ? 'x' : ' '}] Portrait${status.portrait ? `: \`${rel(status.portrait).split('/').pop()}\`` : ' (`portrait.png`)'}`,
     `- [${status.body ? 'x' : ' '}] Body${status.body ? `: \`${rel(status.body).split('/').pop()}\`` : ' (`body.png`)'}`,
     ...status.places.map((p) => `- [x] Place: ${p.description} (\`places/${p.file.split(/[\\/]/).pop()}\`)`),
-    ...status.toTake.map((p) => `- [ ] Place: ${p.description || p.name} (\`places/${p.name}.png\`)`),
+    ...status.toTake.map((p) => `- [ ] Place: ${p.description || p.name} (\`places/${p.name}.png\`)${p.shot ? `. Where: ${p.shot}` : ''}`),
     '<!-- /checklist -->',
   ].join('\n');
   const text = existsSync(readme)

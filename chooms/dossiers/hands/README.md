@@ -12,5 +12,5 @@ Fixer, Pacifica. Pacifica. A gentleman's business, conducted with discretion.
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
 - [x] Place: The Heavy Hearts club (`places/heavy-hearts.webp`)
-- [ ] Place: The streets of Pacifica (`places/pacifica.png`)
+- [ ] Place: The streets of Pacifica (`places/pacifica.png`). Where: quest marker `quests/street_stories/pacifica/coastview/sts_pac_cvi_02/sts_pac_cvi_02/get_to_metro_station/metro` (-2464.46, -2594.04, 21.28): the unfinished NCART station in Coastview, Pacifica, "Gig: Two Wrongs Makes Us Right"; at the west edge, unverified whether the coast is in view
 <!-- /checklist -->

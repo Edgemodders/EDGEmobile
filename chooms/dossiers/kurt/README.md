@@ -12,5 +12,5 @@ Barghest, Dogtown. Dogtown.
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
 - [x] Place: The stadium in Dogtown (`places/the-stadium.webp`)
-- [ ] Place: The streets of Dogtown (`places/dogtown-streets.png`)
+- [ ] Place: The streets of Dogtown (`places/dogtown-streets.png`). Where: quest marker `ep1/quests/main_quest/q301_crash/02_stadium/blackmarket/blackmarket` (-1411.50, -1998.55, 76.29): the black market by the stadium in Dogtown, "Dog Eat Dog", objective "Go to the black market"
 <!-- /checklist -->
