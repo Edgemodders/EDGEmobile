@@ -61,7 +61,7 @@ The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --
 | [Mr. Hands](hands/README.md) | yes | yes | 2 | 0 |
 | [Dino Dinovic](dino/README.md) | yes | yes | 1 | 1 |
 | [El Capitan](capitan/README.md) | yes | yes | 1 | 1 |
-| [Hanako Arasaka](hanako/README.md) | yes | yes | 1 | 1 |
+| [Hanako Arasaka](hanako/README.md) | yes | yes | 2 | 0 |
 | [Kurt Hansen](kurt/README.md) | yes | yes | 1 | 1 |
 <!-- /table -->
 

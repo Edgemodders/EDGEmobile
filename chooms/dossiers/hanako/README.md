@@ -11,6 +11,6 @@ Arasaka, City Center. Arasaka Corporation.
 
 - [x] Portrait: `portrait.webp`
 - [x] Body: `body.webp`
+- [x] Place: A tea room (`places/a-tea-room.webp`)
 - [x] Place: Arasaka Tower (`places/arasaka-tower.webp`)
-- [ ] Place: A tea room (`places/a-tea-room.png`). Where: No quest marker available for a tea room. Do not use the Embers pins (`quests/meta/02_sickness/q115/02_meet_hanako/...`): standing there puts up the game's Point of No Return notice (EDGEweb, 2026-12-22). A place still to find
 <!-- /checklist -->
