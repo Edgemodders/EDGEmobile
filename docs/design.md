@@ -671,7 +671,7 @@ Not in M5, and still later: the lookup service, so no scan is needed after a res
 
 #### M5 test
 
-On the user's Android phone, with the game running and EDGEmobile's tunnel started. It can run once the game folder is repaired and REDnode and EDGEmobile are deployed again (the folder was emptied on 2026-12-20; nothing of EDGEmobile changed in the game for M5: the loader is on the web). About 10 minutes.
+On the user's Android phone, with the game running and EDGEmobile's tunnel started. Ready since 2026-12-23: EDGEmobile and EDGEphone deployed again from main 34b3715 at the user's word, after the game folder's repair (it was emptied on 2026-12-20; nothing of EDGEmobile changed in the game for M5: the loader is on the web). Dashboard ref MB7, on the user's Current Tests page. About 10 minutes.
 
 | # | Do | Expect |
 |---|---|---|
@@ -802,7 +802,7 @@ What the game credits to V (quickhacks, thrown objects, cars, non-lethal takedow
 
 ### C3 test
 
-On the PC, in the game, with Chooms! 0.2.0 (requiring REDnode 0.73.1 or later). Deployed for the test on 2026-12-12 (main bdb156f), beside REDnode 0.92.0 and REDagent 0.4.7 on game 2.51 (REDnode 0.101.0 in the game since 2026-12-16; nothing since 0.84.0 in REDnode's changelog touches what Chooms! calls: `game.state`, `game.onState`, `game.instance`, `game.on` for fights, `tweakdb`, `kernel.bridge`, REDagent); step 12 is the first fight on 2.51 (REDnode's fight events load but had not run a fight yet, the REDnode session, 2026-12-11). Step 12 can be run in the same session as REDnode's fight events test (REDnode's docs/world.md). A late save is best. About 30 minutes; it spends from the player's Anthropic key, up to the cap ($2 unless changed).
+On the PC, in the game, with Chooms! 0.2.0 (requiring REDnode 0.73.1 or later). Deployed for the test on 2026-12-12 (main bdb156f), and again on 2026-12-23 (main 34b3715, with the dossier pictures of 2026-12-22) after the game folder's repair, at the user's word; REDagent is in REDnode's own folder, REDbridge not installed (step 17 gets it) (REDnode 0.102.1 in the game; nothing since 0.84.0 in REDnode's changelog touches what Chooms! calls: `game.state`, `game.onState`, `game.instance`, `game.on` for fights, `tweakdb`, `kernel.bridge`, REDagent); step 12 is the first fight on 2.51 (REDnode's fight events load but had not run a fight yet, the REDnode session, 2026-12-11). Step 12 can be run in the same session as REDnode's fight events test (REDnode's docs/world.md). A late save is best. About 30 minutes; it spends from the player's Anthropic key, up to the cap ($2 unless changed).
 
 | # | Do | Expect |
 |---|---|---|
