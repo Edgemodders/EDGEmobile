@@ -519,6 +519,95 @@ if (mode === 'boot') {
     try { svc.run(); } catch { refusedOthers++; }
   }
   check('any other package, an assistant, or no caller is refused', refusedOthers === 6);
+
+  // The phone in V's hand: EDGEmobile's setting and EDGEphone's mod (the workspot on V, the page
+  // drawn on the phone), with the world calls logged by the stand-in.
+  H.caller = { id: 'edgephone', name: 'EDGEphone' };
+  H.services.edgemobile = svc;
+  H.pkgDirs.edgephone = join(REPO, 'edgephone');
+  const pageGot = [];
+  (H.chan.edgephone ??= {}).fromMod = (m) => pageGot.push(m);
+  await import(pathToFileURL(join(REPO, 'edgephone', 'mod.mjs')).href);
+  await wait(300);
+  const settingsNow = () => JSON.parse(readFileSync(join(dataDir, 'settings.json'), 'utf8'));
+  const log = () => H.worldLog.map((e) => e[0]);
+  let hs = svc.hand();
+  check("in V's hand: off at first (on screen), with the screen's measured place on the phone", hs.mode === 'screen' && hs.want === 'away' && JSON.stringify(hs.face) === JSON.stringify(mod.HAND_FACE), JSON.stringify(hs));
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-take' });
+  await wait(200);
+  check('  Take out while the phone is on screen does nothing', H.worldLog.length === 0 && svc.hand().want === 'away');
+  H.toMod({ type: 'hand-mode', mode: 'hand' });
+  await wait(200);
+  check("  In V's hand picked: kept in EDGEmobile's settings, and EDGEphone's page told (it draws the screen alone)", svc.hand().mode === 'hand' && settingsNow().phoneInGame === 'hand' && pageGot.some((m) => m.type === 'mode' && m.mode === 'hand'));
+  H.toMod({ type: 'hand-take' });
+  await wait(300);
+  const use = H.worldLog.find((e) => e[0] === 'use');
+  check("  Take out: V plays phone_ws_v from EDGEphone's workspot, with combat and the mouse view held", use && use[1] === 'edgephone' && use[2] === 'player' && use[3].workspot === 'edgephone\\workspots\\phone.workspot' && use[3].entry === 'phone_ws_v' && use[3].blockAim === true && use[3].restrictions.includes('GameplayRestriction.NoCombat') && use[3].restrictions.includes('GameplayRestriction.NoCameraControl'), JSON.stringify(use));
+  check('  no surface before the phone is in V\'s hand', !log().includes('surface'));
+  H.slotItem = '4242';
+  await wait(600);
+  let surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
+  check("  the phone in V's right hand: EDGEphone's page drawn on it (no window named), at the face", surf && surf[2].entity === '4242' && surf[2].window === undefined && JSON.stringify(surf[2].offset) === JSON.stringify(mod.HAND_FACE.offset) && JSON.stringify(surf[2].size) === JSON.stringify(mod.HAND_FACE.size), JSON.stringify(surf));
+  check("  EDGEmobile's window shows what EDGEphone did", /takes the phone out/.test(svc.hand().status), svc.hand().status);
+  const face2 = { offset: [-0.009, 0.003, 0.01], euler: [-90, 0, 180], size: [0.06, 0.12] };
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-face', face: face2 });
+  await wait(300);
+  surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
+  check('  a new place for the screen: drawn there at once, and kept', surf && JSON.stringify(surf[2].euler) === '[-90,0,180]' && JSON.stringify(settingsNow().handFace) === JSON.stringify(face2));
+  H.toMod({ type: 'hand-face', face: { offset: [5, 0, 0], euler: [0, 0, 0], size: [0.06, 0.12] } });
+  H.toMod({ type: 'hand-face', face: { offset: [0, 0, 0], euler: [0, 0], size: [0.06, 0.12] } });
+  await wait(200);
+  check('  a place 5 m off, or with a turn missing, is refused', JSON.stringify(svc.hand().face) === JSON.stringify(face2));
+  H.slotItem = null;
+  await wait(600);
+  check('  the phone gone from the hand: the surface ends', log().at(-1) === 'clear', log().join(','));
+  H.slotItem = '4242';
+  await wait(600);
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-put' });
+  await wait(4300);
+  const order = log().join(',');
+  check('  Put it away: phone_ws_v_out first, then V let go, then the surface ends', /^jump,stop,clear/.test(order) && H.worldLog[0][3] === 'phone_ws_v_out' && H.worldLog[1][2] === 'player', order);
+  check('  and the window says the phone is away', /away/.test(svc.hand().status), svc.hand().status);
+  // A workspot that does not start: said, and nothing drawn.
+  H.workspotStarts = false;
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-take' });
+  await wait(900);
+  check("  a workspot that does not start: the window says why, and nothing is drawn", /did not take the phone out/.test(svc.hand().status) && !log().includes('surface'), svc.hand().status);
+  H.workspotStarts = true;
+  H.toMod({ type: 'hand-put' });
+  await wait(300);
+  // A load while V holds it: EDGEphone lets go.
+  H.toMod({ type: 'hand-take' });
+  await wait(900);
+  H.worldLog.length = 0;
+  H.setWorld(false);
+  await wait(300);
+  check('  a load while V holds the phone: the surface ends, the window says so', log().includes('clear') && /left the world/.test(svc.hand().status), `${log().join(',')} / ${svc.hand().status}`);
+  H.setWorld(true);
+  H.toMod({ type: 'hand-put' });
+  await wait(300);
+  // Back on screen while V holds it: put away.
+  H.toMod({ type: 'hand-take' });
+  await wait(900);
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-mode', mode: 'screen' });
+  await wait(4300);
+  check('  back to the phone on screen while V holds it: V puts it away', /^jump,stop,clear/.test(log().join(',')) && svc.hand().want === 'away' && pageGot.at(-1)?.mode === 'screen', log().join(','));
+  H.toMod({ type: 'hand-face-reset' });
+  await wait(200);
+  check('  Back to the measured place', JSON.stringify(svc.hand().face) === JSON.stringify(mod.HAND_FACE) && settingsNow().handFace === undefined);
+  let handRefused = 0;
+  for (const c of [{ id: 'some-mod', name: 'Some mod' }, null]) {
+    H.caller = c;
+    try { svc.hand(); } catch { handRefused++; }
+    try { svc.handStatus('x'); } catch { handRefused++; }
+  }
+  H.caller = null;
+  check("  the hand's calls answer EDGEphone only", handRefused === 4);
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed.`);
   process.exit(results.every(Boolean) ? 0 : 1);
 }

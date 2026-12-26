@@ -121,7 +121,25 @@ export const api = {
     }), 'GetScriptableSystemsContainer'),
     GetWeatherSystem: gate(async () => ({ GetRainIntensityType: held(async () => H.rain ?? 'LightRain') }), 'GetWeatherSystem'),
     GetJournalManager: gate(async () => journalManager(), 'GetJournalManager'),
+    // The item in one of V's slots (EDGEphone's phone in V's hand): H.slotItem is the entity id
+    // hash of the item in AttachmentSlots.WeaponRight, or null.
+    GetTransactionSystem: gate(async () => ({
+      GetItemInSlot: held(async (_v, slot) => (slot === 'AttachmentSlots.WeaponRight' && H.slotItem ? { GetEntityID: held(async () => ({ hash: H.slotItem })) } : null)),
+    }), 'GetTransactionSystem'),
   },
+  GetPlayer: gate(async () => ({ $type: 'PlayerPuppet' }), 'GetPlayer'),
+};
+
+// REDnode's world calls EDGEphone makes for the phone in V's hand (REDnode 0.98.1's workspots on
+// V, #67's surfaces), each logged in H.worldLog as [call, ...args]. H.workspotStarts = false: V's
+// workspot does not start.
+H.worldLog ??= [];
+export const world = {
+  useWorkspot: async (id, o) => (H.worldLog.push(['use', PKG, id, o]), { started: H.workspotStarts !== false, id, why: H.workspotStarts === false ? 'test: refused' : undefined }),
+  jumpWorkspot: async (id, to) => (H.worldLog.push(['jump', PKG, id, to]), true),
+  stopWorkspot: async (id, o) => (H.worldLog.push(['stop', PKG, id, o]), true),
+  surface: async (o) => (H.worldLog.push(['surface', PKG, o]), true),
+  clearSurface: async (w) => (H.worldLog.push(['clear', PKG, w]), true),
 };
 
 // Quest facts (REDnode's quests), kept per save in the game: here H.facts. Reading one goes
