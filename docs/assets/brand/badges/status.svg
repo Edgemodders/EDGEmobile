@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="235" height="22" viewBox="0 0 235 22" role="img" aria-label="status: M5 built, tests pending">
-  <title>status: M5 built, tests pending</title>
-  <path d="M0,0 H230 L235,5 V22 H5 L0,17 Z" fill="#10131b" stroke="#262c3d"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="284" height="22" viewBox="0 0 284 22" role="img" aria-label="status: M4 and M5 built, tests pending">
+  <title>status: M4 and M5 built, tests pending</title>
+  <path d="M0,0 H279 L284,5 V22 H5 L0,17 Z" fill="#10131b" stroke="#262c3d"/>
   <path d="M58,0.5 V21.5" stroke="#262c3d"/>
   <path d="M5,21 H58" stroke="#fcee0a" stroke-width="2"/>
   <g font-family="Consolas, 'DejaVu Sans Mono', Menlo, monospace" font-size="11" text-anchor="middle">
     <text x="29.0" y="15" fill="#8a93a8" textLength="42.0" lengthAdjust="spacingAndGlyphs">STATUS</text>
-    <text x="146.5" y="15" fill="#fcee0a" textLength="161.0" lengthAdjust="spacingAndGlyphs">M5 BUILT, TESTS PENDING</text>
+    <text x="171.0" y="15" fill="#fcee0a" textLength="210.0" lengthAdjust="spacingAndGlyphs">M4 AND M5 BUILT, TESTS PENDING</text>
   </g>
 </svg>

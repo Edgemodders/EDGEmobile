@@ -17,6 +17,9 @@ How to keep it (the Edgemodders convention):
 - EDGEphone, the phone in the game, is its own app: pin it to the HUD on its own. Connecting a phone stays in EDGEmobile's window.
 - District names on the phone are in the game's language.
 - Mobile apps can open your phone's share sheet (`mobile.share`), on a real phone only, to post to the apps you have installed.
+- Switching between apps: swipe sideways along the bar at the bottom of an app for the next or previous one, or drag it with the mouse in the game; tap the bar or swipe up for home. Apps stay open as you left them (up to three), and Esc goes home.
+- More apps than fit go on further pages of the home screen, swiped sideways, with page dots.
+- For modders: mobile apps can open the phone's dialer and messages with a number filled in (on a real phone only), open another app, and hear when they are shown again. The sample app **Night City Now** and a guide for writing mobile apps are on EDGEmobile's docs site.
 - The installed app on your phone: a full-size icon on Android, and **Scan the code** when you hold its icon, for after the game starts again. **Not now** on the offer to install is kept for two weeks. On an iPhone, the page says how to add it to the home screen (iPhones not yet tested).
 
 ### Changed

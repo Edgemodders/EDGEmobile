@@ -13,7 +13,7 @@ DIM = "#8a93a8"
 COLORS = {"yellow": "#fcee0a", "cyan": "#19f3ff", "green": "#5dffa1"}
 
 BADGES = [
-    ('status', 'status', 'M5 built, tests pending', 'yellow'),
+    ('status', 'status', 'M4 and M5 built, tests pending', 'yellow'),
     ('game', 'game', 'Cyberpunk 2077', 'cyan'),
     ('rednode', 'runs in', 'REDnode', 'cyan'),
     ('license', 'license', 'MIT', 'green'),
