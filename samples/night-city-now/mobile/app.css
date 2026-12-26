@@ -1,0 +1,12 @@
+/* Night City Now: the phone's own tokens (--red, --cyan, --ink...) do the colours, so the app
+   follows the theme the player picks in Settings. */
+html, body { margin: 0; min-height: 100%; background: var(--bg-000); color: var(--ink); }
+/* The design system's buttons set their own display: keep `hidden` meaning hidden. */
+[hidden] { display: none !important; }
+main { display: flex; flex-direction: column; gap: 16px; padding: max(env(safe-area-inset-top), 48px) 20px 24px; }
+.label { font-family: var(--font-mono); font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--cyan); }
+.big { margin: 8px 0 12px; font-family: var(--font-display); font-size: 34px; line-height: 38px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--red); }
+.row { display: flex; flex-wrap: wrap; gap: 8px 16px; font-family: var(--font-display); font-size: 16px; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-dim); }
+#time { color: var(--yellow); }
+.note { margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--ink-dim); }
+.buttons { display: flex; flex-direction: column; gap: 8px; }

@@ -1,0 +1,35 @@
+<!doctype html>
+<!--
+  Night City Now, the sample mobile app (EDGEmobile's docs/mobile-apps.md). It runs in a sandboxed
+  frame inside the phone: no network, so everything goes through /mobile.js to its package on the
+  PC. The phone's own fonts and styles come from the PC too, so the app matches both themes.
+-->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Night City Now</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/theme/tokens.css">
+<link rel="stylesheet" href="/theme/nc.css">
+<link rel="stylesheet" href="/theme/themes.css">
+<link rel="stylesheet" href="app.css">
+<script src="/mobile.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body class="nc">
+<main>
+  <div class="nc-eyebrow">Night City Now</div>
+  <section class="nc-panel nc-panel--hero">
+    <div class="label">Where V is</div>
+    <div id="district" class="big">…</div>
+    <div class="row"><span id="time">--:--</span><span id="day"></span><span id="rain"></span></div>
+  </section>
+  <p id="note" class="note" role="status"></p>
+  <div class="buttons">
+    <button type="button" id="share" class="nc-btn nc-btn--primary" hidden>Share a postcard</button>
+    <button type="button" id="home" class="nc-btn nc-btn--secondary">Home</button>
+  </div>
+</main>
+</body>
+</html>

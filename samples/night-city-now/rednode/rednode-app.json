@@ -1,0 +1,15 @@
+{
+  "id": "night-city-now",
+  "name": "Night City Now",
+  "version": "0.1.0",
+  "author": "Edgemodders",
+  "description": "The sample mobile app for EDGEmobile's phone: where V is, the game's time and the rain, a badge for each new district V enters, and a postcard to share from your real phone. This package reads the game for its app; open Night City Now on the phone. Its code is the example in EDGEmobile's guide for modders.",
+  "main": "mod.mjs",
+  "service": "service.mjs",
+  "isolation": "process",
+  "open": false,
+  "requires": {
+    "rednode": ">=0.47.2",
+    "edgemobile": ">=0.2.0"
+  }
+}

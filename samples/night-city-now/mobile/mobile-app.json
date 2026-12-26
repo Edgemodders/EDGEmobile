@@ -1,0 +1,11 @@
+{
+  "id": "night-city-now",
+  "name": "Night City Now",
+  "version": "0.1.0",
+  "author": "Edgemodders",
+  "description": "Where V is, the time and the rain. The sample app in EDGEmobile's guide for modders.",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "package": "night-city-now",
+  "requires": { "edgemobile": ">=0.2.0" }
+}
