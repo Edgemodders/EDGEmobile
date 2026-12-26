@@ -17,7 +17,7 @@
 // EDGEphone keeps EDGEmobile's version. Chooms! has its own, in both its manifests. A release
 // needs a section "## <version> (<date>)" in the zip's changelog and nothing under Unreleased.
 import { spawnSync } from 'node:child_process';
-import { cpSync, existsSync, readdirSync, readFileSync, rmSync, statSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -80,7 +80,15 @@ function build(id, z) {
   const out = join(repo, 'release');
   const stage = join(out, `stage-${id}`);
   const zip = join(out, `${z.name}-${z.version}${draft ? '-draft' : ''}.zip`);
-  rmSync(stage, { recursive: true, force: true });
+  // A script never clears a folder it did not make (the owner's rule, 2026-12-26): the staging
+  // folder carries this script's mark, and one without it is left alone.
+  const MARK = '.made-by-zip.mjs';
+  if (existsSync(stage)) {
+    if (!existsSync(join(stage, MARK))) throw new Error(`${stage} exists but was not made by zip.mjs (no ${MARK}); refusing to clear it. Move it away first`);
+    rmSync(stage, { recursive: true, force: true });
+  }
+  mkdirSync(stage, { recursive: true });
+  writeFileSync(join(stage, MARK), 'Made by tools/release/zip.mjs; it clears this folder at its next run.\n');
   rmSync(zip, { force: true });
 
   for (const p of z.parts) {

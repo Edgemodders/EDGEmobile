@@ -10,7 +10,7 @@
 // full, relink and auto run in that order in one command (node tests/all.mjs does). Each mode
 // exits with 1 when a check fails. What a run writes goes in tests/.out/, not committed.
 import { register, createRequire } from 'node:module';
-import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync, cpSync, lstatSync, unlinkSync, symlinkSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync, existsSync, cpSync, lstatSync, unlinkSync, symlinkSync } from 'node:fs';
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import * as fs from 'node:fs';
@@ -43,6 +43,13 @@ const get = (url) => new Promise((resolve, reject) => {
 // Everything a run writes: the packages' data folders (data/edgemobile, data/chooms), copies of
 // the apps, the picker's test folder, screenshots.
 const OUT = join(HERE, '.out');
+// A test deletes only inside its own tests/.out (the owner's rule, 2026-12-26: a script never
+// clears a folder it did not make).
+function rmSync(path, opts) {
+  const p = pathResolve(path);
+  if (!p.startsWith(pathResolve(OUT) + (process.platform === 'win32' ? '\\' : '/'))) throw new Error(`refusing to delete ${p}: it is not inside tests/.out`);
+  fs.rmSync(p, opts);
+}
 const PKG = join(REPO, 'edgemobile');
 const dataDir = join(OUT, 'data', 'edgemobile');
 mkdirSync(dataDir, { recursive: true });
@@ -697,7 +704,7 @@ if (mode === 'apps') {
 
   // The window's own picker (the system's opens behind the game): browse, peek, pick.
   const pics = join(OUT, 'pick-test');
-  fs.rmSync(pics, { recursive: true, force: true });
+  rmSync(pics, { recursive: true, force: true });
   fs.mkdirSync(join(pics, 'Sub folder'), { recursive: true });
   fs.writeFileSync(join(pics, 'shot.png'), png);
   fs.writeFileSync(join(pics, 'Sub folder', 'inner.png'), png);

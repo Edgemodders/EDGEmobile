@@ -227,7 +227,19 @@ if (existsSync(index) && !dry) {
   if (next !== text) writeFileSync(index, next);
 }
 
-// content/, made afresh: content.json and the images it lists, nothing else.
+// content/, made afresh: content.json and the images it lists, nothing else. An existing folder
+// is cleared only if this script made it (its content.json says so) or it is empty: a script
+// never clears a folder it did not make (the owner's rule, 2026-12-26).
+const ours = (dir) => {
+  if (!existsSync(dir)) return true;
+  if (!readdirSync(dir).length) return true;
+  try {
+    return JSON.parse(readFileSync(join(dir, 'content.json'), 'utf8'))._about?.startsWith("Chooms!'s bundled pictures and places, built by tools/chooms/dossiers.mjs");
+  } catch {
+    return false;
+  }
+};
+if (build && !errors.length && !dry && !ours(out)) errors.push(`${out}: not a content folder this script made (no content.json of its own); refusing to clear it. Give --out a new or empty folder`);
 if (build && !errors.length && !dry) {
   rmSync(out, { recursive: true, force: true });
   mkdirSync(out, { recursive: true });
