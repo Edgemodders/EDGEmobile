@@ -1,0 +1,35 @@
+{
+  "_about": "Written by tools/edgephone/build-archive.mjs with EDGEphone.archive: the workspot inside it and its entries, for EDGEphone (world.useWorkspot(\"player\"), world.jumpWorkspot).",
+  "workspot": "edgephone\\workspots\\phone.workspot",
+  "rig": "base\\characters\\entities\\player\\player_woman_skeleton.rig",
+  "entries": [
+    {
+      "name": "phone_ws_v",
+      "anim": "phone_ws_v",
+      "set": "edgephone\\anims\\phone_ws_v\\phone_ws_v.anims",
+      "entry": 108,
+      "loop": false
+    },
+    {
+      "name": "phone_ws_v_loop",
+      "anim": "phone_ws_v_loop",
+      "set": "edgephone\\anims\\phone_ws_v\\phone_ws_v.anims",
+      "entry": 110,
+      "loop": true
+    },
+    {
+      "name": "phone_ws_v_out",
+      "anim": "phone_ws_v_out",
+      "set": "edgephone\\anims\\phone_ws_v_out\\phone_ws_v_out.anims",
+      "entry": 112,
+      "loop": false
+    },
+    {
+      "name": "phone_ws_v_out_loop",
+      "anim": "phone_ws_v_out_loop",
+      "set": "edgephone\\anims\\phone_ws_v_out\\phone_ws_v_out.anims",
+      "entry": 114,
+      "loop": true
+    }
+  ]
+}

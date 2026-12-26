@@ -11,6 +11,7 @@
 // Output, in release/ (not committed):
 //   EDGEmobile-<version>.zip    red4ext/plugins/REDnode/apps/edgemobile/   the server, the OS, the Connect window
 //                               red4ext/plugins/REDnode/apps/edgephone/    the phone in the game, bundled
+//                               archive/pc/mod/EDGEphone.archive           V's phone clips and their workspot
 //   Chooms-<version>.zip        red4ext/plugins/REDnode/apps/chooms/       Chooms!'s package
 //                               red4ext/plugins/REDnode/mobile-apps/chooms/ Chooms!'s mobile app
 // Each folder gets the repo's LICENSE as LICENSE.txt.
@@ -35,7 +36,9 @@ const ZIPS = {
     same: ['edgemobile/package.json', 'edgephone/rednode-app.json'],
     parts: [
       { from: 'edgemobile', to: 'apps/edgemobile', manifest: 'rednode-app.json', npm: true },
-      { from: 'edgephone', to: 'apps/edgephone', manifest: 'rednode-app.json' },
+      // edgephone/archive/: EDGEphone.archive (V's phone clips and their workspot, built by
+      // tools/edgephone/build-archive.mjs) goes to the game's archive\pc\mod\, not into the app.
+      { from: 'edgephone', to: 'apps/edgephone', manifest: 'rednode-app.json', archives: 'archive' },
     ],
   },
   chooms: {
@@ -110,8 +113,15 @@ function build(id, z) {
     // node_modules comes fresh from npm below, content/ from the dossiers; backups and editor
     // leftovers stay out.
     const local = join(repo, p.from, 'content');
-    cpSync(join(repo, p.from), to, { recursive: true, filter: (src) => src !== local && !/^(node_modules|.*\.bak|.*\.tmp)$/.test(basename(src)) });
+    const archives = p.archives ? join(repo, p.from, p.archives) : null;
+    cpSync(join(repo, p.from), to, { recursive: true, filter: (src) => src !== local && src !== archives && !/^(node_modules|.*\.bak|.*\.tmp)$/.test(basename(src)) });
     cpSync(join(repo, 'LICENSE'), join(to, 'LICENSE.txt'));
+    // A part's .archive files go where the game loads them at its start.
+    if (archives) {
+      const mod = join(stage, 'archive', 'pc', 'mod');
+      mkdirSync(mod, { recursive: true });
+      for (const f of readdirSync(archives).filter((n) => n.endsWith('.archive'))) cpSync(join(archives, f), join(mod, f));
+    }
     if (p.npm) {
       const npm = spawnSync('npm ci --omit=dev --ignore-scripts --no-audit --no-fund', { cwd: to, stdio: 'inherit', shell: true });
       if (npm.status !== 0) throw new Error(`npm ci failed in ${p.from}`);
@@ -125,7 +135,7 @@ function build(id, z) {
 
   // Windows' own tar writes zip files (-a picks the format from the name). Git's tar does not.
   const tar = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', 'tar.exe');
-  const packed = spawnSync(tar, ['-a', '-c', '-f', zip, 'red4ext'], { cwd: stage, stdio: 'inherit' });
+  const packed = spawnSync(tar, ['-a', '-c', '-f', zip, 'red4ext', ...(existsSync(join(stage, 'archive')) ? ['archive'] : [])], { cwd: stage, stdio: 'inherit' });
   if (packed.status !== 0) throw new Error('Zipping failed');
 
   const count = (dir) => readdirSync(dir, { withFileTypes: true }).reduce((n, e) => n + (e.isDirectory() ? count(join(dir, e.name)) : 1), 0);
