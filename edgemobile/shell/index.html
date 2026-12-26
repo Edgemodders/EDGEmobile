@@ -41,7 +41,11 @@
   .date { font-family: var(--font-display); font-size: 15px; line-height: 20px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-dim); }
   .time.dim .clock, .time.dim .date { opacity: .45; }
   .time { display: flex; flex-direction: column; gap: 4px; align-self: flex-start; }
-  .apps { margin-top: 48px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 8px; }
+  /* The app grid: pages of 16 (four rows of four), swiped sideways, with dots when there are more */
+  .pages { margin: 48px -20px 0; display: flex; overflow-x: auto; overflow-y: hidden; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; touch-action: pan-x pan-y; }
+  .pages::-webkit-scrollbar { display: none; }
+  .pages.dragging { scroll-snap-type: none; cursor: grabbing; }
+  .page { flex: 0 0 100%; box-sizing: border-box; padding: 4px 20px; scroll-snap-align: start; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: min-content; gap: 24px 8px; align-content: start; }
   .app { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 0; border: 0; background: none; color: var(--ink); cursor: pointer; text-decoration: none; }
   .app:focus-visible { outline: 2px solid var(--yellow); outline-offset: 4px; }
   .app .icon { display: block; width: 64px; height: 64px; }
@@ -49,12 +53,15 @@
   .hint { margin: 16px 0 0; font-size: 14px; line-height: 20px; color: var(--ink-dim); }
   .spacer { flex: 1; min-height: 24px; }
   .dots { display: flex; justify-content: center; gap: 6px; margin-bottom: 16px; }
-  .dots span { width: 16px; height: 4px; background: var(--red); }
+  .dots[hidden] { display: none; }
+  .dots button { width: 16px; height: 4px; padding: 0; border: 0; background: var(--line); cursor: pointer; }
+  .dots button[aria-current="true"] { background: var(--red); }
+  .dots button:focus-visible { outline: 2px solid var(--yellow); outline-offset: 3px; }
   .dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; padding: 12px; justify-items: center; }
   .dock-btn { width: 56px; height: 56px; display: grid; place-items: center; padding: 0; border: 0; background: var(--bg-300); cursor: pointer; text-decoration: none; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
   .dock-btn:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
   .dock-btn svg { width: 26px; height: 26px; }
-  .in-game .dock, .in-game .dots { display: none; }
+  .in-game .dock { display: none; }
   #cam { display: none; }
 
   /* Settings */
@@ -77,8 +84,12 @@
   .app img.icon { object-fit: contain; }
   .app .badge { position: absolute; top: -6px; left: calc(50% + 20px); min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; display: grid; place-items: center; background: var(--red); color: var(--on-accent); font-family: var(--font-mono); font-size: 11px; font-weight: 500; line-height: 1; }
   .appview { position: fixed; inset: 0; z-index: 2; display: flex; flex-direction: column; background: var(--bg-000); }
-  .appview iframe { flex: 1; min-height: 0; width: 100%; border: 0; display: block; background: var(--bg-000); }
-  .homebar { flex: none; height: calc(24px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); display: grid; place-items: center; border: 0; background: var(--bg-000); cursor: pointer; }
+  /* A frame per open app (up to three), the shown one on top; the others keep running behind */
+  .frames { flex: 1; min-height: 0; position: relative; }
+  .frames iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: var(--bg-000); }
+  .frames iframe[hidden] { display: none; }
+  /* The home bar: tap or swipe up for home, swipe sideways for the next or previous app */
+  .homebar { flex: none; height: calc(24px + env(safe-area-inset-bottom)); padding: 0 0 env(safe-area-inset-bottom); display: grid; place-items: center; border: 0; background: var(--bg-000); cursor: pointer; touch-action: none; user-select: none; }
   .homebar span { width: 120px; height: 4px; background: var(--ink-dim); }
   .homebar:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
   .apperr { position: absolute; left: 16px; right: 16px; bottom: 40px; z-index: 3; }
@@ -127,7 +138,8 @@
     <div id="date" class="date"></div>
   </section>
 
-  <nav aria-label="Apps" class="apps" id="apps">
+  <nav aria-label="Apps" class="pages" id="apps">
+    <div class="page">
     <button type="button" class="app" id="openSettings" aria-label="Settings">
       <svg class="icon" viewBox="0 0 64 64" aria-hidden="true">
         <polygon points="0,0 50,0 64,14 64,64 0,64" style="fill: var(--bg-300)"></polygon>
@@ -139,11 +151,12 @@
       </svg>
       <span class="label">Settings</span>
     </button>
+    </div>
   </nav>
   <p class="hint" id="appsHint">Mobile apps you install show here.</p>
 
   <div class="spacer"></div>
-  <div class="dots" aria-hidden="true"><span></span></div>
+  <div class="dots" id="dots" role="group" aria-label="Home screen pages" hidden></div>
   <nav class="nc-panel dock" aria-label="Dock">
     <a class="dock-btn" href="tel:" target="_top" aria-label="Phone" style="color: var(--green)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M5 4h4l2 5-3 2a11 11 0 0 0 5 5l2-3 5 2v4l-2 1C10 20 4 14 4 6z"></path></svg></a>
     <a class="dock-btn" href="sms:" target="_top" aria-label="Messages" style="color: var(--cyan)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"></path></svg></a>
@@ -176,8 +189,8 @@
 
 <!-- An open app: its page in a sandboxed frame (docs/design.md, "C1 plan"), and the bar home. -->
 <div id="app" class="appview" hidden>
-  <iframe id="appFrame" title="App" sandbox="allow-scripts allow-forms" referrerpolicy="no-referrer"></iframe>
-  <button type="button" class="homebar" id="homeBar" aria-label="Home"><span></span></button>
+  <div class="frames" id="appFrames"></div>
+  <button type="button" class="homebar" id="homeBar" aria-label="Home" title="Home. Swipe sideways for the next app" aria-keyshortcuts="ArrowLeft ArrowRight"><span></span></button>
 </div>
 
 <div id="toast" class="nc-toast toast" role="status" hidden><div class="nc-toast__eyebrow" id="toastHead"></div><div class="nc-toast__text" id="toastText"></div></div>

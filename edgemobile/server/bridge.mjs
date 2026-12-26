@@ -102,7 +102,8 @@ export class Bridge {
     return h;
   }
 
-  // A package's event: to every screen with one of its apps open, or to the one it names.
+  // A package's event: to every screen with one of its apps open (shown or kept open behind
+  // another), or to the one it names.
   #event(pkgId, e) {
     if (!e || typeof e.event !== 'string') return;
     for (const app of this.apps.list.filter((a) => a.package === pkgId)) {
@@ -112,7 +113,7 @@ export class Bridge {
         for (const c of this.screens()) this.send(c, { t: 'apps', apps: this.list() });
       }
       for (const c of this.screens()) {
-        if (c.openApp !== app.id || (e.screen && e.screen !== screenOf(c))) continue;
+        if (!c.openApps?.has(app.id) || (e.screen && e.screen !== screenOf(c))) continue;
         this.send(c, { t: 'app-event', app: app.id, event: e.event, data: this.#withMedia(pkgId, e.data ?? null) });
       }
     }

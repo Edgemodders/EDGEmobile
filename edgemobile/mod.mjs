@@ -163,8 +163,10 @@ function onSocket(ws, info) {
       return;
     }
     if (msg.t === 'app-call') bridge.call(conn, msg);
-    else if (msg.t === 'app-open') conn.openApp = apps.get(msg.app) ? msg.app : null;
-    else if (msg.t === 'app-close') conn.openApp = null;
+    // A screen keeps a few apps open at once (M4): each gets its package's events until closed.
+    else if (msg.t === 'app-open') {
+      if (apps.get(msg.app) && (conn.openApps ??= new Set()).size < 8) conn.openApps.add(msg.app);
+    } else if (msg.t === 'app-close') conn.openApps?.delete(msg.app);
     else if (msg.t === 'theme' && THEMES.includes(msg.theme)) setTheme(msg.theme);
     else if (msg.t === 'ping') send({ t: 'pong', at: msg.at });
     else if (msg.t === 'tock' && typeof msg.at === 'number') {

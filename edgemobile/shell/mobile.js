@@ -11,9 +11,17 @@
 //   mobile.canShare;                          // true on a real phone that can share images
 //   await mobile.share({ title, text, files }); // the phone's share sheet; call it on a tap.
 //                                             // false if the player closed it
+//   await mobile.dial('+1 555 0134');         // the phone's dialer, the number filled in;
+//   await mobile.message('5550134', 'Hey');   // or its messages. A real phone only; on a tap
+//   await mobile.open('chooms');              // another installed app, by its id
+//   mobile.on('visible', (shown) => ...);     // the app shown again (true) or put behind (false):
+//                                             // the phone keeps a few apps open at once
 //
 // The theme follows the shell: the page's <html data-theme> is kept current, and the 'theme'
-// event fires when it changes. Images from the package arrive as { url }.
+// event fires when it changes. Images from the package arrive as { url }. The phone's own
+// styles are at /theme/tokens.css, /theme/nc.css and /theme/themes.css, its fonts at
+// /fonts/fonts.css. Esc goes home unless the page keeps it (preventDefault on its keydown).
+// The modders' guide is docs/mobile-apps.md in EDGEmobile's repo.
 
 (() => {
   const pending = new Map();
@@ -70,13 +78,36 @@
      * Resolves true once shared, false if the player closed the sheet.
      */
     share({ title = '', text = '', files = [] } = {}) {
-      return new Promise((resolve, reject) => {
-        const id = nextId++;
-        pending.set(id, { resolve, reject });
-        post({ op: 'share', id, title: String(title), text: String(text), files: [...files] });
-      });
+      return ask({ op: 'share', title: String(title), text: String(text), files: [...files] });
+    },
+    /**
+     * Opens the phone's dialer with this number filled in; the player presses call. A real phone
+     * only (it rejects in the game). Call it from a tap. Resolves true.
+     */
+    dial(number) {
+      return ask({ op: 'dial', number: String(number) });
+    },
+    /** Opens the phone's messages to this number, with `text` written in; the player presses send. As dial. */
+    message(number, text = '') {
+      return ask({ op: 'message', number: String(number), text: String(text) });
+    },
+    /** Opens another installed app by its id (its folder's name). Rejects if there is none. */
+    open(appId) {
+      return ask({ op: 'open', app: String(appId) });
     },
   };
+  function ask(msg) {
+    return new Promise((resolve, reject) => {
+      const id = nextId++;
+      pending.set(id, { resolve, reject });
+      post({ ...msg, id });
+    });
+  }
+
+  // Esc goes home, unless the page kept it for itself (preventDefault in its own keydown).
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !e.defaultPrevented) post({ op: 'key', key: 'Escape' });
+  });
 
   window.addEventListener('message', (e) => {
     if (e.source !== window.parent) return;

@@ -12,7 +12,9 @@ const LOADER_ORIGIN = 'https://mobile.edgemodders.ai';
 const THEMES = ['nightcity', 'edgemodders'];
 const framed = window.parent !== window;
 let apps = []; // the installed mobile apps, as the PC lists them
-let openApp = null; // the app open full screen, if any
+const open = new Map(); // the apps kept open (up to MAX_OPEN): id -> { app, frame, used }
+let shown = null; // the id of the app shown full screen, or null at home
+const MAX_OPEN = 3;
 
 // The key or session arrives after the #, which never leaves the phone. Take it out of the
 // address bar at once.
@@ -152,7 +154,7 @@ function toast(head, text) {
 function applyTheme(theme) {
   if (!THEMES.includes(theme)) return;
   document.documentElement.dataset.theme = theme;
-  toApp({ op: 'theme', theme });
+  for (const id of open.keys()) toApp(id, { op: 'theme', theme });
   for (const b of document.querySelectorAll('[data-theme-choice]')) b.setAttribute('aria-checked', String(b.dataset.themeChoice === theme));
   try {
     localStorage.setItem('edgemobile.theme', theme);
@@ -217,7 +219,7 @@ function handle(m) {
       wasIn = true;
       wait = 1000;
       if ($('settings').hidden) screen('home');
-      if (openApp) send({ t: 'app-open', app: openApp.id });
+      for (const id of open.keys()) send({ t: 'app-open', app: id });
       break;
     case 'apps':
       renderApps(m.apps);
@@ -226,11 +228,11 @@ function handle(m) {
       const call = calls.get(m.id);
       if (!call) break;
       calls.delete(m.id);
-      if (openApp && call.app === openApp.id) toApp({ op: 'result', id: call.appId, ok: m.ok, value: m.value, error: m.error });
+      toApp(call.app, { op: 'result', id: call.appId, ok: m.ok, value: m.value, error: m.error });
       break;
     }
     case 'app-event':
-      if (openApp && m.app === openApp.id) toApp({ op: 'event', event: m.event, data: m.data });
+      toApp(m.app, { op: 'event', event: m.event, data: m.data });
       break;
     case 'theme':
       applyTheme(m.theme);
@@ -271,10 +273,16 @@ function home({ seconds, district, rain }) {
 const calls = new Map(); // WebSocket call id -> { app, appId }
 let nextCall = 1;
 
+// The home screen's pages: 16 places each (four rows of four), the installed apps in order and
+// Settings last. More than one page: swiped sideways (dragged with the mouse in the game), with
+// a dot for each page.
+const PER_PAGE = 16;
+
 function renderApps(list) {
   apps = Array.isArray(list) ? list : [];
-  for (const el of document.querySelectorAll('#apps .app[data-app]')) el.remove();
-  const settingsBtn = $('openSettings');
+  const pages = $('apps');
+  const was = currentPage();
+  const buttons = [];
   for (const a of apps) {
     const btn = document.createElement('button');
     btn.type = 'button';
@@ -296,32 +304,156 @@ function renderApps(list) {
       badge.textContent = a.badge > 99 ? '99+' : String(a.badge);
       btn.append(badge);
     }
-    btn.addEventListener('click', () => openAppById(a.id));
-    settingsBtn.before(btn);
+    btn.addEventListener('click', () => showApp(a.id));
+    buttons.push(btn);
   }
+  buttons.push($('openSettings'));
+  const count = Math.max(1, Math.ceil(buttons.length / PER_PAGE));
+  const made = [];
+  for (let p = 0; p < count; p++) {
+    const page = document.createElement('div');
+    page.className = 'page';
+    page.setAttribute('role', 'group');
+    page.setAttribute('aria-label', `Page ${p + 1} of ${count}`);
+    page.append(...buttons.slice(p * PER_PAGE, (p + 1) * PER_PAGE));
+    made.push(page);
+  }
+  pages.replaceChildren(...made);
+  const dots = $('dots');
+  dots.replaceChildren(...made.map((_, i) => {
+    const d = document.createElement('button');
+    d.type = 'button';
+    d.setAttribute('aria-label', `Page ${i + 1}`);
+    d.addEventListener('click', () => toPage(i));
+    return d;
+  }));
+  dots.hidden = count < 2;
+  toPage(Math.min(was, count - 1), 'instant');
   $('appsHint').hidden = apps.length > 0;
   // An app that was removed while open closes.
-  if (openApp && !apps.some((a) => a.id === openApp.id)) closeApp();
+  for (const id of [...open.keys()]) if (!apps.some((a) => a.id === id)) closeApp(id);
 }
 
-function openAppById(id) {
+function currentPage() {
+  const pages = $('apps');
+  return pages.clientWidth ? Math.round(pages.scrollLeft / pages.clientWidth) : 0;
+}
+function toPage(i, behavior = 'smooth') {
+  const pages = $('apps');
+  pages.scrollTo({ left: i * pages.clientWidth, behavior });
+  markPage(i);
+}
+function markPage(i = currentPage()) {
+  for (const [n, d] of [...$('dots').children].entries()) d.setAttribute('aria-current', String(n === i));
+}
+$('apps').addEventListener('scroll', () => markPage(), { passive: true });
+
+// A mouse (the phone in the game) has no swipe: dragging the pages does the same. A drag of more
+// than a few pixels is a swipe, not a click on the app under it.
+{
+  const pages = $('apps');
+  let drag = null;
+  pages.addEventListener('pointerdown', (e) => {
+    if (e.pointerType !== 'mouse' || e.button !== 0 || $('dots').hidden) return;
+    drag = { x: e.clientX, left: pages.scrollLeft, page: currentPage(), moved: false };
+  });
+  pages.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const dx = e.clientX - drag.x;
+    if (!drag.moved && Math.abs(dx) > 6) {
+      drag.moved = true;
+      pages.classList.add('dragging');
+      try {
+        pages.setPointerCapture(e.pointerId);
+      } catch {
+        // a pointer the browser no longer knows
+      }
+    }
+    if (drag.moved) pages.scrollLeft = drag.left - dx;
+  });
+  let swallowUntil = 0;
+  const end = (e) => {
+    if (!drag) return;
+    const { moved, page, x } = drag;
+    drag = null;
+    pages.classList.remove('dragging');
+    if (!moved) return;
+    const dx = e.clientX - x;
+    const last = $('dots').children.length - 1;
+    toPage(Math.abs(dx) > 40 ? Math.max(0, Math.min(last, page + (dx < 0 ? 1 : -1))) : page);
+    swallowUntil = performance.now() + 250;
+  };
+  pages.addEventListener('pointerup', end);
+  pages.addEventListener('pointercancel', end);
+  // The click that ends a drag opens nothing.
+  pages.addEventListener('click', (c) => {
+    if (performance.now() < swallowUntil) {
+      c.stopPropagation();
+      c.preventDefault();
+    }
+  }, { capture: true });
+}
+
+// Opening an app: its frame is made the first time, then kept while the player goes home or to
+// another app, so it comes back as it was. Past MAX_OPEN, the one used longest ago closes.
+let used = 0;
+function showApp(id) {
   const a = apps.find((x) => x.id === id);
   if (!a) return;
-  openApp = a;
-  $('appFrame').title = a.name;
-  $('appFrame').src = a.entry;
+  let o = open.get(id);
+  if (!o) {
+    const frame = document.createElement('iframe');
+    frame.title = a.name;
+    frame.setAttribute('sandbox', 'allow-scripts allow-forms');
+    frame.setAttribute('referrerpolicy', 'no-referrer');
+    frame.dataset.app = id;
+    frame.src = a.entry;
+    $('appFrames').append(frame);
+    o = { app: a, frame, used: 0 };
+    open.set(id, o);
+    send({ t: 'app-open', app: id });
+  }
+  o.used = ++used;
+  if (shown && shown !== id) toApp(shown, { op: 'event', event: 'visible', data: false });
+  if (shown !== id) toApp(id, { op: 'event', event: 'visible', data: true });
+  shown = id;
+  for (const [k, x] of open) {
+    x.frame.hidden = k !== id;
+    // The shown app's frame is #appFrame.
+    if (k === id) x.frame.id = 'appFrame';
+    else x.frame.removeAttribute('id');
+  }
   $('app').hidden = false;
-  send({ t: 'app-open', app: a.id });
+  while (open.size > MAX_OPEN) {
+    const oldest = [...open.entries()].filter(([k]) => k !== id).sort((p, q) => p[1].used - q[1].used)[0];
+    closeApp(oldest[0]);
+  }
 }
 
-function closeApp() {
-  if (!openApp) return;
-  send({ t: 'app-close', app: openApp.id });
-  for (const [id, c] of calls) if (c.app === openApp.id) calls.delete(id);
-  openApp = null;
+/** Back to the home screen. The open apps stay open behind it. */
+function goHome() {
+  if (shown) toApp(shown, { op: 'event', event: 'visible', data: false });
+  shown = null;
   $('app').hidden = true;
-  $('appFrame').removeAttribute('src');
-  $('appFrame').src = 'about:blank';
+  for (const x of open.values()) x.frame.removeAttribute('id');
+}
+
+/** The next (+1) or previous (-1) app, in home screen order, cycling. */
+function stepApp(d) {
+  if (apps.length < 2 || !shown) return;
+  const i = apps.findIndex((a) => a.id === shown);
+  showApp(apps[(i + d + apps.length) % apps.length].id);
+}
+
+/** Closes one app: its frame goes, and its package stops sending it events. */
+function closeApp(id) {
+  const o = open.get(id);
+  if (!o) return;
+  send({ t: 'app-close', app: id });
+  for (const [n, c] of calls) if (c.app === id) calls.delete(n);
+  o.frame.remove();
+  open.delete(id);
+  if (shown === id) goHome();
 }
 
 // Sharing, for an app (mobile.share): the phone's own share sheet, on a real phone only. What is
@@ -336,8 +468,8 @@ function canShare() {
     return false;
   }
 }
-async function shareFor(m) {
-  const reply = (ok, value, error) => toApp({ op: 'result', id: m.id, ok, value, error });
+async function shareFor(app, m) {
+  const reply = (ok, value, error) => toApp(app, { op: 'result', id: m.id, ok, value, error });
   if (!canShare()) return reply(false, null, 'Sharing works on your phone, not in the game.');
   const files = (Array.isArray(m.files) ? m.files : []).filter((f) => f instanceof File && SHARE_TYPES.includes(f.type) && f.size <= 8 * 1024 * 1024).slice(0, 1);
   const data = { title: String(m.title ?? '').slice(0, 200), text: String(m.text ?? '').slice(0, 2000), ...(files.length ? { files } : {}) };
@@ -350,39 +482,115 @@ async function shareFor(m) {
   }
 }
 
-function toApp(msg) {
-  const frame = $('appFrame');
-  if (!openApp || !frame?.contentWindow) return;
+// Calling and texting, for an app (mobile.dial, mobile.message): the phone's own dialer or
+// messages, opened with the number filled in; the player still presses call or send. On a real
+// phone only. Opened from the whole page (target _top), as the dock's buttons are: a tel: link
+// inside a frame shows the browser's broken-page picture (the M1 test).
+function phoneLink(app, m) {
+  const reply = (ok, value, error) => toApp(app, { op: 'result', id: m.id, ok, value, error });
+  if (inGame) return reply(false, null, 'Calls and texts work on your phone, not in the game.');
+  const number = String(m.number ?? '').replace(/[\s().-]/g, '');
+  if (!/^\+?[0-9*#]{2,20}$/.test(number)) return reply(false, null, 'That is not a phone number.');
+  const text = m.op === 'message' && m.text ? `?body=${encodeURIComponent(String(m.text).slice(0, 1000))}` : '';
+  const a = document.createElement('a');
+  a.href = `${m.op === 'dial' ? 'tel' : 'sms'}:${number}${text}`;
+  a.target = '_top';
+  document.body.append(a);
+  a.click();
+  a.remove();
+  reply(true, true);
+}
+
+function toApp(id, msg) {
+  const frame = open.get(id)?.frame;
+  if (!frame?.contentWindow) return;
   // The frame's origin is opaque, so it cannot be named: '*' goes to that one frame only.
   frame.contentWindow.postMessage({ mobile: 1, ...msg }, '*');
 }
 
-function failCalls(error) {
+function failCalls(error, app = null) {
   for (const [id, c] of calls) {
-    if (openApp && c.app === openApp.id) toApp({ op: 'result', id: c.appId, ok: false, error });
+    if (app && c.app !== app) continue;
+    toApp(c.app, { op: 'result', id: c.appId, ok: false, error });
     calls.delete(id);
   }
 }
 
+// Messages from the apps' frames: each is taken only from the frame of an open app, and speaks
+// for that app alone.
 window.addEventListener('message', (e) => {
-  if (!openApp || e.source !== $('appFrame').contentWindow) return;
+  const o = [...open.values()].find((x) => x.frame.contentWindow === e.source);
+  if (!o) return;
+  const app = o.app.id;
   const m = e.data;
   if (!m || m.mobile !== 1) return;
   if (m.op === 'hello') {
-    toApp({ op: 'init', screen: inGame ? 'game' : 'phone', share: canShare(), theme: document.documentElement.dataset.theme });
+    toApp(app, { op: 'init', screen: inGame ? 'game' : 'phone', share: canShare(), theme: document.documentElement.dataset.theme });
   } else if (m.op === 'share') {
-    shareFor(m);
+    shareFor(app, m);
+  } else if (m.op === 'dial' || m.op === 'message') {
+    phoneLink(app, m);
   } else if (m.op === 'home') {
-    closeApp();
+    if (shown === app) goHome();
+  } else if (m.op === 'key' && m.key === 'Escape') {
+    if (shown === app) goHome();
+  } else if (m.op === 'open' && typeof m.app === 'string') {
+    // Only the shown app may open another, so a hidden one cannot take the screen.
+    const ok = shown === app && apps.some((a) => a.id === m.app);
+    toApp(app, { op: 'result', id: m.id, ok, value: ok, error: ok ? undefined : 'No such app.' });
+    if (ok) showApp(m.app);
   } else if (m.op === 'call' && typeof m.call === 'string') {
     const id = nextCall++;
-    calls.set(id, { app: openApp.id, appId: m.id });
-    if (ws?.readyState !== WebSocket.OPEN) return failCalls('Not connected to your game.');
-    send({ t: 'app-call', id, app: openApp.id, call: m.call, args: Array.isArray(m.args) ? m.args : [] });
+    calls.set(id, { app, appId: m.id });
+    if (ws?.readyState !== WebSocket.OPEN) return failCalls('Not connected to your game.', app);
+    send({ t: 'app-call', id, app, call: m.call, args: Array.isArray(m.args) ? m.args : [] });
   }
 });
 
-$('homeBar').addEventListener('click', closeApp);
+// The home bar. A tap, or a swipe up: home. A swipe sideways along it: the next app (to the
+// left) or the previous one (to the right), as phones do; on the bar only, so it never clashes
+// with an app that scrolls sideways. In the game, a mouse drag does the same. The keyboard:
+// Enter for home, the arrow keys for the other apps.
+{
+  const bar = $('homeBar');
+  let g = null;
+  bar.addEventListener('pointerdown', (e) => {
+    g = { x: e.clientX, y: e.clientY };
+    try {
+      bar.setPointerCapture(e.pointerId); // the swipe's end lands here even off the bar
+    } catch {
+      // a pointer the browser no longer knows
+    }
+  });
+  bar.addEventListener('pointerup', (e) => {
+    if (!g) return;
+    const dx = e.clientX - g.x;
+    const dy = e.clientY - g.y;
+    g = null;
+    if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) stepApp(dx < 0 ? 1 : -1);
+    else if (dy < -30 || (Math.abs(dx) < 12 && Math.abs(dy) < 12)) goHome();
+  });
+  bar.addEventListener('pointercancel', () => (g = null));
+  // A click from the keyboard (no pointer): home.
+  bar.addEventListener('click', (e) => {
+    if (e.detail === 0) goHome();
+  });
+  bar.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+      e.preventDefault();
+      stepApp(e.key === 'ArrowLeft' ? -1 : 1);
+    }
+  });
+}
+
+// Esc on the phone: home first (from an app or Settings). In an app, /mobile.js passes Esc on
+// unless the app keeps it (preventDefault). Whether the game's overlay lets Esc reach the
+// phone window is unverified.
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  if (shown) goHome();
+  else if (!$('settings').hidden) screen('home');
+});
 
 // --- Settings, and the dock -------------------------------------------------------------------
 
