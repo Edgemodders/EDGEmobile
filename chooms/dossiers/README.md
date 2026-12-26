@@ -37,7 +37,7 @@ A place still to take may have a line `<!-- shot: ... -->` saying where in the g
 1. Run `node tools/chooms/dossiers.mjs`. It makes every image at most 1440 pixels across, as WebP, in place (as the settings window does with a picked image). First it copies each original it changes outside the repo, to `Pictures\Chooms\` in your user folder, at the same path (`Pictures\Chooms\judy\portrait.png`); a copy already there is kept, and the new one gets a number (`portrait-2.png`). `--backup <folder>` picks another folder. It brings each person's checklist and the table below up to date, and says what is wrong: an image with no `.md`, two portraits, a folder that is not a person.
 2. Check the changes with git and commit them.
 
-The release zip builds Chooms!'s `content/` from these folders (`dossiers.mjs --build`), and so does `tools/deploy.ps1` for the game on this PC. Pictures set in the game's settings window can be copied in here with `node tools/chooms/export-content.mjs`.
+The zips (`tools/release/zip.mjs`, a test zip with `--draft`) build Chooms!'s `content/` from these folders (`dossiers.mjs --build`). Pictures set in the game's settings window can be copied in here with `node tools/chooms/export-content.mjs`.
 
 *Shipping the pictures:* photo mode screenshots are fine to ship in a free mod (the user's decision, 2026-11-21: photo mode is built into the game, and its pictures are shared across the internet). Chooms! stays free and says it is not affiliated with CD Projekt RED.
 

@@ -8,7 +8,7 @@ node tests/all.mjs --offline    boot and apps only: no tunnel, no internet
 node tests/run.mjs apps         one mode
 ```
 
-Before the first run, install EDGEmobile's libraries: `npm ci` in `edgemobile/` (`tools/deploy.ps1` does it too).
+Before the first run, install EDGEmobile's libraries: `npm ci` in `edgemobile/`.
 
 | Mode | Checks | Needs |
 |---|---|---|

@@ -6,6 +6,7 @@
 //   node tools/release/zip.mjs                  both zips
 //   node tools/release/zip.mjs edgemobile       one of them: edgemobile or chooms
 //   node tools/release/zip.mjs --draft          without the changelog checks, for a test build
+//   node tools/release/zip.mjs sample --draft   the sample app Night City Now, for a test only
 //
 // Output, in release/ (not committed):
 //   EDGEmobile-<version>.zip    red4ext/plugins/REDnode/apps/edgemobile/   the server, the OS, the Connect window
@@ -47,11 +48,24 @@ const ZIPS = {
       { from: 'chooms/mobile', to: 'mobile-apps/chooms', manifest: 'mobile-app.json' },
     ],
   },
+  // The sample app for modders (docs/mobile-apps.md): never released, built only when named and
+  // only with --draft, for trying it in the game (through EDGEdeck's library).
+  sample: {
+    name: 'NightCityNow',
+    version: json('samples/night-city-now/rednode/rednode-app.json').version,
+    draftOnly: true,
+    same: ['samples/night-city-now/mobile/mobile-app.json'],
+    parts: [
+      { from: 'samples/night-city-now/rednode', to: 'apps/night-city-now', manifest: 'rednode-app.json' },
+      { from: 'samples/night-city-now/mobile', to: 'mobile-apps/night-city-now', manifest: 'mobile-app.json' },
+    ],
+  },
 };
 
 const asked = args.filter((a) => !a.startsWith('--'));
-for (const id of asked) if (!ZIPS[id]) throw new Error(`No zip named ${id}: edgemobile or chooms`);
-for (const id of asked.length ? asked : Object.keys(ZIPS)) build(id, ZIPS[id]);
+for (const id of asked) if (!ZIPS[id]) throw new Error(`No zip named ${id}: edgemobile, chooms or sample`);
+for (const id of asked) if (ZIPS[id].draftOnly && !draft) throw new Error(`${ZIPS[id].name} is never released: build it with --draft`);
+for (const id of asked.length ? asked : Object.keys(ZIPS).filter((k) => !ZIPS[k].draftOnly)) build(id, ZIPS[id]);
 
 function build(id, z) {
   for (const rel of z.same) {

@@ -40,16 +40,16 @@ The tunnel gives your PC a private web address, and it is locked two ways. A pho
 | `chooms/` | **Chooms!**, Night City's social feed, the first mobile app: its REDnode package (`chooms/rednode/`: the feed for each playthrough, the save's story read from the journal, the knowledge cards, the posting through REDagent, the settings window), the mobile app itself (`chooms/mobile/`), and the dossiers of the pictures and places it ships for each person (`chooms/dossiers/`). Released on its own |
 | `tests/` | The checks outside the game: `node tests/all.mjs` ([tests/README.md](tests/README.md)) |
 | `docs/` | The docs site, published at https://edgemodders.github.io/EDGEmobile/ |
-| `tools/` | `deploy.ps1` copies the packages and Chooms!'s mobile app into the game. `release/zip.mjs` builds the release zips. `chooms/dossiers.mjs` checks Chooms!'s dossiers (`chooms/dossiers/`, the pictures and places it ships) and builds them into its package; `chooms/export-content.mjs` copies the ones set in its window in the game into the dossiers. `brand/render.ps1` renders the banner, icon and badges |
+| `samples/` | **Night City Now**, the sample mobile app for modders, with its REDnode package; the [guide](https://edgemodders.github.io/EDGEmobile/mobile-apps.html) walks through it. Not in the player zip |
+| `tools/` | `release/zip.mjs` builds the zips (`sample --draft` for Night City Now). `deploy.ps1` is retired: scripts no longer write into the game folder. `chooms/dossiers.mjs` checks Chooms!'s dossiers (`chooms/dossiers/`, the pictures and places it ships) and builds them into its package; `chooms/export-content.mjs` copies the ones set in its window in the game into the dossiers. `brand/render.ps1` renders the banner, icon and badges |
 
 ## Install (developers)
 
 There is nothing to compile: the packages are plain JavaScript, HTML and CSS that REDnode runs as they are.
 
-1. Deploy [REDnode](https://github.com/Edgemodders/REDnode) to the game.
-2. Close the game, then run `.\tools\deploy.ps1 -GameDir '<your Cyberpunk 2077 folder>'`. The first time, it needs Node.js's `npm` for EDGEmobile's two libraries.
-
-For zips laid out like a release's, run `node tools/release/zip.mjs --draft` (they land in `release/`), or the **Release zip** workflow in GitHub's Actions tab, which keeps them as the run's artifact. Extract them into the game folder.
+1. Install [REDnode](https://github.com/Edgemodders/REDnode) in the game.
+2. Build zips laid out like the game folder: `node tools/release/zip.mjs --draft` (EDGEmobile with EDGEphone, and Chooms!), and `node tools/release/zip.mjs sample --draft` for Night City Now. They land in `release/`; the first time needs Node.js's `npm` for EDGEmobile's two libraries. The **Release zip** workflow in GitHub's Actions tab makes the same zips as its run's artifact.
+3. Add the zips to your mod manager (EDGEdeck's library, or Vortex) and deploy them, or extract them into the game folder by hand.
 
 | You need | Why |
 |---|---|

@@ -705,7 +705,7 @@ The phone's styles were already served to apps (`/theme/*.css`, `/fonts/fonts.cs
 
 #### M4 test
 
-In the game and on the user's Android phone. It needs Night City Now in the game as well as EDGEmobile 0.2.0, EDGEphone and Chooms!: how they get there is the user's choice (EDGEdeck's library, the owner's answer of 2026-12-26; `tools/deploy.ps1` writes into the game folder, which the owner's rule of the same day keeps from scripts). About 15 minutes.
+In the game and on the user's Android phone. It needs Night City Now in the game as well as EDGEmobile 0.2.0, EDGEphone and Chooms!: they go through EDGEdeck's library (the owner's answer of 2026-12-26): the test zips `release/EDGEmobile-0.2.0-draft.zip`, `Chooms-0.2.0-draft.zip` and `NightCityNow-0.1.0-draft.zip` (built 2026-12-26 by `tools/release/zip.mjs --draft` and `sample --draft`), added to the library and deployed by EDGEdeck. `tools/deploy.ps1` is retired: the owner's rule of the same day keeps every script from writing into the game folder. About 15 minutes.
 
 | # | Do | Expect |
 |---|---|---|
