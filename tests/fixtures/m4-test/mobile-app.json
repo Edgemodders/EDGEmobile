@@ -1,0 +1,8 @@
+{
+  "id": "m4-test",
+  "name": "M4 test",
+  "version": "0.0.1",
+  "description": "The apps mode's test app: tries the library's calls and reports each answer to its stand-in package.",
+  "entry": "index.html",
+  "package": "m4-test"
+}

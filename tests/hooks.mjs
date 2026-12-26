@@ -3,7 +3,8 @@ const stub = new URL('./rednode-stub.mjs', import.meta.url).href;
 export async function resolve(specifier, context, next) {
   if (specifier === 'rednode') {
     const from = (context.parentURL ?? '').replace(/\\/g, '/');
-    const pkg = /\/chooms\/rednode\//.test(from) ? 'chooms' : 'edgemobile';
+    const sample = from.match(/\/samples\/([a-z0-9-]+)\/rednode\//);
+    const pkg = sample ? sample[1] : /\/chooms\/rednode\//.test(from) ? 'chooms' : 'edgemobile';
     return { url: `${stub}?pkg=${pkg}`, shortCircuit: true };
   }
   return next(specifier, context);

@@ -1509,6 +1509,138 @@ if (mode === 'apps') {
   const lw2 = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading);
   check('  the record not read is read on the next try; then asking again calls REDbridge no more, as every logo the game has is kept', lw?.logos.n === 4 && existsSync(join(logoDir, 'valentinos.png')) && H.bridgeCalls.length === calls && lw2?.logos.n === 4, `${H.bridgeCalls.length} calls, ${JSON.stringify(lw?.logos)}`);
 
+  // M4: the sample app (Night City Now) with its real package, apps kept open, the home bar,
+  // the home screen's pages, and the rest of the library (a test app that reports to a stand-in).
+  console.log('\nM4');
+  H.services['night-city-now'] = await import(pathToFileURL(join(REPO, 'samples', 'night-city-now', 'rednode', 'service.mjs')).href);
+  const m4reports = [];
+  H.services['m4-test'] = { mobile: (req) => (req.call === 'report' && m4reports.push(req.args), true) };
+  cpSync(join(REPO, 'samples', 'night-city-now', 'mobile'), join(appsRoot, 'mobile-apps', 'night-city-now'), { recursive: true });
+  cpSync(join(HERE, 'fixtures', 'm4-test'), join(appsRoot, 'mobile-apps', 'm4-test'), { recursive: true });
+  const am4 = await waitMsg(l, (m) => m.t === 'apps' && m.apps.some((a) => a.id === 'night-city-now') && m.apps.some((a) => a.id === 'm4-test'), 5000);
+  check('the sample app Night City Now and the test app show on the phone, the sample with its icon', !!am4 && am4.apps.find((a) => a.id === 'night-city-now').icon === '/apps/night-city-now/icon.svg');
+  let nid = 5000;
+  const callOf = async (app, call, ...args) => {
+    const id = ++nid;
+    l.send({ t: 'app-call', id, app, call, args });
+    const m = await waitMsg(l, (x) => x.t === 'app-result' && x.id === id);
+    if (!m) throw new Error('no answer');
+    if (!m.ok) throw new Error(m.error);
+    return m.value;
+  };
+  const nowAnswer = await callOf('night-city-now', 'now');
+  check("Night City Now's package reads where V is: the top district, the game's time, the day and the rain", nowAnswer.inWorld === true && typeof nowAnswer.district === 'string' && nowAnswer.district.length > 0 && /^\d\d:\d\d$/.test(nowAnswer.time) && Number.isInteger(nowAnswer.day) && nowAnswer.rain === 'light', JSON.stringify(nowAnswer));
+  let ncnRefused = 0;
+  for (const [caller, app] of [[{ id: 'some-mod' }, 'night-city-now'], [{ id: 'edgemobile' }, 'chooms']]) {
+    H.callers['night-city-now'] = caller;
+    try { await H.services['night-city-now'].mobile({ app, call: 'now', args: [] }); } catch { ncnRefused++; }
+  }
+  H.callers['night-city-now'] = null;
+  check('  it answers EDGEmobile for its own app only', ncnRefused === 2);
+  l.got.length = 0;
+  await callOf('night-city-now', 'looked');
+  const badgeMsg = await waitMsg(l, (m) => m.t === 'apps' && m.apps.find((a) => a.id === 'night-city-now')?.badge === 0, 3000);
+  check('  looked: its badge goes (the package\'s badge event reaches the phone)', !!badgeMsg);
+  // Two apps open on one screen: the one opened first still hears its package.
+  l.send({ t: 'app-open', app: 'night-city-now' });
+  l.send({ t: 'app-open', app: 'chooms' });
+  const moved = await waitMsg(l, (m) => m.t === 'app-event' && m.app === 'night-city-now' && m.event === 'moved', 9000);
+  check('an app kept open behind another still gets its package\'s events (Night City Now: where V is)', !!moved && moved.data?.district === nowAnswer.district, JSON.stringify(moved?.data));
+  l.send({ t: 'app-close', app: 'night-city-now' });
+  l.send({ t: 'app-close', app: 'chooms' });
+
+  // In Chrome, the phone in the game (127.0.0.1): apps in home screen order are chooms, m4-test,
+  // night-city-now.
+  // Each script waits for the icons (a slow run draws the home screen late) and reports an error
+  // as { error } rather than nothing.
+  const READY = `const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    for (let i = 0; i < 100 && !document.querySelector('[data-app="night-city-now"]'); i++) await sleep(100);`;
+  const M4 = `(async () => { try {
+    ${READY}
+    const r = {};
+    const shownApp = () => document.getElementById('app').hidden ? null : document.getElementById('appFrame')?.dataset.app ?? null;
+    const frames = () => document.querySelectorAll('#appFrames iframe').length;
+    const bar = document.getElementById('homeBar');
+    const pe = (type, x, y) => bar.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerId: 7, pointerType: 'touch', isPrimary: true }));
+    const swipe = (x0, y0, x1, y1) => { pe('pointerdown', x0, y0); pe('pointerup', x1, y1); };
+    document.querySelector('[data-app="night-city-now"]').click(); await sleep(2500);
+    r.opened = shownApp();
+    swipe(320, 833, 120, 833); await sleep(600); r.left = shownApp();
+    swipe(120, 833, 320, 833); await sleep(600); r.right = shownApp();
+    r.frames2 = frames();
+    swipe(195, 840, 195, 800); await sleep(300); r.up = shownApp(); r.kept = frames();
+    document.querySelector('[data-app="chooms"]').click(); await sleep(400); r.back = shownApp(); r.framesBack = frames();
+    bar.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true })); await sleep(600); r.arrow = shownApp();
+    swipe(195, 833, 197, 834); await sleep(300); r.tap = shownApp();
+    document.querySelector('[data-app="m4-test"]').click(); await sleep(3500); r.afterTest = shownApp(); r.frames3 = frames();
+    window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(300); r.esc = shownApp();
+    r.dotsHidden = document.getElementById('dots').hidden;
+    return JSON.stringify(r);
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`;
+  let m4out = await shoot('m4-home-bar.png', M4, '2500');
+  let m4r = {};
+  try { m4r = JSON.parse(JSON.parse(m4out.match(/script: (.*)/)?.[1] ?? '""')); } catch {}
+  check('in Chrome: an app opens from its icon', m4r.opened === 'night-city-now', m4out.split('\n')[0]);
+  check('  a swipe to the left along the home bar: the next app, cycling to the first; to the right: back', m4r.left === 'chooms' && m4r.right === 'night-city-now', JSON.stringify(m4r));
+  check('  both stay open (two frames)', m4r.frames2 === 2);
+  check('  a swipe up: home, with the apps kept open', m4r.up === null && m4r.kept === 2);
+  check('  an app opened again comes back from its kept frame (no new frame)', m4r.back === 'chooms' && m4r.framesBack === 2);
+  check('  the arrow keys on the home bar: the previous app, cycling to the last', m4r.arrow === 'night-city-now');
+  check('  a tap on the home bar: home', m4r.tap === null);
+  check('  the library\'s open(): the test app opened Night City Now; three apps open', m4r.afterTest === 'night-city-now' && m4r.frames3 === 3, JSON.stringify(m4r));
+  check('  Esc: home', m4r.esc === null);
+  check('  one page of apps: no page dots', m4r.dotsHidden === true);
+  const rep = Object.fromEntries(m4reports.filter(([k]) => k !== 'visible').map(([k, v]) => [k, v]));
+  const vis = m4reports.filter(([k]) => k === 'visible').map(([, v]) => v);
+  check('the library in the game: dial and message refuse (a real phone only), with the reason', rep.screen === 'game' && rep.dial?.ok === false && /on your phone/.test(rep.dial.e) && rep.message?.ok === false, JSON.stringify(rep));
+  check('  open() of an app that is not installed is refused; of one that is, it opens', rep['open-nothing']?.ok === false && rep.open?.ok === true, JSON.stringify(rep));
+  check("  the 'visible' event: false once another app took the screen", vis.includes(false), JSON.stringify(vis));
+
+  // Pages: 17 more apps make 20 places with Settings, two pages; dots; past three open apps, the
+  // one used longest ago closes.
+  const dummies = [];
+  for (let i = 1; i <= 17; i++) {
+    const id = `dummy-${String(i).padStart(2, '0')}`;
+    const dir = join(appsRoot, 'mobile-apps', id);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, 'index.html'), '<!doctype html><title>d</title>');
+    writeFileSync(join(dir, 'mobile-app.json'), JSON.stringify({ id, name: `Dummy ${i}`, entry: 'index.html' }));
+    dummies.push(dir);
+  }
+  await waitMsg(l, (m) => m.t === 'apps' && m.apps.length >= 20, 5000);
+  const PAGES = `(async () => { try {
+    ${READY}
+    for (let i = 0; i < 100 && !document.querySelector('[data-app="dummy-17"]'); i++) await sleep(100);
+    const r = {};
+    const pages = document.getElementById('apps');
+    r.pages = pages.querySelectorAll('.page').length;
+    r.firstPage = pages.querySelector('.page').querySelectorAll('.app').length;
+    r.settingsLast = pages.lastElementChild.lastElementChild?.id;
+    r.dots = document.getElementById('dots').hidden ? 0 : document.getElementById('dots').children.length;
+    document.getElementById('dots').children[1].click(); await sleep(900);
+    r.page = Math.round(pages.scrollLeft / pages.clientWidth);
+    r.current = [...document.getElementById('dots').children].map((d) => d.getAttribute('aria-current')).join();
+    const open = (id) => document.querySelector('[data-app="' + id + '"]').click();
+    for (const id of ['dummy-01', 'dummy-02', 'dummy-03', 'dummy-04']) { open(id); await sleep(300); document.getElementById('homeBar').dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })); window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(100); }
+    r.open = [...document.querySelectorAll('#appFrames iframe')].map((f) => f.dataset.app).sort().join();
+    return JSON.stringify(r);
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`;
+  m4out = await shoot('m4-pages.png', PAGES, '2500');
+  try { m4r = JSON.parse(JSON.parse(m4out.match(/script: (.*)/)?.[1] ?? '""')); } catch { m4r = {}; }
+  check('the home screen in pages: 20 places make two pages of up to 16, Settings last, two dots', m4r.pages === 2 && m4r.firstPage === 16 && m4r.settingsLast === 'openSettings' && m4r.dots === 2, JSON.stringify(m4r));
+  check('  a dot goes to its page, and is marked', m4r.page === 1 && m4r.current === 'false,true', JSON.stringify(m4r));
+  check('  past three open apps, the one used longest ago closes', m4r.open === 'dummy-02,dummy-03,dummy-04', m4r.open);
+  for (const d of dummies) rmSync(d, { recursive: true, force: true });
+  await waitMsg(l, (m) => m.t === 'apps' && m.apps.length === 3, 5000);
+  // Night City Now open, for a look (tests/.out/shots/m4-night-city-now.png).
+  m4out = await shoot('m4-night-city-now.png', `(async () => { ${READY} document.querySelector('[data-app="night-city-now"]').click(); await new Promise((r) => setTimeout(r, 3000)); return document.getElementById('appFrame')?.dataset.app ?? null; })()`, '2500');
+  check('  Night City Now opens and draws (a screenshot to look at)', /night-city-now/.test(m4out), m4out.split('\n')[0]);
+  // Its Share button only where sharing works. The frame cannot be read from here, so this reads
+  // the app's files through the server; the screenshot shows the result.
+  const ncnHtml = await new Promise((resolve) => http.get(`${base}/apps/night-city-now/index.html`, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => resolve(b)); }));
+  const ncnCss = await new Promise((resolve) => http.get(`${base}/apps/night-city-now/app.css`, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => resolve(b)); }));
+  check('  its Share button starts hidden, and its styles keep hidden meaning hidden', /id="share"[^>]*hidden/.test(ncnHtml) && /\[hidden\]\s*\{\s*display:\s*none\s*!important/.test(ncnCss));
+
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed.`);
   process.exit(results.every(Boolean) ? 0 : 1);
 }
