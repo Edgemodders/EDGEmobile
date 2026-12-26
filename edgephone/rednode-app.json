@@ -3,11 +3,12 @@
   "name": "EDGEphone",
   "version": "0.2.0",
   "author": "Edgemodders",
-  "description": "The phone in the game: a phone in the game's red, with the EDGEmobile OS inside. Drag it by its frame. Needs EDGEmobile.",
+  "description": "The phone in the game: a phone in the game's red, with the EDGEmobile OS inside. Drag it by its frame. Or, picked in EDGEmobile's window, the phone in V's hand: V takes it out and its screen shows on it. Needs EDGEmobile.",
   "entry": "window.html",
+  "main": "mod.mjs",
   "requires": {
-    "rednode": ">=0.50.0",
-    "edgemobile": ">=0.1.0"
+    "rednode": ">=0.98.1",
+    "edgemobile": ">=0.2.0"
   },
   "kind": "window",
   "width": 352,

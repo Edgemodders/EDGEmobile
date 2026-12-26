@@ -42,9 +42,52 @@ function draw(s) {
     else if (!s.pending) newKey();
   }
   $('autoStart').toggleAttribute('checked', s.autoStart);
+  drawHand(s.hand);
 
   $('phones').replaceChildren(...(s.phones.length ? s.phones.map(phoneRow) : [fine('None yet.')]));
 }
+
+// The phone in the game: on screen or in V's hand, and the screen's place on the phone (sliders
+// in millimetres and degrees; the mod keeps metres).
+const FACE = [
+  ['fx', (f) => f.offset[0] * 1000], ['fy', (f) => f.offset[1] * 1000], ['fz', (f) => f.offset[2] * 1000],
+  ['fyaw', (f) => f.euler[0]], ['fpitch', (f) => f.euler[1]], ['froll', (f) => f.euler[2]],
+  ['fw', (f) => f.size[0] * 1000], ['fh', (f) => f.size[1] * 1000],
+];
+let sliding = 0; // a slider moved in the last moment: the mod's echo does not move it back
+function drawHand(h) {
+  if (!h) return;
+  $('handMode').setAttribute('value', h.mode);
+  $('handBox').hidden = h.mode !== 'hand';
+  $('handStatus').textContent = h.status || (h.want === 'out' ? 'Asked EDGEphone to take the phone out.' : '');
+  if (Date.now() - sliding > 800) for (const [id, get] of FACE) $(id).setAttribute('value', String(Math.round(get(h.face) * 10) / 10));
+  $('faceText').textContent = `offset ${h.face.offset.map((n) => n.toFixed(4)).join(', ')} · euler ${h.face.euler.join(', ')} · size ${h.face.size.map((n) => n.toFixed(4)).join(' x ')}`;
+}
+let faceTimer = null;
+function sendFace() {
+  sliding = Date.now();
+  clearTimeout(faceTimer);
+  faceTimer = setTimeout(() => {
+    const v = (id) => Number($(id).getAttribute('value') ?? $(id).value);
+    channel.post({
+      type: 'hand-face',
+      face: { offset: [v('fx') / 1000, v('fy') / 1000, v('fz') / 1000], euler: [v('fyaw'), v('fpitch'), v('froll')], size: [v('fw') / 1000, v('fh') / 1000] },
+    });
+  }, 120);
+}
+for (const [id] of FACE) {
+  $(id).addEventListener('input', (e) => {
+    $(id).setAttribute('value', String(e.detail.value));
+    sendFace();
+  });
+}
+$('handMode').addEventListener('change', (e) => channel.post({ type: 'hand-mode', mode: e.detail.value }));
+$('handTake').addEventListener('click', () => channel.post({ type: 'hand-take' }));
+$('handPut').addEventListener('click', () => channel.post({ type: 'hand-put' }));
+$('faceReset').addEventListener('click', () => {
+  sliding = 0;
+  channel.post({ type: 'hand-face-reset' });
+});
 
 function newKey() {
   if (Date.now() - askedKey < 3000) return;

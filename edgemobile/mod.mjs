@@ -52,6 +52,32 @@ const view = {
 };
 const conns = new Set(); // { ws, id, name, local, rtt: [] }
 
+// The phone in the game, in V's hand (docs/design.md, "Phone clip"; the user's choice, 2026-12-26):
+// on screen (EDGEphone's window, as before) or in V's hand, where EDGEphone plays V's phone clip
+// and draws its screen on the phone with world.surface. EDGEmobile keeps the choice, the screen's
+// place on the phone (in the phone's own frame, metres and degrees; adjustable in this window while
+// the first tests find it), and what the player asked for; EDGEphone does the playing and drawing
+// and reports back. The first place is REDcode's measure of the phone's display (2026-12-08): its
+// centre, 0.5 mm out from the face, facing -X and reading towards -Y; as wide as EDGEphone's
+// window's shape allows at the display's height. Unverified in the game.
+export const HAND_FACE = { offset: [-0.0085, 0.003, 0.0095], euler: [-90, 0, 0], size: [0.0615, 0.1257] };
+if (!['screen', 'hand'].includes(settings.phoneInGame)) settings.phoneInGame = 'screen';
+view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '' };
+/** For EDGEphone (service.mjs): the choice, the face and what the player asked. */
+export const handState = () => view.hand;
+/** For EDGEphone: what it did, shown in this window. */
+export function handReport(status) {
+  view.hand.status = String(status ?? '').slice(0, 300);
+  post();
+}
+function handChanged() {
+  post();
+  service.emit('hand', view.hand);
+}
+const goodFace = (f) =>
+  f && [f.offset, f.euler, f.size].every((a) => Array.isArray(a) && a.every((n) => typeof n === 'number' && Number.isFinite(n))) &&
+  f.offset.length === 3 && f.euler.length === 3 && f.size.length === 2 && f.size.every((n) => n > 0 && n < 1) && f.offset.every((n) => Math.abs(n) < 1);
+
 // For EDGEphone, the phone in the game (service.mjs): its screen is the shell from 127.0.0.1,
 // with a local session for this run of the mod. A restarted mod (hot reload) has a new run, and
 // the phone then asks for a new screen.
@@ -349,6 +375,31 @@ channel.on(async (msg) => {
       saveSettings();
       view.autoStart = settings.autoStart;
       post();
+      break;
+    case 'hand-mode':
+      if (!['screen', 'hand'].includes(msg.mode)) break;
+      settings.phoneInGame = view.hand.mode = msg.mode;
+      if (msg.mode === 'screen') view.hand.want = 'away';
+      saveSettings();
+      handChanged();
+      break;
+    case 'hand-take':
+    case 'hand-put':
+      if (view.hand.mode !== 'hand') break;
+      view.hand.want = msg.type === 'hand-take' ? 'out' : 'away';
+      handChanged();
+      break;
+    case 'hand-face':
+      if (!goodFace(msg.face)) break;
+      settings.handFace = view.hand.face = { offset: msg.face.offset, euler: msg.face.euler, size: msg.face.size };
+      saveSettings();
+      handChanged();
+      break;
+    case 'hand-face-reset':
+      delete settings.handFace;
+      view.hand.face = structuredClone(HAND_FACE);
+      saveSettings();
+      handChanged();
       break;
     case 'allow':
       phones.decide(true);

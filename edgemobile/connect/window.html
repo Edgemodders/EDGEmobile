@@ -68,6 +68,35 @@
     </rn-panel>
 
     <rn-toggle id="autoStart" label="Start the tunnel when the game starts, if a phone is paired"></rn-toggle>
+
+    <rn-panel title="The phone in the game">
+      <div class="stack">
+        <rn-select id="handMode" label="Show the phone" value="screen">
+          <rn-option value="screen">On screen (EDGEphone's window)</rn-option>
+          <rn-option value="hand">In V's hand (V takes it out)</rn-option>
+        </rn-select>
+        <div id="handBox" class="stack" hidden>
+          <p class="fine">EDGEphone plays V taking the phone out, and draws its screen on the phone. For now the screen there is to look at only, and the phone is taken out from here. Needs EDGEphone switched on. The clips are for a woman V so far.</p>
+          <div class="row"><rn-button id="handTake">Take out the phone</rn-button><rn-button id="handPut" variant="ghost">Put it away</rn-button></div>
+          <p id="handStatus" class="fine mono"></p>
+          <details>
+            <summary class="fine">The screen's place on the phone</summary>
+            <div class="stack">
+              <rn-slider id="fx" label="Out from the phone (X)" min="-30" max="30" step="0.5" unit=" mm"></rn-slider>
+              <rn-slider id="fy" label="Along its width (Y)" min="-60" max="60" step="0.5" unit=" mm"></rn-slider>
+              <rn-slider id="fz" label="Along its height (Z)" min="-90" max="90" step="0.5" unit=" mm"></rn-slider>
+              <rn-slider id="fyaw" label="Turn (yaw)" min="-180" max="180" step="5" unit="°"></rn-slider>
+              <rn-slider id="fpitch" label="Tilt (pitch)" min="-180" max="180" step="5" unit="°"></rn-slider>
+              <rn-slider id="froll" label="Roll" min="-180" max="180" step="5" unit="°"></rn-slider>
+              <rn-slider id="fw" label="Width" min="20" max="160" step="0.5" unit=" mm"></rn-slider>
+              <rn-slider id="fh" label="Height" min="20" max="200" step="0.5" unit=" mm"></rn-slider>
+              <div class="row"><rn-button id="faceReset" variant="ghost">Back to the measured place</rn-button></div>
+              <p id="faceText" class="fine mono"></p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </rn-panel>
   </div>
 </rn-window>
 <script type="module" src="window.js"></script>

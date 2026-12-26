@@ -36,6 +36,12 @@
   .drag.bottom { left: 0; right: 0; bottom: 0; height: 14px; }
   .drag.left { left: 0; top: 14px; bottom: 14px; width: 12px; }
   .drag.right { right: 0; top: 14px; bottom: 14px; width: 12px; }
+  /* In V's hand (EDGEmobile's setting): this page is drawn on the phone in V's hand, so it is the
+     screen alone, filling the window (the shell at 720 / 845, centred), with no frame. */
+  .in-hand .outline, .in-hand .speaker, .in-hand .tick, .in-hand .drag { display: none; }
+  .in-hand .phone { left: 0; top: 0; width: 352px; height: 720px; }
+  .in-hand .screen { left: 0; top: 0; width: 352px; height: 720px; }
+  .in-hand .screen iframe { position: absolute; left: 50%; margin-left: -166.4px; transform: scale(.852); }
 </style>
 </head>
 <body>

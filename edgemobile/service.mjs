@@ -3,7 +3,7 @@
 // local session. Runs in EDGEmobile's mod worker, so it shares mod.mjs's state.
 
 import { service } from 'rednode';
-import { RUN, screenUrl } from './mod.mjs';
+import { RUN, handReport, handState, screenUrl } from './mod.mjs';
 
 function onlyEdgephone() {
   if (service.caller()?.id !== 'edgephone') throw new Error('Only EDGEphone may ask for the phone screen');
@@ -26,4 +26,24 @@ export function run() {
 export function screen() {
   onlyEdgephone();
   return { url: screenUrl(), run: RUN };
+}
+
+/**
+ * The phone in the game (docs/design.md, "Phone clip"): on screen or in V's hand, the screen's
+ * place on the phone, and what the player asked (out or away). Changes come as the event `hand`.
+ * @readonly
+ * @returns {{ mode: 'screen' | 'hand', face: { offset: number[], euler: number[], size: number[] }, want: 'out' | 'away', status: string }}
+ */
+export function hand() {
+  onlyEdgephone();
+  return handState();
+}
+
+/**
+ * What EDGEphone did with the phone in V's hand, shown in EDGEmobile's window.
+ * @param {string} status A line for the player.
+ */
+export function handStatus(status) {
+  onlyEdgephone();
+  handReport(status);
 }
