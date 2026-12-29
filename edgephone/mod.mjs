@@ -70,7 +70,7 @@ async function takeOut() {
     tellPage();
     report('V takes the phone out');
     clearInterval(timer);
-    timer = setInterval(() => follow().catch((err) => report(`following the phone failed: ${err.message}`)), 250);
+    timer = setInterval(tick, 250);
   } finally {
     busy = false;
   }
@@ -103,6 +103,27 @@ async function letGo() {
   drawnFace = '';
   await world.clearSurface().catch(() => false);
   tellPage();
+}
+
+// One look at a time: a slow answer is not overtaken by the next tick. A load can refuse the calls
+// ("V is not in the world yet") before REDnode says V left the world: that is V leaving, not a
+// failure. An answer that comes after the phone was let go is old, and says nothing (EDGEweb's run of
+// 2026-12-29: eight late failures overwrote "V left the world" in EDGEmobile's window).
+let looking = false;
+async function tick() {
+  if (looking) return;
+  looking = true;
+  try {
+    await follow();
+  } catch (err) {
+    if (!out) return;
+    if (/not in the world/i.test(err.message)) {
+      await letGo();
+      report('V left the world: the phone is away');
+    } else report(`following the phone failed: ${err.message}`);
+  } finally {
+    looking = false;
+  }
 }
 
 // Every 250 ms while V holds it: the phone in V's right hand (the clip puts it there 0.83 s in and

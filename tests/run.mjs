@@ -590,6 +590,22 @@ if (mode === 'boot') {
   H.setWorld(true);
   H.toMod({ type: 'hand-put' });
   await wait(300);
+  // A load that refuses the calls before REDnode says V left the world (EDGEweb's run, 2026-12-29):
+  // V leaving, said once, not "following the phone failed", and nothing said after it.
+  H.toMod({ type: 'hand-take' });
+  await wait(900);
+  H.worldLog.length = 0;
+  const eventLate = H.eventLate;
+  H.eventLate = 800;
+  H.loadAt = 'GetTransactionSystem';
+  await wait(400);
+  const early = svc.hand().status;
+  await wait(1200);
+  check('  a load that refuses the calls first: the surface ends and the window says V left the world, with no failure after it', log().includes('clear') && /left the world/.test(early) && /left the world/.test(svc.hand().status) && !/failed/.test(svc.hand().status), `${log().join(',')} / ${early} / ${svc.hand().status}`);
+  H.eventLate = eventLate;
+  H.setWorld(true);
+  H.toMod({ type: 'hand-put' });
+  await wait(300);
   // Back on screen while V holds it: put away.
   H.toMod({ type: 'hand-take' });
   await wait(900);
