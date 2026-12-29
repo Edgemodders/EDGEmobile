@@ -721,6 +721,8 @@ In the game and on the user's Android phone. It needs Night City Now in the game
 | 10 | Swipe with the thumb along the bar at the bottom, left and right; then up | The other app, back, then home. **Look:** does the swipe never scroll the app above it instead? |
 | 11 | In Chooms! on the phone, scroll the feed and open a post | Chooms! works as before |
 
+**Step 1 passed on 2026-12-29 by EDGEweb's run in the game** (the test builds of 2026-12-28, REDnode 0.105.3; handoff `MB9-M4-r1`): the home screen with Chooms!, Night City Now and Settings, and the game's district, time and date. Steps 2 to 7 wait for clicks by script inside EDGEphone's screen (an inner page; REDnode's tools, after 0.106.0) or for the owner; 8 to 11 need the owner's phone.
+
 ## The phone in V's hand: built (first version)
 
 Built on 2026-12-26 (the user's go the same day), on the user's clips (Phases, "Phone clip"). A setting in EDGEmobile's window, **The phone in the game**: **On screen** (EDGEphone's window, as before) or **In V's hand**. In V's hand:
@@ -738,7 +740,7 @@ Not yet, by REDnode: the screen on the phone takes no clicks (REDnode [#78](http
 
 #### The phone in V's hand: test
 
-In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. **Deployed on 2026-12-28** with the M4 test's zips (above). Dashboard ref MB8; on the Current Tests page (step 8 only, after the first run below).
+In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. **Deployed on 2026-12-28** with the M4 test's zips (above). Dashboard ref MB8. **Passed on 2026-12-29 by EDGEweb's runs** (below).
 
 | # | Do | Expect |
 |---|---|---|
@@ -762,7 +764,9 @@ In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, w
 | 6 | Neither the mouse view nor the weapon key did anything while V held it |
 | 7 | V put it away, the screen with it, and turned and walked; aiming not tried |
 
-So the screen shows in V's hand: REDnode #67's condition is met. Still unchecked: step 8, the new width in the game, a man V (no clips).
+So the screen shows in V's hand: REDnode #67's condition is met.
+
+**Step 8, 2026-12-29, by EDGEweb's session in the game** (the same build): with the phone in V's hand, a save loaded; after it V stood free, with no phone and no screen, and walked. **All nine steps passed (by EDGEweb's run): the test is passed.** One thing to tidy, fixed the same day on main: EDGEmobile's window still said "following the phone failed: V is not in the world yet" after the load, and EDGEphone's log had it eight times. The load refused EDGEphone's calls before REDnode said V had left the world, and the looks at the hand, every 250 ms, piled up and failed after the phone was let go. Now one look runs at a time, a refusal "not in the world" lets go as V leaving, and a late answer says nothing (`tick` in `edgephone/mod.mjs`; one more check in the boot mode, 244 offline). Still unchecked in the game: the new width, that fix, a man V (no clips).
 
 ## Look
 
