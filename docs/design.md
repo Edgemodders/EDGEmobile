@@ -730,7 +730,7 @@ Built on 2026-12-26 (the user's go the same day), on the user's clips (Phases, "
 | The setting and the controls | **Show the phone**, then **Take out the phone** and **Put it away**, a status line from EDGEphone, and **The screen's place on the phone**: sliders for the place (mm, in the phone's own frame), the turn and the size, kept, with **Back to the measured place**. EDGEmobile keeps it all (`settings.phoneInGame`, `settings.handFace`) and tells EDGEphone through its service (`hand()`, `handStatus()`, the event `hand`) | `edgemobile/connect/`, `mod.mjs`, `service.mjs` |
 | EDGEphone's mod (new) | Take out: `world.useWorkspot("player", { workspot: "edgephone\\workspots\\phone.workspot", entry: "phone_ws_v" })` with combat and the mouse view held (`blockAim`, `NoCombat`, `NoCameraControl`, as REDcode's EDGEanim pack plays V's clips); every 250 ms the item in `AttachmentSlots.WeaponRight`, and EDGEphone's page drawn on it with `world.surface` (no window named: the page). Put away: a jump to `phone_ws_v_out`, its 3.53 s, then `stopWorkspot`, and the surface cleared. A load while V holds it lets go. Back to On screen while held puts it away | `edgephone/mod.mjs` (EDGEphone now has `main`, and needs REDnode 0.98.1 and EDGEmobile 0.2.0) |
 | The page in V's hand | The screen alone, filling the window (the shell at 0.852, centred), no red frame | `edgephone/window.html`, `window.js` |
-| The first place | REDcode's measure of the display: centre (-0.0080, 0.0030, 0.0095) m, 0.5 mm out (offset X -0.0085), facing -X (`euler` [-90, 0, 0]: the picture faces its -Y unturned), reading towards -Y; 6.15 × 12.57 cm (the display's height, at the window's 352:720) | `HAND_FACE` in `edgemobile/mod.mjs` |
+| The first place | REDcode's measure of the display: centre (-0.0080, 0.0030, 0.0095) m, 0.5 mm out (offset X -0.0085), facing -X (`euler` [-90, 0, 0]: the picture faces its -Y unturned), reading towards -Y; 6.75 × 12.57 cm (the display's height; first 6.15 cm wide, the window's 352:720, which left a thin strip of the phone's own screen at each side: widened after the first run in the game, step 4) | `HAND_FACE` in `edgemobile/mod.mjs` |
 
 Not yet, by REDnode: the screen on the phone takes no clicks (REDnode [#78](https://github.com/Edgemodders/REDnode/issues/78), filed 2026-12-26), so it is to look at only; and the phone is taken out from EDGEmobile's window, since a package cannot hear a key with the overlay closed (REDnode [#77](https://github.com/Edgemodders/REDnode/issues/77), filed the same day). **Unverified until the game:** that the page draws while EDGEphone's window is open but not drawn flat (the window must be open: pinned to the HUD); whether the place comes out turned or flipped (the item's frame against the mesh's); whether the item's entity follows the hand each frame with the clip (R67-1 found it does with a pistol); a man V has no clips.
 
@@ -738,7 +738,7 @@ Not yet, by REDnode: the screen on the phone takes no clicks (REDnode [#78](http
 
 #### The phone in V's hand: test
 
-In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. **Deployed on 2026-12-28** with the M4 test's zips (above). Dashboard ref MB8; on the Current Tests page.
+In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. **Deployed on 2026-12-28** with the M4 test's zips (above). Dashboard ref MB8; on the Current Tests page (step 8 only, after the first run below).
 
 | # | Do | Expect |
 |---|---|---|
@@ -751,6 +751,18 @@ In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, w
 | 7 | F10, **Put it away**, close F10 | V puts the phone away; the screen goes with it; V can move, aim and look around again |
 | 8 | **Take out the phone** again, then load a save | After the load V stands free, with no phone and no screen floating |
 | 9 | **Show the phone**: **On screen** | EDGEphone's red phone, as before |
+
+**First run, 2026-12-28, by EDGEweb's session in the game** (the 0.2.0 test build, REDnode 0.105.3, game 2.51; its handoff `MB8-Hand-r1` on the Current Tests page): steps 1 to 7 and 9 went as expected, so they count as passed under the owner's rule of the same day (EDGEweb's CLAUDE.md, "EDGEweb's runs pass tests"). Step 8 was not run, since it loads a save; it stays on the Current Tests page.
+
+| # | Seen |
+|---|---|
+| 3 | V holds the phone in the right hand and EDGEphone's screen is drawn on it, turned with it; a thin strip of the phone's own screen showed at each side |
+| 4 | At 67.5 mm wide instead of 61.5 it covers the phone's screen neatly: offset -0.0085, 0.0030, 0.0095 · euler -90, 0, 0 · size 0.0675 × 0.1257. Made the default (`HAND_FACE`) the same day; a saved place keeps its own until **Back to the measured place** |
+| 5 | The clock on the phone went on with the game's, 13:31 to 13:36 |
+| 6 | Neither the mouse view nor the weapon key did anything while V held it |
+| 7 | V put it away, the screen with it, and turned and walked; aiming not tried |
+
+So the screen shows in V's hand: REDnode #67's condition is met. Still unchecked: step 8, the new width in the game, a man V (no clips).
 
 ## Look
 

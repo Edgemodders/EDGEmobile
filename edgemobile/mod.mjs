@@ -58,9 +58,11 @@ const conns = new Set(); // { ws, id, name, local, rtt: [] }
 // place on the phone (in the phone's own frame, metres and degrees; adjustable in this window while
 // the first tests find it), and what the player asked for; EDGEphone does the playing and drawing
 // and reports back. The first place is REDcode's measure of the phone's display (2026-12-08): its
-// centre, 0.5 mm out from the face, facing -X and reading towards -Y; as wide as EDGEphone's
-// window's shape allows at the display's height. Unverified in the game.
-export const HAND_FACE = { offset: [-0.0085, 0.003, 0.0095], euler: [-90, 0, 0], size: [0.0615, 0.1257] };
+// centre, 0.5 mm out from the face, facing -X and reading towards -Y, at the display's height.
+// The width was first EDGEphone's window's shape at that height (61.5 mm), which left a thin strip
+// of the phone's own screen at each side; 67.5 mm covers it (EDGEweb's run of the test in the game,
+// 2026-12-28, step 4).
+export const HAND_FACE = { offset: [-0.0085, 0.003, 0.0095], euler: [-90, 0, 0], size: [0.0675, 0.1257] };
 if (!['screen', 'hand'].includes(settings.phoneInGame)) settings.phoneInGame = 'screen';
 view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '' };
 /** For EDGEphone (service.mjs): the choice, the face and what the player asked. */
