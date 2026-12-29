@@ -705,7 +705,7 @@ The phone's styles were already served to apps (`/theme/*.css`, `/fonts/fonts.cs
 
 #### M4 test
 
-In the game and on the user's Android phone. It needs Night City Now in the game as well as EDGEmobile 0.2.0, EDGEphone and Chooms!: they go through EDGEdeck's library (the owner's answer of 2026-12-26): the test zips `release/EDGEmobile-0.2.0-draft.zip`, `Chooms-0.2.0-draft.zip` and `NightCityNow-0.1.0-draft.zip` (built 2026-12-26 by `tools/release/zip.mjs --draft` and `sample --draft`), added to the library and deployed by EDGEdeck. `tools/deploy.ps1` is retired: the owner's rule of the same day keeps every script from writing into the game folder. About 15 minutes.
+In the game and on the user's Android phone. It needs Night City Now in the game as well as EDGEmobile 0.2.0, EDGEphone and Chooms!: they go through EDGEdeck's library (the owner's answer of 2026-12-26): the test zips `release/EDGEmobile-0.2.0-draft.zip`, `Chooms-0.2.0-draft.zip` and `NightCityNow-0.1.0-draft.zip` (built 2026-12-26 by `tools/release/zip.mjs --draft` and `sample --draft`), added to the library and deployed by EDGEdeck. `tools/deploy.ps1` is retired: the owner's rule of the same day keeps every script from writing into the game folder. **Deployed on 2026-12-28** (the user's go): the zips rebuilt that day from main dda1698, added to EDGEdeck's library and deployed one mod at a time, so nothing else waiting in the library went in with them; REDnode 0.105.3 in the game. Dashboard ref MB9 (until then MB8, shared with the next test); on the Current Tests page. About 15 minutes.
 
 | # | Do | Expect |
 |---|---|---|
@@ -738,7 +738,7 @@ Not yet, by REDnode: the screen on the phone takes no clicks (REDnode [#78](http
 
 #### The phone in V's hand: test
 
-In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes.
+In the game, with EDGEmobile 0.2.0's test zip (it carries `EDGEphone.archive`, which the game loads at its start) deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. **Deployed on 2026-12-28** with the M4 test's zips (above). Dashboard ref MB8; on the Current Tests page.
 
 | # | Do | Expect |
 |---|---|---|
