@@ -36,6 +36,7 @@ A place still to take may have a line `<!-- shot: ... -->` saying where in the g
 
 1. Run `node tools/chooms/dossiers.mjs`. It makes every image at most 1440 pixels across, as WebP, in place (as the settings window does with a picked image). First it copies each original it changes outside the repo, to `Pictures\Chooms\` in your user folder, at the same path (`Pictures\Chooms\judy\portrait.png`); a copy already there is kept, and the new one gets a number (`portrait-2.png`). `--backup <folder>` picks another folder. It brings each person's checklist and the table below up to date, and says what is wrong: an image with no `.md`, two portraits, a folder that is not a person.
 2. Check the changes with git and commit them.
+3. Bring the owner's page **Chooms! Dossiers** (https://claude.ai/artifact/FuEGBdL4zT1yVheer13PC4, private) up to date: save it with the artifacts server's `read_file`, run `node tools/chooms/dossier-page.mjs <saved page>`, and publish the file back. It writes each person's list again from these folders (what is in, what is left, and where to take it), and keeps the owner's own ticks.
 
 The zips (`tools/release/zip.mjs`, a test zip with `--draft`) build Chooms!'s `content/` from these folders (`dossiers.mjs --build`). Pictures set in the game's settings window can be copied in here with `node tools/chooms/export-content.mjs`.
 
