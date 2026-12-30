@@ -768,6 +768,39 @@ So the screen shows in V's hand: REDnode #67's condition is met.
 
 **Step 8, 2026-12-29, by EDGEweb's session in the game** (the same build): with the phone in V's hand, a save loaded; after it V stood free, with no phone and no screen, and walked. **All nine steps passed (by EDGEweb's run): the test is passed.** One thing to tidy, fixed the same day on main: EDGEmobile's window still said "following the phone failed: V is not in the world yet" after the load, and EDGEphone's log had it eight times. The load refused EDGEphone's calls before REDnode said V had left the world, and the looks at the hand, every 250 ms, piled up and failed after the phone was let go. Now one look runs at a time, a refusal "not in the world" lets go as V leaving, and a late answer says nothing (`tick` in `edgephone/mod.mjs`; one more check in the boot mode, 244 offline). Both changes went into the game on 2026-12-30 (a test build from main b2007fe, through EDGEdeck); still unchecked there: the new width, that fix, a man V (no clips).
 
+## The phone in V's hand: a key and taps (built 2026-12-30)
+
+Built on 2026-12-30 on the user's go and choices the same day, on REDnode #77 (`ui.hotkey`) and #78 (`world.surface({ input: true })`), both passed in the game in REDnode 0.105.0 on 2026-12-27. EDGEmobile and EDGEphone go to 0.2.1; EDGEphone needs REDnode 0.104.0 and EDGEmobile 0.2.1.
+
+| Part | What | Where |
+|---|---|---|
+| The key | `ui.hotkey('phone', { default: 'P' })`, changed in the Mod Manager. With **In V's hand** picked, it takes the phone out or puts it away, asking EDGEmobile as the window's buttons do (`handAsk`); on screen it does nothing. Its key, or why there is none, shows in **The phone in the game** (`handKey`) | `edgephone/mod.mjs`; `edgemobile/service.mjs`, `mod.mjs` (`handWant`, `handKeyReport`), `connect/` |
+| Taps | The page is drawn with `input: true`. Once the phone is in V's hand, EDGEphone takes the mouse (`ui.takeMouse(true)`, the `solo` permission, now in its manifest): a cursor, and taps, drags and the wheel reach the page at the matching point. It gives the mouse back when the phone is put away (after the surface ends) or V leaves the world; REDnode gives it back by itself on a load, a menu, or the player's F10 or click away | `edgephone/mod.mjs`, `rednode-app.json` |
+| Esc | While EDGEphone holds the mouse, REDnode does not pass the key on, so Esc on the phone's home screen puts it away. The shell, framed in EDGEphone's window, tells the page around it (`{ edgemobile: 1, op: 'esc-home' }`); EDGEphone's page passes in an Esc pressed outside the frame (`{ edgephone: 1, op: 'esc' }`) and forwards `esc-home` to its mod, which asks to put it away. Only that Esc was pressed crosses the frame | `edgemobile/shell/phone.js`, `edgephone/window.js` |
+| No solo | The phone comes out to look at only, and the window says to allow EDGEphone's solo mode in the Mod Manager | `edgephone/mod.mjs` |
+| A player who takes the mouse back | The phone stays out to look at; the key, or Esc on its home screen, puts it away | |
+
+**Checked outside the game** (`node tests/all.mjs --offline`, 254 checks on 2026-12-30): in the boot mode, with a stand-in `ui` (`H.pressKey`, `H.mouseOk`, `H.giveBackMouse`), the key P shown in EDGEmobile's window; the key on screen doing nothing; the key in V's hand taking the phone out, the page drawn with input and the mouse taken; Esc on the home screen putting it away, the mouse given back after the surface ends; the player taking the mouse back, then away with nothing given back twice; the key twice; no solo, to look at only with the window saying why; a load giving the mouse back; the new calls answering EDGEphone only. In the apps mode, in Chrome, the phone framed by a `file:` page as in EDGEphone's window: Esc passed in on its home screen, and the phone tells the page.
+
+**Unverified until the game:** that taps on the face reach the apps inside the phone's screen (they are frames inside EDGEphone's page; REDnode passes the player's own mouse into frames, its scripted clicks do not); that the solo mode that comes with the mouse, which hides other packages' windows, is fine while V holds the phone; whether the game uses P; that the keyboard reaches EDGEphone's page with the mouse taken (REDnode puts the package's newest window in front with the keyboard).
+
+#### The phone in V's hand, key and taps: test
+
+In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. Before: in REDnode's Mod Manager, EDGEphone, allow **solo mode**; in EDGEmobile's window, **Show the phone**: **In V's hand**; EDGEphone pinned to the HUD.
+
+| # | Do | Expect |
+|---|---|---|
+| 1 | F10: in EDGEmobile's window, **The phone in the game** | "Key: P takes the phone out and puts it away" |
+| 2 | Close F10. Load a save, V outdoors. Press P | V takes the phone out; its screen shows on it; under a second later a cursor appears |
+| 3 | Tap an app's icon on the phone's screen (Night City Now) | It opens. **Look:** did the tap land where you clicked, on the phone in V's hand? |
+| 4 | Drag sideways along the bar at the bottom of the phone's screen, then tap the bar | The next app, then home |
+| 5 | Open Chooms! on the phone and scroll its feed with the wheel | The feed scrolls |
+| 6 | Press Esc in the app, then Esc again on the home screen | Home, then V puts the phone away; the cursor goes |
+| 7 | Press P, wait for the cursor, then press F10 twice (the cursor goes), and press P | The phone stays out without the cursor, then V puts it away |
+| 8 | In the Mod Manager, EDGEphone, withdraw **solo mode**. Close F10 and press P | The phone comes out with no cursor; EDGEmobile's window says to allow solo mode to tap its screen. Press P: away. Allow solo again |
+| 9 | Press P, then load a save | After the load: no phone, no cursor, V moves and looks around |
+| 10 | **Show the phone**: **On screen**. Press P | Nothing happens |
+
 ## Look
 
 The look comes from the user's **Chooms! prototype** canvas, which uses the **Night City Mobile UI** design system. Its tokens are copied into `edgemobile/shell/theme/` (`tokens.css` and `nc.css`, the system's component styles).
