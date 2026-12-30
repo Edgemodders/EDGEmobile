@@ -586,10 +586,22 @@ window.addEventListener('message', (e) => {
 // Esc on the phone: home first (from an app or Settings). In an app, /mobile.js passes Esc on
 // unless the app keeps it (preventDefault). Whether the game's overlay lets Esc reach the
 // phone window is unverified.
-window.addEventListener('keydown', (e) => {
-  if (e.key !== 'Escape' || e.defaultPrevented) return;
+function escape() {
   if (shown) goHome();
   else if (!$('settings').hidden) screen('home');
+  // On the home screen in the game: EDGEphone's page is told, and in V's hand it puts the phone
+  // away (the user's choice, 2026-12-30). Nothing secret goes up: just that Esc was pressed here.
+  else if (inGame && window.parent !== window) window.parent.postMessage({ edgemobile: 1, op: 'esc-home' }, '*');
+}
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented) return;
+  escape();
+});
+// Esc pressed in EDGEphone's page around this screen (the keyboard is there until a tap lands in
+// here), passed in by that page. Only from the page that holds this screen.
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent || window.parent === window) return;
+  if (e.data?.edgephone === 1 && e.data.op === 'esc') escape();
 });
 
 // --- Settings, and the dock -------------------------------------------------------------------

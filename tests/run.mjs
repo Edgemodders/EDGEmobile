@@ -549,7 +549,7 @@ if (mode === 'boot') {
   await wait(600);
   let surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
   check("  the phone in V's right hand: EDGEphone's page drawn on it (no window named), at the face", surf && surf[2].entity === '4242' && surf[2].window === undefined && JSON.stringify(surf[2].offset) === JSON.stringify(mod.HAND_FACE.offset) && JSON.stringify(surf[2].size) === JSON.stringify(mod.HAND_FACE.size), JSON.stringify(surf));
-  check("  EDGEmobile's window shows what EDGEphone did", /takes the phone out/.test(svc.hand().status), svc.hand().status);
+  check("  EDGEmobile's window shows what EDGEphone did", /takes the phone out|holds the phone/.test(svc.hand().status), svc.hand().status);
   const face2 = { offset: [-0.009, 0.003, 0.01], euler: [-90, 0, 180], size: [0.06, 0.12] };
   H.worldLog.length = 0;
   H.toMod({ type: 'hand-face', face: face2 });
@@ -616,6 +616,67 @@ if (mode === 'boot') {
   H.toMod({ type: 'hand-face-reset' });
   await wait(200);
   check('  Back to the measured place', JSON.stringify(svc.hand().face) === JSON.stringify(mod.HAND_FACE) && settingsNow().handFace === undefined);
+  // The key and taps on the screen (REDnode #77 and #78; the user's choices of 2026-12-30): P takes
+  // the phone out and puts it away, the mouse is taken once the phone is in the hand and given back
+  // when it goes, Esc on the phone's home screen puts it away, and without solo it is to look at only.
+  check("  EDGEphone's key for the phone is P, and EDGEmobile's window shows it", H.hotkeys.phone?.o.default === 'P' && svc.hand().key === 'P', `${H.hotkeys.phone?.o.default} / ${svc.hand().key}`);
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(300);
+  check('  the key with the phone on screen does nothing', !log().includes('use') && svc.hand().want === 'away', log().join(','));
+  H.toMod({ type: 'hand-mode', mode: 'hand' });
+  await wait(200);
+  H.slotItem = '4242';
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(900);
+  surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
+  const took = H.worldLog.find((e) => e[0] === 'mouse');
+  check('  the key in V\'s hand: V takes the phone out, its page is drawn with input, and EDGEphone takes the mouse', log()[0] === 'use' && svc.hand().want === 'out' && surf?.[2].input === true && took?.[1] === 'edgephone' && took[2] === true && /tap its screen/.test(svc.hand().status), `${log().join(',')} / ${svc.hand().status}`);
+  H.worldLog.length = 0;
+  H.chan.edgephone.toMod({ type: 'esc-home' });
+  await wait(4300);
+  check('  Esc on the phone\'s home screen: put away, and the mouse given back after the surface ends', svc.hand().want === 'away' && /^jump,stop,clear,mouse/.test(log().join(',')) && H.worldLog.at(-1)[2] === false, log().join(','));
+  H.pressKey('phone');
+  await wait(900);
+  H.worldLog.length = 0;
+  H.giveBackMouse('player');
+  H.chan.edgephone.toMod({ type: 'esc-home' }); // as if from the phone's home screen with no cursor: still away
+  await wait(4300);
+  check('  the player takes the mouse back: the key (or Esc) still puts the phone away, and nothing is given back twice', svc.hand().want === 'away' && log().includes('clear') && !log().includes('mouse'), log().join(','));
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(900);
+  H.pressKey('phone');
+  await wait(4300);
+  check('  the key twice: out, then away', /^use,.*jump,stop,clear/.test(log().join(',')) && svc.hand().want === 'away', log().join(','));
+  H.mouseOk = false;
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(900);
+  check('  no solo: the phone is out to look at only, and the window says how to tap it', svc.hand().want === 'out' && log().includes('surface') && /solo/.test(svc.hand().status), `${log().join(',')} / ${svc.hand().status}`);
+  H.pressKey('phone');
+  await wait(4300);
+  H.mouseOk = true;
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(900);
+  H.setWorld(false);
+  await wait(300);
+  check('  a load while V holds the phone with the mouse: the surface ends and the mouse is given back', log().includes('clear') && H.worldLog.some((e) => e[0] === 'mouse' && e[2] === false), log().join(','));
+  H.setWorld(true);
+  H.toMod({ type: 'hand-put' });
+  await wait(300);
+  let askRefused = 0;
+  for (const c of [{ id: 'some-mod', name: 'Some mod' }, null]) {
+    H.caller = c;
+    try { svc.handAsk('out'); } catch { askRefused++; }
+    try { svc.handKey({ key: 'X' }); } catch { askRefused++; }
+  }
+  H.caller = { id: 'edgephone', name: 'EDGEphone' };
+  check('  taking out by key and telling the key answer EDGEphone only', askRefused === 4 && svc.hand().want === 'away');
+  H.toMod({ type: 'hand-mode', mode: 'screen' }); // the data folder is kept: the next run starts on screen
+  await wait(200);
   let handRefused = 0;
   for (const c of [{ id: 'some-mod', name: 'Some mod' }, null]) {
     H.caller = c;
@@ -1700,6 +1761,31 @@ if (mode === 'apps') {
   check('the library in the game: dial and message refuse (a real phone only), with the reason', rep.screen === 'game' && rep.dial?.ok === false && /on your phone/.test(rep.dial.e) && rep.message?.ok === false, JSON.stringify(rep));
   check('  open() of an app that is not installed is refused; of one that is, it opens', rep['open-nothing']?.ok === false && rep.open?.ok === true, JSON.stringify(rep));
   check("  the 'visible' event: false once another app took the screen", vis.includes(false), JSON.stringify(vis));
+
+  // Esc and EDGEphone's page (the phone in V's hand, 2026-12-30): the phone in a frame of a file:
+  // page, as in EDGEphone's window (the local phone may only be framed from file:). The page cannot
+  // look inside, so it talks as EDGEphone's page does: Esc passed in on the home screen, and the phone
+  // says Esc was pressed on its home screen.
+  const escPage = join(OUT, 'esc-frame.html');
+  writeFileSync(escPage, `<!doctype html><body style="margin:0"><iframe id="f" src="${base}/#s=${ls}" style="width:390px;height:844px;border:0"></iframe>`);
+  const ESC = `(async () => { try {
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const f = document.getElementById('f');
+    const got = [];
+    addEventListener('message', (e) => { if (e.source === f.contentWindow && e.data?.edgemobile === 1) got.push(e.data.op); });
+    // The framed phone can take a few seconds to start: Esc is passed in until it answers.
+    for (let i = 0; i < 24 && !got.length; i++) { f.contentWindow.postMessage({ edgephone: 1, op: 'esc' }, '*'); await sleep(500); }
+    return JSON.stringify({ got: [...new Set(got)] });
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`;
+  const escOut = await new Promise((resolve) => {
+    const proc = spawn(process.execPath, [join(HERE, 'shot.mjs'), pathToFileURL(escPage).href, join(shots, 'esc-in-frame.png'), '390', '845', ESC, '500'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let text = '';
+    proc.stdout.on('data', (d) => (text += d));
+    proc.on('exit', () => resolve(text));
+  });
+  let escR = {};
+  try { escR = JSON.parse(JSON.parse(escOut.match(/script: (.*)/)?.[1] ?? '""')); } catch {}
+  check("in Chrome, the phone in a frame of a file: page (EDGEphone's window): Esc passed in on its home screen, and it tells the page Esc was pressed on its home screen", escR.got?.join() === 'esc-home', escOut.split('\n')[0]);
 
   // Pages: 17 more apps make 20 places with Settings, two pages; dots; past three open apps, the
   // one used longest ago closes.

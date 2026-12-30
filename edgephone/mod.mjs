@@ -5,10 +5,15 @@
 // hand with world.surface (REDnode #67, route C), at the place EDGEmobile keeps. Putting it away plays
 // the clip of putting it away, then lets V go.
 //
-// For now the screen on the phone is to look at only (clicks on it: REDnode #78), and the phone is
-// taken out from EDGEmobile's window (a key: REDnode #77).
+// A key (REDnode #77's ui.hotkey, P unless the player changes it in the Mod Manager) takes the phone
+// out and puts it away, as EDGEmobile's window does. With the phone out, EDGEphone takes the mouse
+// (ui.takeMouse, the solo permission) and draws its page with input (REDnode #78), so the player taps
+// the screen in V's hand. While it holds the mouse REDnode does not pass the key on, so Esc on the
+// phone's home screen puts it away; a player who gives the mouse back (F10, a click away) keeps the
+// phone out to look at, and the key puts it away. Without solo, the phone is to look at only.
+// The user's choices of 2026-12-30.
 
-import { api, channel, game, service, world } from 'rednode';
+import { api, channel, game, service, ui, world } from 'rednode';
 
 const WORKSPOT = 'edgephone\\workspots\\phone.workspot';
 const CLIP_IN = 'phone_ws_v'; // taking it out; phone_ws_v_loop, holding it, follows by itself
@@ -27,22 +32,47 @@ let busy = false; // taking out or putting away
 let followed = null; // the phone's entity id (text), while drawn on it
 let timer = null;
 let inWorld = false;
+let mouse = false; // EDGEphone holds the mouse, for taps on the screen in V's hand
+let mouseAsked = false; // asked once for this time the phone is out
 
 const report = (text) => {
   console.log(`In V's hand: ${text}`);
   mobile?.handStatus(text).catch(() => {});
 };
 
+// Take out or put away, kept by EDGEmobile like its window's buttons (it tells this mod back).
+const ask = (want) => mobile?.handAsk(want).catch((err) => report(`failed: ${err.message}`));
+const toggle = () => {
+  if (hand.mode !== 'hand') return; // on screen: the key has nothing to do
+  ask(hand.want === 'out' ? 'away' : 'out');
+};
+
+// The key. Its name and any problem (taken by another package) are shown in EDGEmobile's window.
+const KEY_DEFAULT = 'P';
+const key = ui.hotkey('phone', { name: 'Take out or put away the phone in V\'s hand', default: KEY_DEFAULT });
+key.on('down', toggle);
+const tellKey = () => mobile?.handKey({ key: key.key ?? null, problem: key.problem ?? null }).catch(() => {});
+key.ready?.then(tellKey).catch(() => {});
+key.onChange?.(tellKey);
+
+// The mouse: given back by REDnode when a save loads, a menu opens, or the player takes it.
+ui.onMouse?.((taken) => {
+  mouse = !!taken;
+});
+
 // The page draws itself for the hand (the screen alone, filling the window) or for the screen.
 const tellPage = () => channel.post({ type: 'mode', mode: hand.mode, out });
 channel.on((m) => {
   if (m?.type === 'hello') tellPage();
+  // Esc on the phone's home screen, in V's hand: put it away.
+  if (m?.type === 'esc-home' && hand.mode === 'hand' && hand.want === 'out') ask('away');
 });
 
 async function connect() {
   try {
     mobile ??= await service.connect('edgemobile');
     mobile.$on('hand', (h) => apply(h).catch((err) => report(`failed: ${err.message}`)));
+    tellKey();
     await apply(await mobile.hand());
   } catch (err) {
     mobile = null;
@@ -101,8 +131,27 @@ async function letGo() {
   out = false;
   followed = null;
   drawnFace = '';
+  mouseAsked = false;
   await world.clearSurface().catch(() => false);
+  if (mouse) {
+    mouse = false;
+    await ui.takeMouse(false).catch(() => false);
+  }
   tellPage();
+}
+
+// Once the phone is in V's hand: the mouse, so the player can tap its screen. Asked once each time
+// the phone comes out; refused without the solo permission, then the phone is to look at only.
+async function takeMouse() {
+  mouseAsked = true;
+  const ok = await ui.takeMouse(true).catch(() => false);
+  if (!out) {
+    if (ok) await ui.takeMouse(false).catch(() => false); // put away meanwhile
+    return;
+  }
+  mouse = !!ok;
+  report(ok ? 'V holds the phone: tap its screen; Esc on the home screen puts it away'
+    : 'V holds the phone, to look at only: allow EDGEphone solo mode in the Mod Manager to tap its screen');
 }
 
 // One look at a time: a slow answer is not overtaken by the next tick. A load can refuse the calls
@@ -136,8 +185,10 @@ async function follow() {
   const id = item ? String((await item.GetEntityID())?.hash ?? '') : null;
   if (id === followed) return;
   followed = id || null;
-  if (followed) await draw(followed);
-  else await world.clearSurface().catch(() => false);
+  if (followed) {
+    await draw(followed);
+    if (!mouseAsked) await takeMouse();
+  } else await world.clearSurface().catch(() => false);
 }
 
 let drawnFace = ''; // the face last drawn, to draw again only when EDGEmobile's window moves it
@@ -145,8 +196,9 @@ async function draw(entity) {
   const f = hand.face;
   if (!f) return;
   drawnFace = JSON.stringify(f);
-  // No window named: this package's page, EDGEphone's screen.
-  await world.surface({ entity, offset: f.offset, euler: f.euler, size: f.size });
+  // No window named: this package's page, EDGEphone's screen. With input, taps on it reach the page
+  // while the overlay has the mouse (REDnode #78).
+  await world.surface({ entity, offset: f.offset, euler: f.euler, size: f.size, input: true });
 }
 
 game.onState((s) => {

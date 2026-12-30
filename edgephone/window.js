@@ -11,6 +11,17 @@ channel.on((m) => {
 });
 channel.post({ type: 'hello' });
 const $ = (id) => document.getElementById(id);
+
+// Esc: on the phone's home screen it puts the phone in V's hand away (EDGEphone's mod decides). The
+// screen says so from inside its frame; Esc pressed in this page, outside the frame, is passed in.
+window.addEventListener('message', (e) => {
+  if (e.source !== $('screen').contentWindow) return;
+  if (e.data?.edgemobile === 1 && e.data.op === 'esc-home') channel.post({ type: 'esc-home' });
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || e.defaultPrevented || $('screen').hidden) return;
+  $('screen').contentWindow?.postMessage({ edgephone: 1, op: 'esc' }, '*');
+});
 const CHECK_MS = 3000;
 
 let mobile = null;

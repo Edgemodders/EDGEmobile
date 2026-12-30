@@ -142,6 +142,37 @@ export const world = {
   clearSurface: async (w) => (H.worldLog.push(['clear', PKG, w]), true),
 };
 
+// REDnode's keys and the mouse (#77's ui.hotkey, ui.takeMouse with the solo permission), for EDGEphone's
+// phone in V's hand. H.pressKey(id) presses a package's key; H.keyProblem makes the key unavailable;
+// H.mouseOk = false refuses the mouse (no solo); H.giveBackMouse(why) is REDnode or the player taking it
+// back. Takes and give-backs are logged in H.worldLog as ['mouse', pkg, on].
+H.hotkeys ??= {};
+H.mouseHandlers ??= [];
+H.pressKey ??= (id) => (H.hotkeys[id]?.down ?? []).forEach((fn) => fn());
+H.giveBackMouse ??= (why) => H.mouseHandlers.forEach((fn) => fn(false, why));
+export const ui = {
+  hotkey: (id, o = {}) => {
+    const problem = H.keyProblem ?? null;
+    const h = { key: problem ? null : (o.default ?? null), problem, down: [], change: [], o };
+    H.hotkeys[id] = h;
+    return {
+      get key() { return h.key; },
+      get problem() { return h.problem; },
+      ready: Promise.resolve(),
+      on: (ev, fn) => ev === 'down' && h.down.push(fn),
+      onChange: (fn) => h.change.push(fn),
+      remove: () => delete H.hotkeys[id],
+    };
+  },
+  takeMouse: async (on) => {
+    H.worldLog.push(['mouse', PKG, !!on]);
+    const ok = !on || H.mouseOk !== false;
+    if (ok) H.mouseHandlers.forEach((fn) => fn(!!on, 'package'));
+    return ok;
+  },
+  onMouse: (fn) => H.mouseHandlers.push(fn),
+};
+
 // Quest facts (REDnode's quests), kept per save in the game: here H.facts. Reading one goes
 // through the game's quests system, so it needs the world like any GameInstance call.
 H.facts ??= {};

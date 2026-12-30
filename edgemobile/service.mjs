@@ -3,7 +3,7 @@
 // local session. Runs in EDGEmobile's mod worker, so it shares mod.mjs's state.
 
 import { service } from 'rednode';
-import { RUN, handReport, handState, screenUrl } from './mod.mjs';
+import { RUN, handKeyReport, handReport, handState, handWant, screenUrl } from './mod.mjs';
 
 function onlyEdgephone() {
   if (service.caller()?.id !== 'edgephone') throw new Error('Only EDGEphone may ask for the phone screen');
@@ -46,4 +46,24 @@ export function hand() {
 export function handStatus(status) {
   onlyEdgephone();
   handReport(status);
+}
+
+/**
+ * Take the phone out or put it away (EDGEphone's key, or Esc on the phone's home screen), as the
+ * window's buttons do. Nothing happens while the phone is on screen.
+ * @param {'out' | 'away'} want What the player asked.
+ * @returns {boolean} Whether it changed anything.
+ */
+export function handAsk(want) {
+  onlyEdgephone();
+  return handWant(want);
+}
+
+/**
+ * EDGEphone's key for the phone, shown in EDGEmobile's window.
+ * @param {{ key: string | null, problem: string | null }} info The key, or why there is none.
+ */
+export function handKey(info) {
+  onlyEdgephone();
+  handKeyReport(info ?? {});
 }

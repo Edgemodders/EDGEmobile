@@ -64,12 +64,26 @@ const conns = new Set(); // { ws, id, name, local, rtt: [] }
 // 2026-12-28, step 4).
 export const HAND_FACE = { offset: [-0.0085, 0.003, 0.0095], euler: [-90, 0, 0], size: [0.0675, 0.1257] };
 if (!['screen', 'hand'].includes(settings.phoneInGame)) settings.phoneInGame = 'screen';
-view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '' };
+view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '', key: null, keyProblem: null };
 /** For EDGEphone (service.mjs): the choice, the face and what the player asked. */
 export const handState = () => view.hand;
 /** For EDGEphone: what it did, shown in this window. */
 export function handReport(status) {
   view.hand.status = String(status ?? '').slice(0, 300);
+  post();
+}
+/** For EDGEphone: its key (taken out or put away) asks, as this window's buttons do. */
+export function handWant(want) {
+  if (!['out', 'away'].includes(want)) throw new Error('want is "out" or "away"');
+  if (view.hand.mode !== 'hand' || view.hand.want === want) return false;
+  view.hand.want = want;
+  handChanged();
+  return true;
+}
+/** For EDGEphone: the key the player has for the phone (REDnode's Mod Manager changes it), shown here. */
+export function handKeyReport({ key, problem } = {}) {
+  view.hand.key = typeof key === 'string' && key ? key.slice(0, 40) : null;
+  view.hand.keyProblem = typeof problem === 'string' && problem ? problem.slice(0, 200) : null;
   post();
 }
 function handChanged() {

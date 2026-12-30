@@ -1,14 +1,17 @@
 {
   "id": "edgephone",
   "name": "EDGEphone",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "author": "Edgemodders",
-  "description": "The phone in the game: a phone in the game's red, with the EDGEmobile OS inside. Drag it by its frame. Or, picked in EDGEmobile's window, the phone in V's hand: V takes it out and its screen shows on it. Needs EDGEmobile.",
+  "description": "The phone in the game: a phone in the game's red, with the EDGEmobile OS inside. Drag it by its frame. Or, picked in EDGEmobile's window, the phone in V's hand: a key (P) takes it out and puts it away, and its screen shows on it. Solo mode lets you tap that screen: EDGEphone shows only its own windows while you hold the phone. Needs EDGEmobile.",
   "entry": "window.html",
   "main": "mod.mjs",
+  "permissions": [
+    "solo"
+  ],
   "requires": {
-    "rednode": ">=0.98.1",
-    "edgemobile": ">=0.2.0"
+    "rednode": ">=0.104.0",
+    "edgemobile": ">=0.2.1"
   },
   "kind": "window",
   "width": 352,
