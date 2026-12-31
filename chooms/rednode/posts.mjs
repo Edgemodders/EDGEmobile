@@ -463,8 +463,8 @@ export class Poster {
     const pid = this.store.id;
     const nameOf = (id) => (id === 'v' ? 'V' : this.byId.get(id)?.name ?? id);
     const johnny = onlyV(a);
-    // Only V sees Johnny's comments: no one else reads them, so no one reacts to them.
-    const seen = johnny ? post.comments : post.comments.filter((c) => !onlyV(this.byId.get(c.by)));
+    // Only V sees Johnny's comments: no one else reads them, or V's words to him, so no one reacts.
+    const seen = johnny ? post.comments : post.comments.filter((c) => !onlyV(this.byId.get(c.by)) && !c.toJohnny);
     const context = {
       ...this.#about(a),
       post: { by: nameOf(post.by), text: post.text },
@@ -591,10 +591,26 @@ export class Poster {
   }
 
   /**
+   * Whether V's comment `c` on `post` is to Johnny: V names him, or his is the latest comment by
+   * anyone else before it, or V's comment before it there was to him (V is talking with him, and
+   * someone else's comment in between does not change that). EDGEweb's C3 run of 2026-12-30, step
+   * 15: only the first was seen, so V's reply after another comment went to the others.
+   */
+  #toJohnny(post, c) {
+    const j = this.johnny;
+    if (!j || c?.by !== 'v') return false;
+    if (/\b(johnny|silverhand)\b/i.test(c.text ?? '')) return true;
+    const before = post.comments.slice(0, post.comments.indexOf(c));
+    const other = before.findLast((x) => x.by !== 'v');
+    if (other?.by === j.id) return true;
+    return !!before.findLast((x) => x.by === 'v')?.toJohnny && before.some((x) => x.by === j.id);
+  }
+
+  /**
    * V posted or commented (the app): who answers, in a minute or two. A new post of V's: some of
-   * those who follow V, and Johnny with his chance. A comment right after one of Johnny's: Johnny
-   * alone, since V is talking to him and no one else can see him. A comment on someone's post:
-   * its author. A comment on V's own post: the last who commented on it.
+   * those who follow V, and Johnny with his chance. A comment to Johnny (#toJohnny): Johnny alone,
+   * since V is talking to him and no one else can see him; it is marked, so no one else reads it.
+   * A comment on someone's post: its author. A comment on V's own post: the last who commented on it.
    */
   onV({ post: postId }) {
     const s = this.store;
@@ -604,7 +620,11 @@ export class Poster {
     const j = this.johnny;
     let who = [];
     const last = post.comments.at(-1);
-    if (last?.by === 'v' && j && post.comments.at(-2)?.by === j.id) who = this.johnnyCanTalk() ? [j.id] : [];
+    if (last?.by === 'v' && this.#toJohnny(post, last)) {
+      last.toJohnny = true;
+      s.save();
+      who = this.johnnyCanTalk() ? [j.id] : [];
+    }
     else if (last?.by === 'v' && post.by !== 'v') who = pool.has(post.by) ? [post.by] : [];
     else if (last?.by === 'v') {
       const other = [...post.comments].reverse().find((c) => c.by !== 'v' && pool.has(c.by));
