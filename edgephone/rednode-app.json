@@ -10,7 +10,7 @@
     "solo"
   ],
   "requires": {
-    "rednode": ">=0.104.0",
+    "rednode": ">=0.105.1",
     "edgemobile": ">=0.2.1"
   },
   "kind": "window",

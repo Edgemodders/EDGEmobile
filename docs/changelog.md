@@ -17,7 +17,7 @@ How to keep it (the Edgemodders convention):
 - EDGEphone, the phone in the game, is its own app: pin it to the HUD on its own. Connecting a phone stays in EDGEmobile's window.
 - District names on the phone are in the game's language.
 - Mobile apps can open your phone's share sheet (`mobile.share`), on a real phone only, to post to the apps you have installed.
-- The phone in V's hand: in EDGEmobile's window, choose **In V's hand**, and V takes out a phone with EDGEphone's screen on it, and puts it away again. A key (P, changed in the Mod Manager) takes it out and puts it away; with the phone out, a cursor lets you tap its screen (allow EDGEphone's solo mode in the Mod Manager), and Esc on its home screen puts it away. EDGEphone needs REDnode 0.104.0 or later.
+- The phone in V's hand: in EDGEmobile's window, choose **In V's hand**, and V takes out a phone with EDGEphone's screen on it, and puts it away again. A key (P, changed in the Mod Manager) takes it out and puts it away; with the phone out, a cursor lets you tap its screen (allow EDGEphone's solo mode in the Mod Manager), and Esc on its home screen puts it away. EDGEphone needs REDnode 0.105.1 or later.
 - Switching between apps: swipe sideways along the bar at the bottom of an app for the next or previous one, or drag it with the mouse in the game; tap the bar or swipe up for home. Apps stay open as you left them (up to three), and Esc goes home.
 - More apps than fit go on further pages of the home screen, swiped sideways, with page dots.
 - For modders: mobile apps can open the phone's dialer and messages with a number filled in (on a real phone only), open another app, and hear when they are shown again. The sample app **Night City Now** and a guide for writing mobile apps are on EDGEmobile's docs site.
@@ -25,7 +25,7 @@ How to keep it (the Edgemodders convention):
 
 ### Changed
 
-- EDGEmobile needs REDnode 0.47.2 or later, and EDGEphone needs REDnode 0.50.0 or later.
+- EDGEmobile needs REDnode 0.47.2 or later, and EDGEphone needs REDnode 0.105.1 or later.
 - EDGEmobile's zip has EDGEphone in it: one download for both.
 - The phone's status line comes back as soon as V is in the world after a load.
 

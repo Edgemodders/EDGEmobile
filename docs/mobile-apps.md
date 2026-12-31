@@ -76,7 +76,7 @@ Load it first, from the phone:
 
 **Events.** `mobile.on('visible', (shown) => ...)`: the phone keeps up to three apps open, and an app put behind another is told `false`, then `true` when it is shown again. It keeps running meanwhile. Past three, the one used longest ago closes. `mobile.on('theme', (theme) => ...)` fires when the player changes the theme.
 
-**Keys.** Esc goes home. A page that needs Esc for itself (to close its own dialog) calls `preventDefault()` in its own `keydown` handler. In the game, whether the overlay lets Esc reach the phone is unverified.
+**Keys.** Esc goes home. A page that needs Esc for itself (to close its own dialog) calls `preventDefault()` in a `keydown` handler on `document` (or on an element), not on `window`: `/mobile.js` listens on `window` and loads first, so a handler of the app's own on `window` runs after it, too late. Esc reaches the phone window in the game (EDGEweb's runs of the M4 test, 2026-12-30).
 
 **Looks.** Link the phone's own styles and fonts, and use their tokens (`--red`, `--cyan`, `--yellow`, `--ink`, `--ink-dim`, `--bg-000` to `--bg-300`, `--font-display`, `--font-mono`) so the app follows both themes:
 

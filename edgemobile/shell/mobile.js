@@ -104,7 +104,8 @@
     });
   }
 
-  // Esc goes home, unless the page kept it for itself (preventDefault in its own keydown).
+  // Esc goes home, unless the page kept it for itself (preventDefault in its own keydown, on
+  // document or an element: this one on window runs before any later one of the page's on window).
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && !e.defaultPrevented) post({ op: 'key', key: 'Escape' });
   });
