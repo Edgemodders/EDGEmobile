@@ -602,7 +602,22 @@ window.addEventListener('keydown', (e) => {
 window.addEventListener('message', (e) => {
   if (e.source !== window.parent || window.parent === window) return;
   if (e.data?.edgephone === 1 && e.data.op === 'esc') escape();
+  if (e.data?.edgephone === 1 && e.data.op === 'marks') tapMarks = !!e.data.on;
 });
+
+// "Show where taps land", a test aid from EDGEmobile's window (taps on the phone in V's hand missed
+// their spot in the owner's MB10 run, 2026-12-31): a small ring where each press lands on this page,
+// gone after two seconds. Presses inside an open app's frame are the app's, and are not marked.
+let tapMarks = false;
+document.addEventListener('pointerdown', (e) => {
+  if (!tapMarks) return;
+  const dot = document.createElement('div');
+  dot.className = 'tap-mark';
+  dot.style.left = `${e.clientX}px`;
+  dot.style.top = `${e.clientY}px`;
+  document.body.append(dot);
+  setTimeout(() => dot.remove(), 2000);
+}, true);
 
 // --- Settings, and the dock -------------------------------------------------------------------
 

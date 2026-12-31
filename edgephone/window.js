@@ -6,13 +6,23 @@ const { channel, service } = await import('rednode');
 
 // In V's hand (EDGEmobile's setting), EDGEphone's mod draws this page on the phone in V's hand:
 // then it is the screen alone, with no frame (window.html, .in-hand).
-// While the phone is put away in V's hand, nothing shows: pinned to the HUD, the bare screen would
-// stand over the game (EDGEweb's run of 2026-12-31).
+// In V's hand, the page shows only while it is drawn on the phone: pinned to the HUD, the bare
+// screen stood over the game while the phone was away, and for a second or so as it came out and
+// went (EDGEweb's runs and the owner's, 2026-12-31).
+// The test aid "Show where taps land" (EDGEmobile's window): passed to the screen, which marks each
+// press on itself. Sent again whenever the screen loads.
+let marks = false;
+const tellMarks = () => document.getElementById('screen')?.contentWindow?.postMessage({ edgephone: 1, op: 'marks', on: marks }, '*');
 channel.on((m) => {
   if (m?.type !== 'mode') return;
   document.body.classList.toggle('in-hand', m.mode === 'hand');
-  document.body.classList.toggle('away', m.mode === 'hand' && !m.out);
+  document.body.classList.toggle('away', m.mode === 'hand' && !(m.drawn ?? m.out));
+  if (!!m.marks !== marks) {
+    marks = !!m.marks;
+    tellMarks();
+  }
 });
+document.getElementById('screen')?.addEventListener('load', tellMarks);
 channel.post({ type: 'hello' });
 const $ = (id) => document.getElementById(id);
 

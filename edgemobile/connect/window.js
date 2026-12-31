@@ -60,6 +60,7 @@ function drawHand(h) {
   $('handMode').setAttribute('value', h.mode);
   $('handBox').hidden = h.mode !== 'hand';
   $('handStatus').textContent = h.status || (h.want === 'out' ? 'Asked EDGEphone to take the phone out.' : '');
+  $('handMarks').toggleAttribute('checked', !!h.marks);
   // The row to name: EDGEphone's details in the Mod Manager also have "Key ... Set a key", REDnode's
   // key for opening EDGEphone's window, which the owner took for this one (MB10, 2026-12-31).
   const row = 'in the Mod Manager: EDGEphone, under "Keys EDGEphone listens for while you play", the row "Take out or put away the phone in V\'s hand"';
@@ -141,5 +142,6 @@ $('stop').addEventListener('click', () => channel.post({ type: 'stop' }));
 $('allow').addEventListener('click', () => channel.post({ type: 'allow' }));
 $('deny').addEventListener('click', () => channel.post({ type: 'deny' }));
 $('autoStart').addEventListener('change', (e) => channel.post({ type: 'auto-start', on: e.detail.checked }));
+$('handMarks').addEventListener('change', (e) => channel.post({ type: 'hand-marks', on: e.detail.checked }));
 
 channel.post({ type: 'hello' });

@@ -546,9 +546,11 @@ if (mode === 'boot') {
   check("  Take out: V plays phone_ws_v from EDGEphone's workspot, with combat and the mouse view held", use && use[1] === 'edgephone' && use[2] === 'player' && use[3].workspot === 'edgephone\\workspots\\phone.workspot' && use[3].entry === 'phone_ws_v' && use[3].blockAim === true && use[3].restrictions.includes('GameplayRestriction.NoCombat') && use[3].restrictions.includes('GameplayRestriction.NoCameraControl'), JSON.stringify(use));
   check('  no surface before the phone is in V\'s hand', !log().includes('surface'));
   H.slotItem = '4242';
-  await wait(600);
+  await wait(1500);
+  check("  the phone in V's hand but still coming up (the clip runs 3.53 s): not drawn yet", !log().includes('surface'), log().join(','));
+  await wait(2600);
   let surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
-  check("  the phone in V's right hand: EDGEphone's page drawn on it (no window named), at the face", surf && surf[2].entity === '4242' && surf[2].window === undefined && JSON.stringify(surf[2].offset) === JSON.stringify(mod.HAND_FACE.offset) && JSON.stringify(surf[2].size) === JSON.stringify(mod.HAND_FACE.size), JSON.stringify(surf));
+  check("  the phone in V's right hand, at rest in the hold: EDGEphone's page drawn on it (no window named), at the face", surf && surf[2].entity === '4242' && surf[2].window === undefined && JSON.stringify(surf[2].offset) === JSON.stringify(mod.HAND_FACE.offset) && JSON.stringify(surf[2].size) === JSON.stringify(mod.HAND_FACE.size), JSON.stringify(surf));
   check("  EDGEmobile's window shows what EDGEphone did", /takes the phone out|holds the phone/.test(svc.hand().status), svc.hand().status);
   const face2 = { offset: [-0.009, 0.003, 0.01], euler: [-90, 0, 180], size: [0.06, 0.12] };
   H.worldLog.length = 0;
@@ -569,7 +571,7 @@ if (mode === 'boot') {
   H.toMod({ type: 'hand-put' });
   await wait(4300);
   const order = log().join(',');
-  check('  Put it away: phone_ws_v_out first, then V let go, then the surface ends', /^jump,stop,clear/.test(order) && H.worldLog[0][3] === 'phone_ws_v_out' && H.worldLog[1][2] === 'player', order);
+  check('  Put it away: the surface ends first, then phone_ws_v_out, then V let go', /^clear,(mouse,)?jump,stop/.test(order) && H.worldLog.find((e) => e[0] === 'jump')?.[3] === 'phone_ws_v_out' && H.worldLog.find((e) => e[0] === 'stop')?.[2] === 'player', order);
   check('  and the window says the phone is away', /away/.test(svc.hand().status), svc.hand().status);
   // A workspot that does not start: said, and nothing drawn.
   H.workspotStarts = false;
@@ -612,10 +614,17 @@ if (mode === 'boot') {
   H.worldLog.length = 0;
   H.toMod({ type: 'hand-mode', mode: 'screen' });
   await wait(4300);
-  check('  back to the phone on screen while V holds it: V puts it away', /^jump,stop,clear/.test(log().join(',')) && svc.hand().want === 'away' && pageGot.at(-1)?.mode === 'screen', log().join(','));
+  check('  back to the phone on screen while V holds it: V puts it away', /^clear,jump,stop/.test(log().join(',')) && svc.hand().want === 'away' && pageGot.at(-1)?.mode === 'screen', log().join(','));
   H.toMod({ type: 'hand-face-reset' });
   await wait(200);
   check('  Back to the measured place', JSON.stringify(svc.hand().face) === JSON.stringify(mod.HAND_FACE) && settingsNow().handFace === undefined);
+  // The test aid "Show where taps land" (the owner's MB10 run, 2026-12-31): from EDGEmobile's window
+  // to EDGEphone's page, which passes it to its screen; not kept in the settings.
+  H.toMod({ type: 'hand-marks', on: true });
+  await wait(300);
+  check("  Show where taps land: EDGEmobile keeps it for this run only, and EDGEphone's page is told", svc.hand().marks === true && pageGot.at(-1)?.marks === true && !('handMarks' in settingsNow()), JSON.stringify(pageGot.at(-1)));
+  H.toMod({ type: 'hand-marks', on: false });
+  await wait(200);
   // The key and taps on the screen (REDnode #77 and #78; the user's choices of 2026-12-30): P takes
   // the phone out and puts it away, the mouse is taken once the phone is in the hand and given back
   // when it goes, Esc on the phone's home screen puts it away, and without solo it is to look at only.
@@ -629,16 +638,16 @@ if (mode === 'boot') {
   H.slotItem = '4242';
   H.worldLog.length = 0;
   H.pressKey('phone');
-  await wait(900);
+  await wait(4000);
   surf = H.worldLog.filter((e) => e[0] === 'surface').at(-1);
   const took = H.worldLog.find((e) => e[0] === 'mouse');
   check('  the key in V\'s hand: V takes the phone out, its page is drawn with input, and EDGEphone takes the mouse', log()[0] === 'use' && svc.hand().want === 'out' && surf?.[2].input === true && took?.[1] === 'edgephone' && took[2] === true && /tap its screen/.test(svc.hand().status), `${log().join(',')} / ${svc.hand().status}`);
   H.worldLog.length = 0;
   H.chan.edgephone.toMod({ type: 'esc-home' });
   await wait(4300);
-  check('  Esc on the phone\'s home screen: put away, and the mouse given back after the surface ends', svc.hand().want === 'away' && /^jump,stop,clear,mouse/.test(log().join(',')) && H.worldLog.at(-1)[2] === false, log().join(','));
+  check('  Esc on the phone\'s home screen: the surface ends and the mouse is given back, then the clip of putting it away', svc.hand().want === 'away' && /^clear,mouse,jump,stop/.test(log().join(',')) && H.worldLog.find((e) => e[0] === 'mouse')?.[2] === false, log().join(','));
   H.pressKey('phone');
-  await wait(900);
+  await wait(4000);
   H.worldLog.length = 0;
   H.giveBackMouse('player');
   H.chan.edgephone.toMod({ type: 'esc-home' }); // as if from the phone's home screen with no cursor: still away
@@ -653,14 +662,14 @@ if (mode === 'boot') {
   H.mouseOk = false;
   H.worldLog.length = 0;
   H.pressKey('phone');
-  await wait(900);
+  await wait(4000);
   check('  no solo: the phone is out to look at only, and the window says how to tap it', svc.hand().want === 'out' && log().includes('surface') && /solo/.test(svc.hand().status), `${log().join(',')} / ${svc.hand().status}`);
   H.pressKey('phone');
   await wait(4300);
   H.mouseOk = true;
   H.worldLog.length = 0;
   H.pressKey('phone');
-  await wait(900);
+  await wait(4000);
   H.setWorld(false);
   await wait(300);
   check('  a load while V holds the phone with the mouse: the surface ends and the mouse is given back', log().includes('clear') && H.worldLog.some((e) => e[0] === 'mouse' && e[2] === false), log().join(','));

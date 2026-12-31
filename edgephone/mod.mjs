@@ -19,6 +19,11 @@ const WORKSPOT = 'edgephone\\workspots\\phone.workspot';
 const CLIP_IN = 'phone_ws_v'; // taking it out; phone_ws_v_loop, holding it, follows by itself
 const CLIP_OUT = 'phone_ws_v_out'; // putting it away; phone_ws_v_out_loop, standing still, follows
 const OUT_MS = 3533 + 150; // the clip of putting it away, into its still hold
+// The clip of taking it out lasts 3.53 s (phone_ws_v.anims): the phone is in the hand at 0.83 s and
+// still moving up until the end. The page is drawn only once it rests in the hold, and cleared before
+// the clip of putting it away starts: drawn while it moved, the page lagged behind the phone and the
+// phone's own screen showed at its edges (the owner's MB10 run, 2026-12-31).
+export const IN_MS = 3533 + 100;
 const SLOT = 'AttachmentSlots.WeaponRight'; // where the clip puts the phone (Items.crowd_cellphone)
 // While V holds the phone: no weapons or fights, and the mouse does not turn the view (it tilted the
 // clip's view and aiming took the phone out of the hand; REDcode's findings, 2026-12-14 and 15).
@@ -69,7 +74,9 @@ ui.onMouse?.((taken) => {
 });
 
 // The page draws itself for the hand (the screen alone, filling the window) or for the screen.
-const tellPage = () => channel.post({ type: 'mode', mode: hand.mode, out });
+// `drawn`: the page is on the phone in V's hand; in that mode the window shows nothing otherwise
+// (pinned to the HUD, the bare page stood at its flat place before and after; the owner's MB10 run).
+const tellPage = () => channel.post({ type: 'mode', mode: hand.mode, out, drawn: !!followed, marks: !!hand.marks });
 channel.on((m) => {
   if (m?.type === 'hello') tellPage();
   // Esc on the phone's home screen, in V's hand: put it away.
@@ -141,9 +148,25 @@ async function takeOut() {
   if (hand.want === 'away' || hand.mode !== 'hand') await putAway();
 }
 
+// Before the clip of putting it away: the page off the phone and the cursor given back, so nothing
+// lags behind the moving phone.
+async function hide() {
+  clearInterval(timer);
+  timer = null;
+  followed = null;
+  drawnFace = '';
+  await world.clearSurface().catch(() => false);
+  if (mouse) {
+    mouse = false;
+    await ui.takeMouse(false).catch(() => false);
+  }
+  tellPage();
+}
+
 async function putAway() {
   busy = true;
   try {
+    await hide();
     if (await world.jumpWorkspot('player', CLIP_OUT).catch(() => false)) {
       report('V puts the phone away');
       await new Promise((r) => setTimeout(r, OUT_MS));
@@ -227,14 +250,19 @@ async function follow() {
   const ts = await api.GameInstance.GetTransactionSystem(game.instance);
   const item = v ? await ts.GetItemInSlot(v, SLOT).catch(() => null) : null;
   const id = item ? String((await item.GetEntityID())?.hash ?? '') : null;
+  if (id) held = true;
   if (!id && !held && Date.now() - outAt > HAND_WAIT_MS) return giveUp();
+  if (id && Date.now() - outAt < IN_MS) return; // still coming up: drawn once it rests in the hold
   if (id === followed) return;
   followed = id || null;
   if (followed) {
-    held = true;
     await draw(followed);
+    tellPage();
     if (!mouseAsked) await takeMouse();
-  } else await world.clearSurface().catch(() => false);
+  } else {
+    await world.clearSurface().catch(() => false);
+    tellPage();
+  }
 }
 
 let drawnFace = ''; // the face last drawn, to draw again only when EDGEmobile's window moves it

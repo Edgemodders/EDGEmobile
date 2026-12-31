@@ -93,6 +93,8 @@
   .homebar span { width: 120px; height: 4px; background: var(--ink-dim); }
   .homebar:focus-visible { outline: 2px solid var(--yellow); outline-offset: -2px; }
   .apperr { position: absolute; left: 16px; right: 16px; bottom: 40px; z-index: 3; }
+  /* "Show where taps land", a test aid: a ring centred on each press */
+  .tap-mark { position: fixed; z-index: 99; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid var(--yellow); border-radius: 50%; box-shadow: 0 0 0 1px #000; pointer-events: none; }
 </style>
 </head>
 <body class="nc">

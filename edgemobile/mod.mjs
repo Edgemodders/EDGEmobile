@@ -64,7 +64,7 @@ const conns = new Set(); // { ws, id, name, local, rtt: [] }
 // 2026-12-28, step 4).
 export const HAND_FACE = { offset: [-0.0085, 0.003, 0.0095], euler: [-90, 0, 0], size: [0.0675, 0.1257] };
 if (!['screen', 'hand'].includes(settings.phoneInGame)) settings.phoneInGame = 'screen';
-view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '', key: null, keyProblem: null };
+view.hand = { mode: settings.phoneInGame, face: settings.handFace ?? structuredClone(HAND_FACE), want: 'away', status: '', key: null, keyProblem: null, marks: false };
 /** For EDGEphone (service.mjs): the choice, the face and what the player asked. */
 export const handState = () => view.hand;
 /** For EDGEphone: what it did, shown in this window. */
@@ -397,6 +397,12 @@ channel.on(async (msg) => {
       settings.phoneInGame = view.hand.mode = msg.mode;
       if (msg.mode === 'screen') view.hand.want = 'away';
       saveSettings();
+      handChanged();
+      break;
+    case 'hand-marks':
+      // A test aid: a mark where each tap lands on the phone's screen (taps in V's hand missed their
+      // spot in the owner's MB10 run, 2026-12-31). Not kept: it is off again at the next start.
+      view.hand.marks = !!msg.on;
       handChanged();
       break;
     case 'hand-take':
