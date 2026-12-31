@@ -1698,15 +1698,18 @@ if (mode === 'apps') {
   const logoDir = join(dataDir, '..', 'chooms', 'logos');
   const mlogo = existsSync(join(logoDir, 'maelstrom.png')) ? PNG.decodePng(readFileSync(join(logoDir, 'maelstrom.png'))) : null;
   const alogo = existsSync(join(logoDir, 'arasaka.png')) ? PNG.decodePng(readFileSync(join(logoDir, 'arasaka.png'))) : null;
-  check('  allowed: each logo cut from its atlas part, by its faction record; one the game has none for is left out, one not read stays to try', lw?.logos.n === 3 && lw.logos.of === 15 && lw.logos.none.includes('Kang Tao') && !lw.logos.none.includes('Valentinos') && !lw.logos.why && mlogo?.width === 4 && mlogo.data.subarray(0, 4).equals(Buffer.from(colour[0])) && alogo?.data.subarray(0, 4).equals(Buffer.from(colour[3])) && !existsSync(join(logoDir, 'atlas.tmp.png')), JSON.stringify(lw?.logos));
+  check('  allowed: each logo cut from its atlas part, by its faction record; one the game has none for is left out, one not read stays to try', lw?.logos.n === 2 && lw.logos.of === 14 && lw.logos.none.includes('Kang Tao') && !lw.logos.none.includes('Valentinos') && !lw.logos.why && mlogo?.width === 4 && mlogo.data.subarray(0, 4).equals(Buffer.from(colour[0])) && alogo?.data.subarray(0, 4).equals(Buffer.from(colour[3])) && !existsSync(join(logoDir, 'atlas.tmp.png')), JSON.stringify(lw?.logos));
+  // An account with a bundled picture (the Tyger Claws, in this test's content/) is not read from the
+  // game or counted: its picture comes first anyway (the Scavengers' and Kang Tao's drawn marks, 2026-12-31).
+  check('  an account with a bundled picture is neither read from the game nor counted', !existsSync(join(logoDir, 'tygerclaws.png')) && !lw?.logos.none.includes('Tyger Claws'), JSON.stringify(lw?.logos));
   s = await callApp('search', '');
   const av = (id) => s.results.find((a) => a.id === id)?.avatar?.url ?? null;
   check("  in the app: Maelstrom and Arasaka show their logos; the Tyger Claws' bundled picture comes first; Kang Tao keeps its initials", /^\/media\//.test(av('maelstrom') ?? '') && /^\/media\//.test(av('arasaka') ?? '') && av('tygerclaws') === tcp?.by.avatar?.url && av('kangtao') === null, JSON.stringify({ m: av('maelstrom'), a: av('arasaka'), t: av('tygerclaws'), k: av('kangtao') }));
   H.tweak['Factions.Valentinos.iconPath'] = 'logo_valentinos';
-  lw = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading && m.logos.n === 4);
+  lw = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading && m.logos.n === 3);
   const calls = H.bridgeCalls.length;
   const lw2 = await winWait({ type: 'logos' }, (m) => m.type === 'state' && m.logos && !m.logos.reading);
-  check('  the record not read is read on the next try; then asking again calls REDbridge no more, as every logo the game has is kept', lw?.logos.n === 4 && existsSync(join(logoDir, 'valentinos.png')) && H.bridgeCalls.length === calls && lw2?.logos.n === 4, `${H.bridgeCalls.length} calls, ${JSON.stringify(lw?.logos)}`);
+  check('  the record not read is read on the next try; then asking again calls REDbridge no more, as every logo the game has is kept', lw?.logos.n === 3 && existsSync(join(logoDir, 'valentinos.png')) && H.bridgeCalls.length === calls && lw2?.logos.n === 3, `${H.bridgeCalls.length} calls, ${JSON.stringify(lw?.logos)}`);
 
   // M4: the sample app (Night City Now) with its real package, apps kept open, the home bar,
   // the home screen's pages, and the rest of the library (a test app that reports to a stand-in).

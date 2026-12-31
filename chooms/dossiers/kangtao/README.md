@@ -9,5 +9,5 @@ A corporation has no body image or places: its posts are text.
 <!-- checklist: written by tools/chooms/dossiers.mjs -->
 ## Checklist
 
-- [x] Profile picture: the game's own logo, which Chooms! reads from the player's game (a `portrait.png` here would come first)
+- [x] Profile picture: `portrait.webp`
 <!-- /checklist -->

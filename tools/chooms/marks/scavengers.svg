@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <!-- The Scavengers: scrap and blades. A saw blade of black scrap on rust, a wedge cut out of it. -->
+  <rect width="512" height="512" fill="#7a3b12"/>
+  <g transform="translate(256 256)">
+    <!-- the blade: 12 teeth -->
+    <path fill="#111111" d="M0,-200 L34,-150 L100,-173 L106,-112 L173,-100 L150,-34 L200,0 L150,34 L173,100 L106,112 L100,173 L34,150 L0,200 L-34,150 L-100,173 L-106,112 L-173,100 L-150,34 L-200,0 L-150,-34 L-173,-100 L-106,-112 L-100,-173 L-34,-150 Z"/>
+    <!-- a yellow ring, broken where the wedge is cut -->
+    <circle r="96" fill="none" stroke="#e8b10f" stroke-width="30"/>
+    <!-- the cut: a wedge of the background from the centre to the edge -->
+    <path fill="#7a3b12" d="M0,0 L230,-62 L230,62 Z"/>
+    <!-- the hub -->
+    <circle r="34" fill="#e8b10f"/>
+    <circle r="12" fill="#111111"/>
+  </g>
+</svg>

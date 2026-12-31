@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="1024" height="1024">
+  <!-- Kang Tao: a square seal in red on black, a bold K cut from it; for a profile picture, where the
+       company's wide wordmark is too thin to read. An original mark, not the company's logo. -->
+  <rect width="512" height="512" fill="#0d0d0f"/>
+  <!-- the seal -->
+  <rect x="96" y="96" width="320" height="320" fill="#d0142c"/>
+  <!-- a thin inner frame -->
+  <rect x="122" y="122" width="268" height="268" fill="none" stroke="#0d0d0f" stroke-width="8"/>
+  <!-- the K: an upright and two arms -->
+  <rect x="170" y="160" width="48" height="192" fill="#0d0d0f"/>
+  <polygon fill="#0d0d0f" points="218,222 312,160 352,160 266,250 352,352 306,352 218,278"/>
+</svg>

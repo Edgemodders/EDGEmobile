@@ -147,10 +147,14 @@ if (roster.map((a) => applyDefaults(a.id)).some(Boolean)) saveSettings();
 
 let logos = loadLogos(pkg.dataDir);
 let logoState = { reading: false, why: null };
-const ORGS_WITH_FACTION = roster.filter(factionOf);
+// Only the accounts with no bundled picture are read and counted: a bundled one comes first anyway
+// (a drawn mark where the game has no logo, the Scavengers, or one too small to read, Kang Tao's
+// wordmark; the user's choice, 2026-12-31, after EDGEweb's C3 run read "14 of 15").
+const LOGO_ROSTER = roster.filter((a) => factionOf(a) && !content.people?.[a.id]?.portrait);
+const ORGS_WITH_FACTION = LOGO_ROSTER;
 async function getLogos() {
   if (logoState.reading) return;
-  if (!wanted(roster, logos).length) {
+  if (!wanted(LOGO_ROSTER, logos).length) {
     logoState = { reading: false, why: null };
     channel.post(windowState());
     return;
@@ -160,7 +164,7 @@ async function getLogos() {
   let why = null;
   try {
     const bridge = await kernel.bridge();
-    const r = await readLogos({ bridge, iconOf: (f) => tweakdb.get(`${f}.iconPath`), roster, dataDir: pkg.dataDir });
+    const r = await readLogos({ bridge, iconOf: (f) => tweakdb.get(`${f}.iconPath`), roster: LOGO_ROSTER, dataDir: pkg.dataDir });
     logos = { made: r.made, none: r.none };
     if (r.added.length) {
       console.log(`Logos from the game: ${r.added.join(', ')}`);
@@ -175,7 +179,10 @@ async function getLogos() {
   channel.post(windowState());
 }
 function logosView() {
-  return { n: Object.keys(logos.made).length, of: ORGS_WITH_FACTION.length, none: logos.none.map((id) => byId.get(id)?.name ?? id), reading: logoState.reading, why: logoState.why };
+  // Counted over the accounts still read from the game only: a read kept from before an account got
+  // a bundled picture (Kang Tao's wordmark, the Scavengers' none) no longer counts.
+  const ids = new Set(ORGS_WITH_FACTION.map((a) => a.id));
+  return { n: Object.keys(logos.made).filter((id) => ids.has(id)).length, of: ids.size, none: logos.none.filter((id) => ids.has(id)).map((id) => byId.get(id)?.name ?? id), reading: logoState.reading, why: logoState.why };
 }
 setTimeout(getLogos, 1000);
 

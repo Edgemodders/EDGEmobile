@@ -75,7 +75,7 @@ The zips (`tools/release/zip.mjs`, a test zip with `--draft`) build Chooms!'s `c
 |---|---|---|
 | [Arasaka](arasaka/README.md) | Corporation | the game's logo |
 | [Militech](militech/README.md) | Corporation | the game's logo |
-| [Kang Tao](kangtao/README.md) | Corporation | the game's logo |
+| [Kang Tao](kangtao/README.md) | Corporation | yes |
 | [Biotechnica](biotechnica/README.md) | Corporation | yes |
 | [Petrochem](petrochem/README.md) | Corporation | yes |
 | [Trauma Team](traumateam/README.md) | Corporation | the game's logo |
@@ -88,6 +88,6 @@ The zips (`tools/release/zip.mjs`, a test zip with `--draft`) build Chooms!'s `c
 | [Animals](animals/README.md) | Gang | the game's logo |
 | [Aldecaldos](aldecaldos/README.md) | Gang | the game's logo |
 | [Wraiths](wraiths/README.md) | Gang | the game's logo |
-| [Scavengers](scavengers/README.md) | Gang | the game's logo |
+| [Scavengers](scavengers/README.md) | Gang | yes |
 | [Barghest](barghest/README.md) | Gang | the game's logo |
 <!-- /orgs -->
