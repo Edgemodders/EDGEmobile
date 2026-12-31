@@ -1,0 +1,9 @@
+{
+  "id": "ping",
+  "name": "Ping",
+  "version": "0.1.0",
+  "author": "You",
+  "description": "The package behind the Ping mobile app.",
+  "service": "service.mjs",
+  "requires": { "edgemobile": ">=0.2.0" }
+}

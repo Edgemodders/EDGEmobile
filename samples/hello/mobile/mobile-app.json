@@ -1,0 +1,9 @@
+{
+  "id": "hello",
+  "name": "Hello",
+  "version": "0.1.0",
+  "author": "You",
+  "description": "My first mobile app.",
+  "entry": "index.html",
+  "icon": "icon.svg"
+}

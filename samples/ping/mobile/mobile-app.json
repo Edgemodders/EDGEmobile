@@ -1,0 +1,8 @@
+{
+  "id": "ping",
+  "name": "Ping",
+  "version": "0.1.0",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "package": "ping"
+}
