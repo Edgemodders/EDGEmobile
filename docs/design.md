@@ -788,7 +788,7 @@ Built on 2026-12-30 on the user's go and choices the same day, on REDnode #77 (`
 
 #### The phone in V's hand, key and taps: test
 
-In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDGEdeck and the game started after it. **Deployed on 2026-12-31 at 07:03** by EDGEweb's session on the owner's yes (from main 059e518; REDnode 0.107.1), with Chooms! carrying step 15's fix (from c96a5a3). Dashboard ref MB10: the owner allows EDGEphone's solo mode, then EDGEweb runs the steps. A woman V. About 10 minutes. Before: in REDnode's Mod Manager, EDGEphone, allow **solo mode**, and switch **Night City Now** on (step 3 opens it); in EDGEmobile's window, **Show the phone**: **In V's hand**; EDGEphone pinned to the HUD.
+In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDGEdeck and the game started after it. **Deployed on 2026-12-31 at 07:03** by EDGEweb's session on the owner's yes (from main 059e518; REDnode 0.107.1), with Chooms! carrying step 15's fix (from c96a5a3). Dashboard ref MB10: the owner allows EDGEphone's solo mode, then EDGEweb runs the steps. A woman V. About 10 minutes. Before: in REDnode's Mod Manager, EDGEphone, allow **solo mode**, and switch **Night City Now** on (step 3 opens it); if EDGEmobile's window says there is no key for the phone (on the owner's PC F6 is the Mod Manager's own key), pick one in EDGEphone's details under "Keys EDGEphone listens for while you play", the row "Take out or put away the phone in V's hand" (not "Key ... Set a key", which is REDnode's key for opening EDGEphone's window; the owner's finding, 2026-12-31); in EDGEmobile's window, **Show the phone**: **In V's hand**; EDGEphone pinned to the HUD.
 
 | # | Do | Expect |
 |---|---|---|
