@@ -1868,6 +1868,299 @@ if (mode === 'apps') {
   const ncnCss = await new Promise((resolve) => http.get(`${base}/apps/night-city-now/app.css`, (res) => { let b = ''; res.on('data', (d) => (b += d)); res.on('end', () => resolve(b)); }));
   check('  its Share button starts hidden, and its styles keep hidden meaning hidden', /id="share"[^>]*hidden/.test(ncnHtml) && /\[hidden\]\s*\{\s*display:\s*none\s*!important/.test(ncnCss));
 
+  // EDGEphone's wiki (2026-12-31): the quickstarts' apps (Hello; Ping, with a package that is only
+  // a service; Ping again with Night City's time, the third quickstart, in samples/ping-clock/ with
+  // the same id) and the tutorial's Street Log, finished and at the end of each step 2 to 9. Each
+  // manifest as apps.mjs reads it, each package through the bridge, the pages in Chrome. The
+  // samples' packages get the stand-in REDnode by the id in their rednode-app.json (hooks.mjs).
+  console.log("\nThe wiki's samples");
+  const { Apps } = await import(pathToFileURL(join(PKG, 'server', 'apps.mjs')).href);
+  const SAMPLES = join(REPO, 'samples');
+  const STEPS = ['02', '03', '04', '05', '06', '07', '08', '09'];
+  const sampleApps = [['hello', 'hello'], ['ping', 'ping'], ['ping-clock', 'ping'], ['street-log', 'street-log'], ...STEPS.map((n) => [`street-log-steps/step-${n}`, 'street-log'])];
+  const ncTime = () => ({ time: `${String(Math.floor((H.time % 86400) / 3600)).padStart(2, '0')}:${String(Math.floor((H.time % 3600) / 60)).padStart(2, '0')}`, day: Math.floor(H.time / 86400) + 1 });
+  const clearApps = () => { for (let i = l.got.length - 1; i >= 0; i--) if (l.got[i].t === 'apps') l.got.splice(i, 1); };
+  // Each app alone in a folder, read as EDGEmobile reads mobile-apps/; its package's manifest names
+  // the same id and files that are there. Steps 2 and 3 have no package yet.
+  const manifestBad = [];
+  for (const [dir, id] of sampleApps) {
+    const root = join(OUT, 'sample-manifests', dir.replace('/', '-'));
+    rmSync(root, { recursive: true, force: true });
+    mkdirSync(root, { recursive: true });
+    cpSync(join(SAMPLES, dir, 'mobile'), join(root, id), { recursive: true });
+    const problems = [];
+    const read = new Apps({ dir: root, log: (p) => problems.push(p) });
+    read.close();
+    const app = read.list[0];
+    const pkgDir = join(SAMPLES, dir, 'rednode');
+    let pkgOk = !app?.package;
+    if (app?.package && existsSync(pkgDir)) {
+      const m = JSON.parse(readFileSync(join(pkgDir, 'rednode-app.json'), 'utf8'));
+      pkgOk = m.id === app.package && !!m.service && existsSync(join(pkgDir, m.service)) && (!m.main || existsSync(join(pkgDir, m.main)));
+    } else if (app?.package) pkgOk = /step-0[23]$/.test(dir);
+    if (!(read.list.length === 1 && app.id === id && app.icon === 'icon.svg' && !problems.length && pkgOk)) manifestBad.push(`${dir}: ${problems.join('; ') || JSON.stringify(app)}`);
+  }
+  check(`each sample's mobile-app.json is accepted by apps.mjs, with its icon, and its package's rednode-app.json names the same id and files that exist (${sampleApps.length} apps)`, manifestBad.length === 0, manifestBad.join(' | '));
+
+  const install = (dir, id) => cpSync(join(SAMPLES, dir, 'mobile'), join(appsRoot, 'mobile-apps', id), { recursive: true });
+  install('hello', 'hello');
+  install('ping', 'ping');
+  install('street-log', 'street-log');
+  const pingSvc = await import(pathToFileURL(join(SAMPLES, 'ping', 'rednode', 'service.mjs')).href);
+  H.services.ping = pingSvc;
+  const slData = join(dataDir, '..', 'street-log');
+  rmSync(slData, { recursive: true, force: true });
+  const slSvc = await import(pathToFileURL(join(SAMPLES, 'street-log', 'rednode', 'service.mjs')).href);
+  const slCalls = [];
+  H.services['street-log'] = { mobile: (req) => (slCalls.push(req), slSvc.mobile(req)) };
+  const aw = await waitMsg(l, (m) => m.t === 'apps' && ['hello', 'ping', 'street-log'].every((id) => m.apps.some((a) => a.id === id)), 5000);
+  check('Hello, Ping and Street Log show on the phone, each with its icon', !!aw && ['hello', 'ping', 'street-log'].every((id) => aw.apps.find((a) => a.id === id).icon === `/apps/${id}/icon.svg`), JSON.stringify(aw?.apps.map((a) => a.id)));
+  const helloCall = await callOf('hello', 'anything').then(() => null, (e) => e.message);
+  check('  Hello has no package: a call from it says so', helloCall === 'Hello has no package on the PC.', helloCall);
+
+  // Ping (the second quickstart): a package with a service file and no Node mod.
+  const pong1 = await callOf('ping', 'ping', 'hello from the app');
+  const pong2 = await callOf('ping', 'ping');
+  check("Ping's call answers through the bridge: Pong number 1, for the game screen, with what the app said; then 2", pong1.reply === 'Pong number 1' && pong1.screen === 'game' && pong1.said === 'hello from the app' && pong2.reply === 'Pong number 2' && pong2.said === '', JSON.stringify([pong1, pong2]));
+  let pingRefused = 0;
+  for (const [caller, app] of [[{ id: 'some-mod' }, 'ping'], [{ id: 'edgemobile' }, 'hello']]) {
+    H.callers.ping = caller;
+    try { await pingSvc.mobile({ app, screen: 'game', call: 'ping', args: [] }); } catch { pingRefused++; }
+  }
+  H.callers.ping = null;
+  const noSuch = await callOf('ping', 'nothing').then(() => null, (e) => e.message);
+  check('  it answers EDGEmobile for its own app only, and names a call it does not have', pingRefused === 2 && noSuch === 'No such call: nothing', noSuch);
+  delete H.services.ping;
+  const pingOff = await callOf('ping', 'ping').then(() => null, (e) => e.message);
+  check('  its package off: the call fails, and the app gets the reason', pingOff === 'Ping needs its REDnode package switched on in the Mod Manager.', pingOff);
+
+  // Ping with Night City's time (the third quickstart): the same app id, now with a Node mod.
+  rmSync(join(appsRoot, 'mobile-apps', 'ping'), { recursive: true, force: true });
+  install('ping-clock', 'ping');
+  if (!H.world) H.setWorld(true);
+  const clockSvc = await import(pathToFileURL(join(SAMPLES, 'ping-clock', 'rednode', 'service.mjs')).href);
+  const pingCalls = [];
+  H.services.ping = { mobile: (req) => (pingCalls.push(req), clockSvc.mobile(req)) };
+  const clk = await callOf('ping', 'clock');
+  check("Ping with Night City's time: 'clock' answers the game's time and day", clk.inWorld === true && clk.time === ncTime().time && clk.day === ncTime().day, JSON.stringify(clk));
+  const pong3 = await callOf('ping', 'ping', 'again');
+  check('  and it still pings (a new start counts from 1)', pong3.reply === 'Pong number 1' && pong3.said === 'again', JSON.stringify(pong3));
+  drain();
+  l.send({ t: 'app-open', app: 'ping' });
+  const clkEv = await waitMsg(l, (m) => m.t === 'app-event' && m.app === 'ping' && m.event === 'clock', 8000);
+  check("  its news every 5 seconds reaches the app open on the phone ('clock')", clkEv?.data?.inWorld === true && clkEv.data.time === ncTime().time, JSON.stringify(clkEv?.data));
+  l.send({ t: 'app-close', app: 'ping' });
+
+  // Street Log, the tutorial's finished app, open on the phone in the game.
+  drain();
+  l.send({ t: 'app-open', app: 'street-log' });
+  let sl = await callOf('street-log', 'list');
+  check('Street Log (the tutorial\'s finished app): no notes at first', Array.isArray(sl) && sl.length === 0, JSON.stringify(sl));
+  sl = await callOf('street-log', 'add', "  Met a fixer at Lizzie's. Owes me one.  ");
+  const kept = existsSync(join(slData, 'notes.json')) ? JSON.parse(readFileSync(join(slData, 'notes.json'), 'utf8')) : [];
+  check("  a note from the game: trimmed, with Night City's time and day, kept in notes.json in the package's data folder", sl.length === 1 && sl[0].text === "Met a fixer at Lizzie's. Owes me one." && sl[0].from === 'game' && sl[0].when?.time === ncTime().time && sl[0].when?.day === ncTime().day && kept[0]?.text === sl[0].text, JSON.stringify(sl));
+  const notesEv = await waitMsg(l, (m) => m.t === 'app-event' && m.app === 'street-log' && m.event === 'notes', 3000);
+  check("  and the package tells the screens with the app open ('notes')", notesEv?.data?.length === 1 && notesEv.data[0].text === sl[0].text, JSON.stringify(notesEv?.data));
+  const emptyNote = await callOf('street-log', 'add', '   ').then(() => null, (e) => e.message);
+  const notText = await callOf('street-log', 'add', 42).then(() => null, (e) => e.message);
+  sl = await callOf('street-log', 'add', 'x'.repeat(300));
+  check('  an empty note, or one that is not text, is refused ("Write something first."); a long one is cut to 280', emptyNote === 'Write something first.' && notText === 'Write something first.' && sl.length === 2 && sl[0].text.length === 280, `${emptyNote} / ${notText} / ${sl[0]?.text.length}`);
+  drain();
+  clearApps();
+  // A note from a real phone: the call EDGEmobile's bridge makes for one (screen 'phone').
+  H.callers['street-log'] = { id: 'edgemobile' };
+  await slSvc.mobile({ app: 'street-log', screen: 'phone', call: 'add', args: ['From the street, on my phone.'] });
+  H.callers['street-log'] = null;
+  const phoneEv = await waitMsg(l, (m) => m.t === 'app-event' && m.app === 'street-log' && m.event === 'notes', 3000);
+  check('  a note written on a real phone reaches the game at once, marked from the phone, newest first', phoneEv?.data?.[0]?.from === 'phone' && phoneEv.data[0].text === 'From the street, on my phone.' && phoneEv.data.length === 3, JSON.stringify(phoneEv?.data?.[0]));
+  const badge1 = await waitMsg(l, (m) => m.t === 'apps' && m.apps.find((a) => a.id === 'street-log')?.badge === 1, 3000);
+  check("  and puts a 1 on Street Log's icon", !!badge1);
+  await callOf('street-log', 'looked');
+  const badge0 = await waitMsg(l, (m) => m.t === 'apps' && m.apps.find((a) => a.id === 'street-log')?.badge === 0, 3000);
+  check('  opened in the game (looked): the badge goes', !!badge0);
+  const restarted = await import(`${pathToFileURL(join(SAMPLES, 'street-log', 'rednode', 'mod.mjs')).href}?restart`);
+  check('  the notes stay when the package starts again (read from notes.json)', restarted.list().length === 3 && restarted.list()[0].from === 'phone', JSON.stringify(restarted.list().map((x) => x.from)));
+  // A load starting between two calls, then the main menu: no time, and no failure.
+  H.eventLate = 200;
+  H.loadAt = 'GetTimeSystem';
+  sl = await callOf('street-log', 'add', 'During a load.');
+  const duringLoad = sl[0].when;
+  await wait(400);
+  H.setWorld(false, true);
+  await wait(100);
+  const clkOff = await callOf('ping', 'clock');
+  sl = await callOf('street-log', 'add', 'At the main menu.');
+  check("a load starting, then the main menu: Street Log's notes have no time (the page says 'before a save was loaded'), Ping's clock says V is not in the world", duringLoad === null && sl[0].when === null && sl[0].text === 'At the main menu.' && clkOff.inWorld === false, JSON.stringify({ duringLoad, menu: sl[0], clkOff }));
+  delete H.eventLate;
+  H.loadAt = null;
+  H.setWorld(true);
+  await wait(300);
+
+  // The pages in Chrome. In the shell, as a player opens them (real clicks reach into the frame);
+  // and each page on its own, with this script playing the shell's side of /mobile.js (the page
+  // is its own parent there), so the page itself can be read.
+  const pageRun = (appId, out, script, w = '390', hgt = '845') => new Promise((resolve) => {
+    const proc = spawn(process.execPath, [join(HERE, 'shot.mjs'), `${base}/apps/${appId}/index.html`, join(shots, out), w, hgt, script, '1500'], { stdio: ['ignore', 'pipe', 'inherit'] });
+    let text = '';
+    proc.stdout.on('data', (d) => (text += d));
+    proc.on('exit', () => {
+      let r = {};
+      try { r = JSON.parse(JSON.parse(text.match(/script: (.*)/)?.[1] ?? '""')); } catch {}
+      resolve(r);
+    });
+  });
+  const shellRun = async (out, script) => {
+    const text = await shoot(out, script, '2500');
+    try { return JSON.parse(JSON.parse(text.match(/script: (.*)/)?.[1] ?? '""')); } catch { return {}; }
+  };
+  // The shell's side: answers each call from `answers` (a string starting with ! is an error),
+  // keeps the calls in __calls and every op the page posted in __posts, and says init.
+  const fakeShell = (screen, answers) => `
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+    const $ = (id) => document.getElementById(id);
+    window.__calls = []; window.__posts = [];
+    const answers = ${JSON.stringify(answers)};
+    const toPage = (m) => postMessage({ mobile: 1, ...m }, '*');
+    addEventListener('message', (e) => {
+      const m = e.data;
+      if (!m || m.mobile !== 1 || ['init', 'theme', 'result', 'event'].includes(m.op)) return;
+      __posts.push(m.op);
+      if (m.op !== 'call') return;
+      __calls.push({ call: m.call, args: m.args });
+      const a = answers[m.call];
+      const reply = typeof a === 'string' && a.startsWith('!') ? { ok: false, error: a.slice(1) } : { ok: true, value: a ?? true };
+      setTimeout(() => toPage({ op: 'result', id: m.id, ...reply }), 0);
+    });
+    toPage({ op: 'init', screen: '${screen}', share: false, theme: 'nightcity' });
+    await sleep(300);`;
+  const openIn = (id) => `(async () => { try {
+    ${READY}
+    for (let i = 0; i < 100 && !document.querySelector('[data-app="${id}"]'); i++) await sleep(100);
+    document.querySelector('[data-app="${id}"]').click(); await sleep(2500);
+    const f = document.getElementById('appFrame'); const b = f.getBoundingClientRect();
+    return JSON.stringify({ app: f.dataset.app, x: b.x, y: b.y, w: b.width, h: b.height });
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`;
+
+  // Hello.
+  const frame = await shellRun('samples-hello.png', openIn('hello'));
+  check('in Chrome: Hello opens on the phone (a screenshot to look at)', frame.app === 'hello' && frame.w > 300, JSON.stringify(frame));
+  const fw = String(Math.round(frame.w || 390));
+  const fh = String(Math.round(frame.h || 845));
+  let pr = await pageRun('hello', 'samples-hello-page.png', `(async () => { try { ${fakeShell('game', {})}
+    const r = { where: $('where').textContent };
+    $('home').click(); await sleep(50); r.posts = __posts.join();
+    return JSON.stringify(r);
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`, fw, fh);
+  check('  its page says it is on the phone in the game, and Home goes home', pr.where === 'You are on the phone in the game.' && pr.posts === 'home', JSON.stringify(pr));
+
+  // Ping with Night City's time.
+  pr = await pageRun('ping', 'samples-ping-page.png', `(async () => { try { ${fakeShell('game', { clock: { inWorld: true, time: '14:05', day: 4 }, ping: { reply: 'Pong number 1', screen: 'game', said: 'hello from the app' } })}
+    const r = { clock: $('clock').textContent, atOpen: __calls.map((c) => c.call).join() };
+    $('ping').click(); await sleep(200);
+    r.out = $('out').textContent; r.pingArgs = JSON.stringify(__calls.find((c) => c.call === 'ping')?.args);
+    toPage({ op: 'event', event: 'clock', data: { inWorld: true, time: '14:10', day: 4 } }); await sleep(100); r.news = $('clock').textContent;
+    toPage({ op: 'event', event: 'clock', data: { inWorld: false } }); await sleep(100); r.menu = $('clock').textContent;
+    answers.ping = '!Ping needs its REDnode package switched on in the Mod Manager.';
+    $('ping').click(); await sleep(200); r.error = $('out').textContent;
+    const b = $('ping').getBoundingClientRect(); r.pingAt = [b.x + b.width / 2, b.y + b.height / 2];
+    return JSON.stringify(r);
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`, fw, fh);
+  check("Ping's page: the clock asked once at the start and shown; Ping the PC shows the answer; the clock's news moves it on, and says Load a save at the main menu; an error shows", pr.atOpen === 'clock' && pr.clock === '14:05, day 4' && pr.out === 'Pong number 1, on the game screen' && pr.pingArgs === '["hello from the app"]' && pr.news === '14:10, day 4' && pr.menu === 'Load a save' && pr.error === 'Ping needs its REDnode package switched on in the Mod Manager.', JSON.stringify(pr));
+  pingCalls.length = 0;
+  if (pr.pingAt) process.env.SHOT_STEPS = JSON.stringify([{ click: [frame.x + pr.pingAt[0], frame.y + pr.pingAt[1]], wait: 1500, shot: 'samples-ping-clock.png' }]);
+  const pingShell = await shellRun('samples-ping-open.png', openIn('ping'));
+  delete process.env.SHOT_STEPS;
+  check('  in the shell: Ping opens, asks the clock, and a click on Ping the PC reaches its package from the game screen', pingShell.app === 'ping' && pingCalls.some((c) => c.call === 'clock') && pingCalls.some((c) => c.call === 'ping' && c.screen === 'game' && c.args[0] === 'hello from the app'), pingCalls.map((c) => c.call).join());
+
+  // Street Log's page.
+  const D = '\\u00b7';
+  pr = await pageRun('street-log', 'samples-street-log-page.png', `(async () => { try { ${fakeShell('game', { list: [{ text: '<b>bold?</b>', when: null, from: 'game' }, { text: 'Hi', when: { time: '14:05', day: 4 }, from: 'phone' }] })}
+    const r = {};
+    const heads = () => [...document.querySelectorAll('#notes .when')].map((e) => e.textContent);
+    const shown = (id) => getComputedStyle($(id)).display !== 'none';
+    r.screen = $('screen').textContent;
+    r.atOpen = __calls.map((c) => c.call).join();
+    r.heads = heads().join() === ['before a save was loaded ${D} from the game', '14:05 ${D} day 4 ${D} from your phone'].join();
+    r.asText = document.querySelector('#notes .text').textContent === '<b>bold?</b>' && !document.querySelector('#notes b');
+    r.emptyHidden = !shown('empty');
+    toPage({ op: 'event', event: 'notes', data: [] }); await sleep(100);
+    r.news = document.querySelectorAll('#notes li').length === 0 && shown('empty');
+    __calls.length = 0; toPage({ op: 'event', event: 'visible', data: true }); await sleep(200);
+    r.visible = __calls.map((c) => c.call).join();
+    answers.add = [{ text: 'Met a fixer', when: { time: '14:05', day: 4 }, from: 'game' }];
+    __calls.length = 0; $('text').value = '  Met a fixer  '; $('add').click(); await sleep(200);
+    r.add = JSON.stringify(__calls[0]); r.cleared = $('text').value === ''; r.drawn = heads().join();
+    __calls.length = 0; $('text').value = 'line';
+    $('text').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', shiftKey: true, bubbles: true, cancelable: true })); await sleep(100);
+    r.shiftEnter = __calls.length;
+    $('text').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true })); await sleep(200);
+    r.enter = __calls.map((c) => c.call).join();
+    __calls.length = 0; $('text').value = '   '; $('add').click(); await sleep(100); r.blank = __calls.length;
+    answers.add = '!Street Log needs its REDnode package switched on in the Mod Manager.';
+    $('text').value = 'x'; $('add').click(); await sleep(200);
+    r.error = $('note').textContent; r.keptText = $('text').value; r.enabled = !$('add').disabled;
+    __posts.length = 0; window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); await sleep(50); r.esc = __posts.join();
+    const red = () => getComputedStyle($('add')).backgroundColor;
+    const before = red(); toPage({ op: 'theme', theme: 'edgemodders' }); await sleep(100);
+    r.theme = document.documentElement.dataset.theme; r.turns = red() !== before;
+    toPage({ op: 'theme', theme: 'nightcity' }); await sleep(100);
+    const t = $('text').getBoundingClientRect(); const a = $('add').getBoundingClientRect();
+    r.textAt = [t.x + t.width / 2, t.y + t.height / 2]; r.addAt = [a.x + a.width / 2, a.y + a.height / 2];
+    return JSON.stringify(r);
+  } catch (e) { return JSON.stringify({ error: String(e) }); } })()`, fw, fh);
+  check("Street Log's page in the game: 'in the game', the list asked and the badge cleared (looked) at the start, each note's time or 'before a save was loaded' and its screen, a note's text shown as text", pr.screen === 'in the game' && pr.atOpen === 'list,looked' && pr.heads === true && pr.asText === true && pr.emptyHidden === true, JSON.stringify(pr));
+  check("  the package's news redraws the list ('No notes yet.' when empty); shown again, it reads the list afresh", pr.news === true && pr.visible === 'list,looked', JSON.stringify(pr));
+  check('  Add to the log sends the note trimmed, draws the answer and empties the box; Enter adds, Shift+Enter does not; a blank note sends nothing', pr.add === '{"call":"add","args":["Met a fixer"]}' && pr.cleared === true && /from the game/.test(pr.drawn) && pr.shiftEnter === 0 && pr.enter === 'add' && pr.blank === 0, JSON.stringify(pr));
+  check('  an error shows under the panel, keeping the text, the button usable again; Esc goes home; the Edgemodders theme turns the button', pr.error === 'Street Log needs its REDnode package switched on in the Mod Manager.' && pr.keptText === 'x' && pr.enabled === true && pr.esc === 'key' && pr.theme === 'edgemodders' && pr.turns === true, JSON.stringify(pr));
+  // In the shell: a note typed and added with real clicks.
+  slCalls.length = 0;
+  if (pr.textAt && pr.addAt) {
+    // The first click into the page gives it focus, the second the text box (one was not enough).
+    process.env.SHOT_STEPS = JSON.stringify([
+      { click: [frame.x + pr.textAt[0], frame.y + pr.textAt[1]], wait: 300 },
+      { click: [frame.x + pr.textAt[0], frame.y + pr.textAt[1]], type: 'Choomba at the noodle stand says hi.', wait: 600 },
+      { click: [frame.x + pr.addAt[0], frame.y + pr.addAt[1]], wait: 1500, shot: 'samples-street-log-note.png' },
+    ]);
+  }
+  const slShell = await shellRun('samples-street-log.png', openIn('street-log'));
+  delete process.env.SHOT_STEPS;
+  const typed = slCalls.find((c) => c.call === 'add');
+  check('in Chrome: Street Log opens in the shell, reads its notes, clears its badge, and a note typed and added with real clicks reaches its package from the game screen (screenshots to look at)', slShell.app === 'street-log' && slCalls[0]?.call === 'list' && slCalls.some((c) => c.call === 'looked') && typed?.screen === 'game' && typed.args[0] === 'Choomba at the noodle stand says hi.' && JSON.parse(readFileSync(join(slData, 'notes.json'), 'utf8'))[0].text === typed.args[0], slCalls.map((c) => `${c.call}:${c.screen}`).join());
+
+  // Each step of the tutorial: its manifest (above), and from step 4 its own package loaded and
+  // answering as that step says, through the bridge, with an empty data folder each time.
+  const stepBad = [];
+  for (const n of STEPS) {
+    const dir = join(SAMPLES, 'street-log-steps', `step-${n}`);
+    const at = Number(n);
+    if (!existsSync(join(dir, 'rednode'))) {
+      if (at >= 4) stepBad.push(`step ${n}: no package`);
+      continue;
+    }
+    rmSync(slData, { recursive: true, force: true });
+    const svc = await import(pathToFileURL(join(dir, 'rednode', 'service.mjs')).href);
+    H.services['street-log'] = svc;
+    drain();
+    clearApps();
+    const first = await callOf('street-log', 'list');
+    const added = await callOf('street-log', 'add', `Step ${n}`);
+    const news = await waitMsg(l, (m) => m.t === 'app-event' && m.app === 'street-log' && m.event === 'notes', at >= 7 ? 3000 : 600);
+    const looked = await callOf('street-log', 'looked').then(() => 'ok', (e) => e.message);
+    let badge = null;
+    if (at >= 8) {
+      clearApps();
+      H.callers['street-log'] = { id: 'edgemobile' };
+      await svc.mobile({ app: 'street-log', screen: 'phone', call: 'add', args: ['From the phone'] });
+      H.callers['street-log'] = null;
+      badge = !!(await waitMsg(l, (m) => m.t === 'apps' && m.apps.find((a) => a.id === 'street-log')?.badge === 1, 3000));
+    }
+    const timed = added[0]?.when?.time === ncTime().time && added[0]?.when?.day === ncTime().day;
+    const want = { first: first.length === 0, added: added.length === 1 && added[0].text === `Step ${n}` && added[0].from === 'game', timed: at >= 6 ? timed : added[0]?.when === null, news: at >= 7 ? !!news : !news, looked: at >= 8 ? looked === 'ok' : looked === 'No such call: looked', badge: at >= 8 ? badge : true };
+    const wrong = Object.entries(want).filter(([, ok]) => !ok).map(([k]) => k);
+    if (wrong.length) stepBad.push(`step ${n}: ${wrong.join(',')}`);
+  }
+  check("each of the tutorial's steps loads: steps 2 and 3 the app alone; from step 4 the package keeps notes, from 6 with Night City's time, from 7 with news, from 8 with the badge and looked", stepBad.length === 0, stepBad.join(' | '));
+
   console.log(`\n${results.filter(Boolean).length}/${results.length} passed.`);
   process.exit(results.every(Boolean) ? 0 : 1);
 }
