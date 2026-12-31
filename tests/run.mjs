@@ -675,6 +675,14 @@ if (mode === 'boot') {
   }
   H.caller = { id: 'edgephone', name: 'EDGEphone' };
   check('  taking out by key and telling the key answer EDGEphone only', askRefused === 4 && svc.hand().want === 'away');
+  // Take out with no phone ever reaching V's hand (a game menu open; EDGEweb's run of 2026-12-31):
+  // EDGEphone stops the workspot, lets go, says so, and the window's choice goes back to away.
+  H.slotItem = null;
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-take' });
+  await wait(5200);
+  check("  no phone in V's hand within 4 s of taking it out: V let go, the window says why, and it goes back to away", log().includes('stop') && log().includes('clear') && !log().includes('surface') && /did not take the phone out/.test(svc.hand().status) && svc.hand().want === 'away', `${log().join(',')} / ${svc.hand().status} / ${svc.hand().want}`);
+  H.slotItem = '4242';
   H.toMod({ type: 'hand-mode', mode: 'screen' }); // the data folder is kept: the next run starts on screen
   await wait(200);
   let handRefused = 0;

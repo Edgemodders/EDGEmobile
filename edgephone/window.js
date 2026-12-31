@@ -6,8 +6,12 @@ const { channel, service } = await import('rednode');
 
 // In V's hand (EDGEmobile's setting), EDGEphone's mod draws this page on the phone in V's hand:
 // then it is the screen alone, with no frame (window.html, .in-hand).
+// While the phone is put away in V's hand, nothing shows: pinned to the HUD, the bare screen would
+// stand over the game (EDGEweb's run of 2026-12-31).
 channel.on((m) => {
-  if (m?.type === 'mode') document.body.classList.toggle('in-hand', m.mode === 'hand');
+  if (m?.type !== 'mode') return;
+  document.body.classList.toggle('in-hand', m.mode === 'hand');
+  document.body.classList.toggle('away', m.mode === 'hand' && !m.out);
 });
 channel.post({ type: 'hello' });
 const $ = (id) => document.getElementById(id);
@@ -39,7 +43,15 @@ async function check() {
     if ((await mobile.run()) === run) return;
     const screen = await mobile.screen();
     run = screen.run;
-    $('screen').src = screen.url;
+    // The new address differs from the old one only after the # (the session), and a frame given
+    // such an address only moves within the page it has, keeping the old session: so it is emptied
+    // first, and the screen loads afresh (EDGEweb's runs, 2026-12-30 and 31).
+    const frame = $('screen');
+    if (frame.getAttribute('src')) {
+      frame.src = 'about:blank';
+      await new Promise((r) => setTimeout(r, 50));
+    }
+    frame.src = screen.url;
     $('screen').hidden = false;
     $('wait').hidden = true;
   } catch (err) {

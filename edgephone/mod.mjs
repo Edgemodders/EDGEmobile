@@ -34,6 +34,12 @@ let timer = null;
 let inWorld = false;
 let mouse = false; // EDGEphone holds the mouse, for taps on the screen in V's hand
 let mouseAsked = false; // asked once for this time the phone is out
+let outAt = 0; // when the clip of taking it out started
+let held = false; // the phone reached V's hand this time
+// The clip puts the phone in V's hand 0.83 s in. With none there after this, the clip did not play
+// (Take out pressed with a game menu open: the workspot started, V's hand stayed empty; EDGEweb's
+// run of 2026-12-31): EDGEphone lets go and says so, rather than wait for a phone that never comes.
+export const HAND_WAIT_MS = 4000;
 
 const report = (text) => {
   console.log(`In V's hand: ${text}`);
@@ -97,6 +103,8 @@ async function takeOut() {
     const r = await world.useWorkspot('player', { workspot: WORKSPOT, entry: CLIP_IN, ...HELD });
     if (!r?.started) return report(`V did not take the phone out: ${r?.why ?? 'the workspot did not start'}`);
     out = true;
+    outAt = Date.now();
+    held = false;
     tellPage();
     report('V takes the phone out');
     clearInterval(timer);
@@ -183,9 +191,17 @@ async function follow() {
   const ts = await api.GameInstance.GetTransactionSystem(game.instance);
   const item = v ? await ts.GetItemInSlot(v, SLOT).catch(() => null) : null;
   const id = item ? String((await item.GetEntityID())?.hash ?? '') : null;
+  if (!id && !held && Date.now() - outAt > HAND_WAIT_MS) {
+    await world.stopWorkspot('player').catch(() => false);
+    await letGo();
+    report("V did not take the phone out (a game menu or a scene may have been open): try again in the world");
+    ask('away');
+    return;
+  }
   if (id === followed) return;
   followed = id || null;
   if (followed) {
+    held = true;
     await draw(followed);
     if (!mouseAsked) await takeMouse();
   } else await world.clearSurface().catch(() => false);
