@@ -723,6 +723,8 @@ In the game and on the user's Android phone. It needs Night City Now in the game
 
 **Step 1 passed on 2026-12-29 by EDGEweb's run in the game** (the test builds of 2026-12-28, REDnode 0.105.3; handoff `MB9-M4-r1`): the home screen with Chooms!, Night City Now and Settings, and the game's district, time and date. Steps 2 to 7 wait for clicks by script inside EDGEphone's screen (an inner page; REDnode's tools, after 0.106.0) or for the owner; 8 to 11 need the owner's phone.
 
+**Steps 2 to 7 passed on 2026-12-30 by EDGEweb's run in the game** (the same builds, REDnode 0.107.0, whose tools reach inside the phone's screen; handoff `MB9-M4-r1`): WATSON, 14:58, day 94, dry, no Share button; a drag left along the bar brought Chooms!, a drag right Night City Now back; the bar went home, and Chooms!, scrolled down before, came back at the same place within half a second with no loading screen; Esc went home; after a teleport from Watson to City Center, a badge 1 on Night City Now, which opened on CITY CENTER, and the badge went. Step 3's **Look** (how the switch feels) is a matter of taste and stays the owner's, with steps 8 to 11 on the phone. Seen by the way, unverified: with Night City Now open on the phone while its package was switched on, its page still showed REDnode's "is off" until it was opened again (its 10-second refresh should have replaced it; to check in the owner's run).
+
 ## The phone in V's hand: built (first version)
 
 Built on 2026-12-26 (the user's go the same day), on the user's clips (Phases, "Phone clip"). A setting in EDGEmobile's window, **The phone in the game**: **On screen** (EDGEphone's window, as before) or **In V's hand**. In V's hand:
