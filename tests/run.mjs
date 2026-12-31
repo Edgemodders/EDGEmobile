@@ -619,7 +619,7 @@ if (mode === 'boot') {
   // The key and taps on the screen (REDnode #77 and #78; the user's choices of 2026-12-30): P takes
   // the phone out and puts it away, the mouse is taken once the phone is in the hand and given back
   // when it goes, Esc on the phone's home screen puts it away, and without solo it is to look at only.
-  check("  EDGEphone's key for the phone is P, and EDGEmobile's window shows it", H.hotkeys.phone?.o.default === 'P' && svc.hand().key === 'P', `${H.hotkeys.phone?.o.default} / ${svc.hand().key}`);
+  check("  EDGEphone's key for the phone is F6 (no key of the game's), and EDGEmobile's window shows it", H.hotkeys.phone?.o.default === 'F6' && svc.hand().key === 'F6', `${H.hotkeys.phone?.o.default} / ${svc.hand().key}`);
   H.worldLog.length = 0;
   H.pressKey('phone');
   await wait(300);

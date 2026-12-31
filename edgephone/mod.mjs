@@ -5,7 +5,7 @@
 // hand with world.surface (REDnode #67, route C), at the place EDGEmobile keeps. Putting it away plays
 // the clip of putting it away, then lets V go.
 //
-// A key (REDnode #77's ui.hotkey, P unless the player changes it in the Mod Manager) takes the phone
+// A key (REDnode #77's ui.hotkey, F6 unless the player changes it in the Mod Manager) takes the phone
 // out and puts it away, as EDGEmobile's window does. With the phone out, EDGEphone takes the mouse
 // (ui.takeMouse, the solo permission) and draws its page with input (REDnode #78), so the player taps
 // the screen in V's hand. While it holds the mouse REDnode does not pass the key on, so Esc on the
@@ -54,7 +54,9 @@ const toggle = () => {
 };
 
 // The key. Its name and any problem (taken by another package) are shown in EDGEmobile's window.
-const KEY_DEFAULT = 'P';
+// F6: no key the game's input files name (P, first chosen, is the game's perks key, so a press did
+// both; EDGEweb's run of 2026-12-31, and the user's choice the same day of a key the game does not use).
+const KEY_DEFAULT = 'F6';
 const key = ui.hotkey('phone', { name: 'Take out or put away the phone in V\'s hand', default: KEY_DEFAULT });
 key.on('down', toggle);
 const tellKey = () => mobile?.handKey({ key: key.key ?? null, problem: key.problem ?? null }).catch(() => {});
