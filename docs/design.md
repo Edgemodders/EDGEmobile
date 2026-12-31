@@ -788,7 +788,7 @@ Built on 2026-12-30 on the user's go and choices the same day, on REDnode #77 (`
 
 #### The phone in V's hand, key and taps: test
 
-In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDGEdeck and the game started after it. A woman V. About 10 minutes. Before: in REDnode's Mod Manager, EDGEphone, allow **solo mode**; in EDGEmobile's window, **Show the phone**: **In V's hand**; EDGEphone pinned to the HUD.
+In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDGEdeck and the game started after it. **Deployed on 2026-12-31 at 07:03** by EDGEweb's session on the owner's yes (from main 059e518; REDnode 0.107.1), with Chooms! carrying step 15's fix (from c96a5a3). Dashboard ref MB10: the owner allows EDGEphone's solo mode, then EDGEweb runs the steps. A woman V. About 10 minutes. Before: in REDnode's Mod Manager, EDGEphone, allow **solo mode**; in EDGEmobile's window, **Show the phone**: **In V's hand**; EDGEphone pinned to the HUD.
 
 | # | Do | Expect |
 |---|---|---|
