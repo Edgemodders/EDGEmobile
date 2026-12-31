@@ -156,10 +156,7 @@ async function hide() {
   followed = null;
   drawnFace = '';
   await world.clearSurface().catch(() => false);
-  if (mouse) {
-    mouse = false;
-    await ui.takeMouse(false).catch(() => false);
-  }
+  if (mouse) await giveMouse();
   tellPage();
 }
 
@@ -189,25 +186,49 @@ async function letGo() {
   drawnFace = '';
   mouseAsked = false;
   await world.clearSurface().catch(() => false);
-  if (mouse) {
-    mouse = false;
-    await ui.takeMouse(false).catch(() => false);
-  }
+  if (mouse) await giveMouse();
   tellPage();
 }
 
 // Once the phone is in V's hand: the mouse, so the player can tap its screen. Asked once each time
-// the phone comes out; refused without the solo permission, then the phone is to look at only.
+// the phone comes out. First REDnode's immersive mode (0.107.4, the `immersive` permission; the
+// owner's ask after MB10, 2026-12-31): only EDGEphone shows, no launcher or tools, and a click beside
+// the phone changes nothing. Where that is not there (an older REDnode) or not allowed, the mouse
+// with solo mode as before. Refused both ways, the phone is to look at only.
+let mouseBy = null; // 'immersive' or 'solo', while EDGEphone holds the mouse
+let immersiveOld = false; // this REDnode has no immersive mode (before 0.107.4)
+async function immersive(on) {
+  if (on) immersiveOld = false;
+  if (typeof ui.immersive !== 'function') {
+    immersiveOld = true;
+    return false;
+  }
+  return ui.immersive(on).catch((err) => {
+    if (/0\.107\.4|needs REDnode/i.test(err?.message ?? '')) immersiveOld = true;
+    return false;
+  });
+}
 async function takeMouse() {
   mouseAsked = true;
-  const ok = await ui.takeMouse(true).catch(() => false);
+  let by = (await immersive(true)) ? 'immersive' : null;
+  if (!by && (await ui.takeMouse(true).catch(() => false))) by = 'solo';
   if (!out) {
-    if (ok) await ui.takeMouse(false).catch(() => false); // put away meanwhile
+    if (by) await giveMouse(by); // put away meanwhile
     return;
   }
-  mouse = !!ok;
-  report(ok ? 'V holds the phone: tap its screen; Esc on the home screen puts it away'
-    : 'V holds the phone, to look at only: allow EDGEphone solo mode in the Mod Manager to tap its screen');
+  mouse = !!by;
+  mouseBy = by;
+  const better = immersiveOld ? 'REDnode 0.107.4 or later hides REDnode\'s tools meanwhile' : 'allow EDGEphone immersive mode in the Mod Manager to hide REDnode\'s tools meanwhile';
+  report(by === 'immersive' ? 'V holds the phone: tap its screen; Esc on the home screen puts it away'
+    : by === 'solo' ? `V holds the phone: tap its screen; Esc on the home screen puts it away (${better})`
+      : immersiveOld ? 'V holds the phone, to look at only: allow EDGEphone solo mode in the Mod Manager to tap its screen (or update REDnode to 0.107.4 and allow immersive mode)'
+        : 'V holds the phone, to look at only: allow EDGEphone immersive mode in the Mod Manager to tap its screen');
+}
+async function giveMouse(by = mouseBy) {
+  mouse = false;
+  mouseBy = null;
+  if (by === 'immersive') await immersive(false);
+  else await ui.takeMouse(false).catch(() => false);
 }
 
 // One look at a time: a slow answer is not overtaken by the next tick. A load can refuse the calls

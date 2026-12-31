@@ -17,6 +17,11 @@ channel.on((m) => {
   if (m?.type !== 'mode') return;
   document.body.classList.toggle('in-hand', m.mode === 'hand');
   document.body.classList.toggle('away', m.mode === 'hand' && !(m.drawn ?? m.out));
+  // On the phone in V's hand Esc is the phone's (home, then put away): kept with the Keyboard Lock,
+  // so REDnode's immersive mode does not end on it (REDnode 0.107.4). Where there is no Keyboard
+  // Lock, Esc ends immersive mode and the phone stays out, to put away with the key.
+  if (m.mode === 'hand' && m.drawn) navigator.keyboard?.lock?.(['Escape']).catch(() => {});
+  else navigator.keyboard?.unlock?.();
   if (!!m.marks !== marks) {
     marks = !!m.marks;
     tellMarks();

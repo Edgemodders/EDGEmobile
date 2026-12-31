@@ -171,6 +171,16 @@ export const ui = {
     return ok;
   },
   onMouse: (fn) => H.mouseHandlers.push(fn),
+  // REDnode 0.107.4's immersive mode. H.noImmersive (the default, as the REDnode in the game on
+  // 2026-12-31) throws as an older REDnode does; H.immersiveOk = false refuses it (the permission
+  // not allowed). Logged as ['immersive', pkg, on]; it takes the mouse as takeMouse does.
+  immersive: async (on = true) => {
+    if (H.noImmersive !== false) throw new Error('rednode: immersive needs REDnode 0.107.4 or later');
+    H.worldLog.push(['immersive', PKG, !!on]);
+    const ok = !on || H.immersiveOk !== false;
+    if (ok) H.mouseHandlers.forEach((fn) => fn(!!on, 'package'));
+    return ok;
+  },
 };
 
 // Quest facts (REDnode's quests), kept per save in the game: here H.facts. Reading one goes
