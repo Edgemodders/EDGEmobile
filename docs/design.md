@@ -88,7 +88,7 @@ The tunnel gives the player's PC a web address on the internet, so their phone c
 
 Neither condition is enough alone. A valid link without approval waits until it expires. Approval can only be given to a phone that brought a valid link.
 
-**What anyone else gets.** The tunnel serves the shell's static files and the pairing screen to anyone, since a phone needs them before it has a key. They hold no game data and no secrets, and serving them reaches nothing in the game. Everything else (game data, mobile apps' files, the WebSocket) needs a valid one-time key or session. A request without one gets the same short refusal every time, with no hint of what was wrong, and nothing reaches the game.
+**What anyone else gets.** The tunnel serves the shell's static files and the pairing screen to anyone, since a phone needs them before it has a key, and the installed mobile apps' own files (`/apps/<id>/...`), which are code too (`web.mjs` says so in its header; corrected here on 2026-12-31 with the user's word, after the wiki drafts found this section saying they needed a key or session). None of them hold game data or secrets, and serving them reaches nothing in the game. Everything else (game data through the WebSocket, an app package's pictures at their `/media/<token>` addresses, handed only to a signed-in screen) needs a valid one-time key or session. A request without one gets the same short refusal every time, with no hint of what was wrong, and nothing reaches the game.
 
 The rules that keep it that way:
 
