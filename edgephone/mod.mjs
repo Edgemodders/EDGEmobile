@@ -88,6 +88,16 @@ async function connect() {
   }
 }
 
+// EDGEmobile keeps the key's report only while it runs: after it was switched off and on (the
+// connection kept) its window said "No key for the phone yet" until EDGEphone restarted (EDGEweb's
+// run, 2026-12-31). So EDGEphone looks every few seconds and tells it again when it differs.
+export const KEY_CHECK_MS = 5000;
+setInterval(() => {
+  mobile?.hand().then((h) => {
+    if (h && ((h.key ?? null) !== (key.key ?? null) || (h.keyProblem ?? null) !== (key.problem ?? null))) tellKey();
+  }).catch(() => {});
+}, KEY_CHECK_MS).unref?.();
+
 async function apply(h) {
   if (!h) return;
   hand = structuredClone(h);
@@ -100,6 +110,14 @@ async function apply(h) {
 
 async function takeOut() {
   if (!inWorld) return report('load a save first: V is not in the world');
+  // A game menu, the pause menu, a scene or photo mode: not now. The workspot started there waited,
+  // paused with the game, and played the moment the menu closed (EDGEweb's run of 2026-12-31).
+  const st = await game.state().catch(() => null);
+  if (st && (st.menu || st.pauseMenu || st.scene || st.photoMode)) {
+    report("close the game's menu first: V takes the phone out only in the world");
+    ask('away');
+    return;
+  }
   busy = true;
   try {
     const r = await world.useWorkspot('player', { workspot: WORKSPOT, entry: CLIP_IN, ...HELD });
@@ -111,6 +129,11 @@ async function takeOut() {
     report('V takes the phone out');
     clearInterval(timer);
     timer = setInterval(tick, 250);
+    // Its own timer, not the looks at the hand, which wait while the game is paused.
+    const at = outAt;
+    setTimeout(() => {
+      if (out && !held && outAt === at) giveUp().catch(() => {});
+    }, HAND_WAIT_MS + 250);
   } finally {
     busy = false;
   }
@@ -185,6 +208,17 @@ async function tick() {
   }
 }
 
+// No phone in V's hand HAND_WAIT_MS after taking it out: say so and go back to away first, then let
+// go of the workspot (a call that may wait while the game is paused).
+async function giveUp() {
+  if (!out || held) return;
+  const going = letGo(); // the phone counts as away at once, so EDGEmobile's "away" plays no clip
+  report("V did not take the phone out (a game menu or a scene may have been open): try again in the world");
+  ask('away');
+  await going;
+  await world.stopWorkspot('player').catch(() => false);
+}
+
 // Every 250 ms while V holds it: the phone in V's right hand (the clip puts it there 0.83 s in and
 // takes it at the end), and the page drawn on it.
 async function follow() {
@@ -193,13 +227,7 @@ async function follow() {
   const ts = await api.GameInstance.GetTransactionSystem(game.instance);
   const item = v ? await ts.GetItemInSlot(v, SLOT).catch(() => null) : null;
   const id = item ? String((await item.GetEntityID())?.hash ?? '') : null;
-  if (!id && !held && Date.now() - outAt > HAND_WAIT_MS) {
-    await world.stopWorkspot('player').catch(() => false);
-    await letGo();
-    report("V did not take the phone out (a game menu or a scene may have been open): try again in the world");
-    ask('away');
-    return;
-  }
+  if (!id && !held && Date.now() - outAt > HAND_WAIT_MS) return giveUp();
   if (id === followed) return;
   followed = id || null;
   if (followed) {

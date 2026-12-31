@@ -683,6 +683,19 @@ if (mode === 'boot') {
   await wait(5200);
   check("  no phone in V's hand within 4 s of taking it out: V let go, the window says why, and it goes back to away", log().includes('stop') && log().includes('clear') && !log().includes('surface') && /did not take the phone out/.test(svc.hand().status) && svc.hand().want === 'away', `${log().join(',')} / ${svc.hand().status} / ${svc.hand().want}`);
   H.slotItem = '4242';
+  // A game menu open (the pause menu, EDGEweb's run of 2026-12-31): not taken out, and said so; the
+  // workspot started there waited with the paused game and played as the menu closed.
+  H.menu = true;
+  H.worldLog.length = 0;
+  H.toMod({ type: 'hand-take' });
+  await wait(600);
+  check("  Take out with a game menu open: no workspot, the window says to close the menu, and it goes back to away", !log().includes('use') && /close the game's menu/.test(svc.hand().status) && svc.hand().want === 'away', `${log().join(',')} / ${svc.hand().status} / ${svc.hand().want}`);
+  H.menu = false;
+  // EDGEmobile restarted keeps no key report: EDGEphone tells it again within a few seconds.
+  svc.handKey({ key: null, problem: null });
+  const forgot = svc.hand().key;
+  await wait(5800);
+  check("  EDGEmobile forgot the key (restarted): EDGEphone tells it again by itself", forgot === null && svc.hand().key === 'F6', `${forgot} / ${svc.hand().key}`);
   H.toMod({ type: 'hand-mode', mode: 'screen' }); // the data folder is kept: the next run starts on screen
   await wait(200);
   let handRefused = 0;

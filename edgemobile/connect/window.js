@@ -61,7 +61,7 @@ function drawHand(h) {
   $('handBox').hidden = h.mode !== 'hand';
   $('handStatus').textContent = h.status || (h.want === 'out' ? 'Asked EDGEphone to take the phone out.' : '');
   $('handKey').textContent = h.key ? `Key: ${h.key} takes the phone out and puts it away (change it in the Mod Manager, EDGEphone).`
-    : h.keyProblem ? `No key for the phone: ${h.keyProblem} Pick one in the Mod Manager, EDGEphone.`
+    : h.keyProblem ? `No key for the phone: ${h.keyProblem.replace(/[.!?]?\s*$/, '.')} Pick one in the Mod Manager, EDGEphone.`
       : 'No key for the phone yet (EDGEphone sets one when it starts).';
   if (Date.now() - sliding > 800) for (const [id, get] of FACE) $(id).setAttribute('value', String(Math.round(get(h.face) * 10) / 10));
   $('faceText').textContent = `offset ${h.face.offset.map((n) => n.toFixed(4)).join(', ')} · euler ${h.face.euler.join(', ')} · size ${h.face.size.map((n) => n.toFixed(4)).join(' x ')}`;
