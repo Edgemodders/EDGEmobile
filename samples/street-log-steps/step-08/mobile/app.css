@@ -1,0 +1,15 @@
+html, body { margin: 0; min-height: 100%; background: var(--bg-000); color: var(--ink); }
+/* The design system's buttons set their own display: keep `hidden` meaning hidden. */
+[hidden] { display: none !important; }
+main { display: flex; flex-direction: column; gap: 16px; padding: max(env(safe-area-inset-top), 48px) 20px 24px; }
+textarea {
+  box-sizing: border-box; width: 100%; margin: 0 0 12px; padding: 10px 12px;
+  border: 1px solid var(--line); background: var(--bg-100); color: var(--ink);
+  font: 500 17px/24px var(--font-body); resize: none;
+}
+textarea:focus { outline: 2px solid var(--cyan); outline-offset: -2px; }
+.note { margin: 0; min-height: 20px; font-size: 14px; line-height: 20px; color: var(--ink-dim); }
+.notes { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.notes li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.notes .when { font-family: var(--font-mono); font-size: 12px; line-height: 16px; color: var(--cyan); }
+.notes .text { margin-top: 4px; overflow-wrap: anywhere; }

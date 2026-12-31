@@ -1,0 +1,11 @@
+{
+  "id": "street-log",
+  "name": "Street Log",
+  "version": "0.1.0",
+  "author": "You",
+  "description": "Notes from the street, with Night City's time on each.",
+  "entry": "index.html",
+  "icon": "icon.svg",
+  "package": "street-log",
+  "requires": { "edgemobile": ">=0.2.0" }
+}

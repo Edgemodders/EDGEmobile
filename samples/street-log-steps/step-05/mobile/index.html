@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Street Log</title>
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/theme/tokens.css">
+<link rel="stylesheet" href="/theme/nc.css">
+<link rel="stylesheet" href="/theme/themes.css">
+<link rel="stylesheet" href="app.css">
+<script src="/mobile.js"></script>
+<script src="app.js" defer></script>
+</head>
+<body class="nc">
+<main>
+  <div class="nc-eyebrow">Street Log</div>
+  <section class="nc-panel nc-panel--hero">
+    <div class="nc-panel__head"><h1 class="nc-panel__title">New note</h1><span id="screen" class="nc-panel__meta"></span></div>
+    <textarea id="text" rows="3" maxlength="280" placeholder="What happened?"></textarea>
+    <button type="button" id="add" class="nc-btn nc-btn--primary nc-btn--block">Add to the log</button>
+  </section>
+  <p id="note" class="note" role="status"></p>
+  <ul id="notes" class="notes"></ul>
+  <p id="empty" class="note">No notes yet.</p>
+</main>
+</body>
+</html>

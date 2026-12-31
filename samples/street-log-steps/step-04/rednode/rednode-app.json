@@ -1,0 +1,12 @@
+{
+  "id": "street-log",
+  "name": "Street Log",
+  "version": "0.1.0",
+  "author": "You",
+  "description": "The package behind the Street Log mobile app: it keeps your notes, with Night City's time, on this PC. Open Street Log on EDGEmobile's phone.",
+  "main": "mod.mjs",
+  "service": "service.mjs",
+  "isolation": "process",
+  "open": false,
+  "requires": { "rednode": ">=0.47.2", "edgemobile": ">=0.2.0" }
+}
