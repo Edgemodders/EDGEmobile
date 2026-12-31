@@ -141,8 +141,13 @@ export class Bridge {
       const value = await h.$with({ timeoutMs: CALL_MS }).mobile({ app: app.id, screen: screenOf(conn), call: msg.call, args });
       answer(true, this.#withMedia(app.package, value ?? null));
     } catch (err) {
-      this.handles.delete(app.package);
-      const off = /not (installed|running|switched on)|no such package|unknown package|not found/i.test(err?.message ?? '');
+      // REDnode's words for a package switched off: "<name> is off: switch it on in the Mod Manager"
+      // (REDnode docs/services.md). Only then is the connection dropped, to connect afresh next time.
+      // An error the package threw itself (a refusal, no such call) leaves it: a connection survives
+      // the package's hot reloads, and connecting again added a second listener for its news, so
+      // every event came twice (found building the wiki's samples, 2026-12-31).
+      const off = /\bis off\b|not (installed|running|switched on)|no such package|unknown package|not found/i.test(err?.message ?? '');
+      if (off) this.handles.delete(app.package);
       answer(false, off ? `${app.name} needs its REDnode package switched on in the Mod Manager.` : String(err?.message ?? err));
     } finally {
       conn.inFlight--;

@@ -263,7 +263,8 @@ export const service = {
         }
         return async (...args) => {
           const mod = H.services[id];
-          if (!mod) throw new Error(`${id} is not running`);
+          // REDnode's own words for a package switched off (docs/services.md).
+          if (!mod) throw new Error(`${id} is off: switch it on in the Mod Manager`);
           if (typeof mod[fn] !== 'function') throw new Error(`${id} has no function ${String(fn)}`);
           H.callers[id] = { id: PKG, name: PKG };
           try {
@@ -274,7 +275,7 @@ export const service = {
         };
       },
     });
-    if (!H.services[id]) throw new Error(`${id} is not running`);
+    if (!H.services[id]) throw new Error(`${id} is off: switch it on in the Mod Manager`);
     return handle;
   },
 };

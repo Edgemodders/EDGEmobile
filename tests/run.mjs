@@ -1965,6 +1965,9 @@ if (mode === 'apps') {
   const notText = await callOf('street-log', 'add', 42).then(() => null, (e) => e.message);
   sl = await callOf('street-log', 'add', 'x'.repeat(300));
   check('  an empty note, or one that is not text, is refused ("Write something first."); a long one is cut to 280', emptyNote === 'Write something first.' && notText === 'Write something first.' && sl.length === 2 && sl[0].text.length === 280, `${emptyNote} / ${notText} / ${sl[0]?.text.length}`);
+  // A refusal the package threw keeps EDGEmobile's connection to it: one listener for its news, so
+  // each event reaches the phone once (the bridge dropped and remade it, adding a listener each time).
+  check("  the package's own refusals keep EDGEmobile's one connection: a single listener for its news", H.events.get('street-log mobile')?.size === 1, String(H.events.get('street-log mobile')?.size));
   drain();
   clearApps();
   // A note from a real phone: the call EDGEmobile's bridge makes for one (screen 'phone').
