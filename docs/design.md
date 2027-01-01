@@ -826,6 +826,8 @@ In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDG
 
 3 checks in the boot mode (292 offline).
 
+**Third run, 2026-12-31 evening, by EDGEweb in the game** (0.2.2 from 00e9da6 with immersive mode and the key on screen, REDnode 0.107.4, deployed 19:13 on the owner's yes; the owner allowed EDGEphone's immersive mode): all it could reach by script went as expected. **Immersive:** with the phone in V's hand only the phone shows (and REDnode's small TEST mark while a test session runs); the launcher's tab and the other windows come back when it is put away. **Findings 3 and 5, filmed at 8 pictures a second:** EDGEphone's page appears only once the phone rests, about 3.8 s after the press, and is gone before the put-away clip moves; nothing beside the phone in any frame. **Finding 4:** with the pause menu open, Take out says to close the menu, and nothing happens after it closes. **The key's line** is back 5 s after EDGEmobile restarts, naming the row. **On screen:** the phone works (Hello, Ping, Street Log, Settings, both themes). Left for the owner: step 3's look with Show where taps land, and step 10's key on screen (a scripted key does not reach REDnode's key listener).
+
 ## Look
 
 The look comes from the user's **Chooms! prototype** canvas, which uses the **Night City Mobile UI** design system. Its tokens are copied into `edgemobile/shell/theme/` (`tokens.css` and `nc.css`, the system's component styles).
