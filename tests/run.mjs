@@ -632,7 +632,16 @@ if (mode === 'boot') {
   H.worldLog.length = 0;
   H.pressKey('phone');
   await wait(300);
-  check('  the key with the phone on screen does nothing', !log().includes('use') && svc.hand().want === 'away', log().join(','));
+  check('  the key with the phone on screen (an older REDnode) does nothing', !log().includes('use') && !log().includes('view') && svc.hand().want === 'away', log().join(','));
+  // With REDnode 0.107.4 the key shows and hides EDGEphone on screen (ui.toggleView; the owner's wish).
+  H.noImmersive = false;
+  H.worldLog.length = 0;
+  H.pressKey('phone');
+  await wait(200);
+  H.pressKey('phone');
+  await wait(200);
+  check('  the key on screen with REDnode 0.107.4: shows EDGEphone, then hides it (ui.toggleView), and takes no phone out', log().join(',') === 'view,view' && H.worldLog[0][2] === true && H.worldLog[1][2] === false && svc.hand().want === 'away', JSON.stringify(H.worldLog));
+  H.noImmersive = true;
   H.toMod({ type: 'hand-mode', mode: 'hand' });
   await wait(200);
   H.slotItem = '4242';

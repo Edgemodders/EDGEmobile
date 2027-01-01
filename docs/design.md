@@ -801,7 +801,7 @@ In the game, with EDGEmobile and EDGEphone 0.2.1's test zip deployed through EDG
 | 7 | Press F6, wait for the cursor, then press F10 twice (the cursor goes), and press F6 | The phone stays out without the cursor, then V puts it away |
 | 8 | In the Mod Manager, EDGEphone, withdraw **solo mode**. Close F10 and press F6 | The phone comes out with no cursor; EDGEmobile's window says to allow solo mode to tap its screen. Press F6: away. Allow solo again |
 | 9 | Press F6, then load a save | After the load: no phone, no cursor, V moves and looks around |
-| 10 | **Show the phone**: **On screen**. Press F6 | Nothing happens |
+| 10 | **Show the phone**: **On screen**. Press F6, then press it again | With REDnode 0.107.4: EDGEphone shows on screen with the cursor, then hides, as REDnode's app key does (`ui.toggleView`, the owner's wish, 2026-12-31). With an older REDnode: nothing happens |
 
 **First run, 2026-12-31, by EDGEweb's session in the game** (0.2.1, REDnode 0.107.2, ManualSave-1609; the owner had allowed solo mode): **step 1 passed** ("Key: P takes the phone out and puts it away"), and **step 6's Esc passed** by a scripted Esc into EDGEphone's page (Night City Now to home, then V put the phone away). Taking out and putting away with the window's buttons worked, with the home screen filling the phone's display and the window saying "V holds the phone: tap its screen; Esc on the home screen puts it away". Steps 2 to 5 and 7 to 10 (P, the cursor, the taps) need the owner's own keyboard and mouse with the game in front: a scripted P reaches only the game, and EDGEphone takes the mouse only when the game comes to the front. Found:
 

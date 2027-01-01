@@ -53,8 +53,14 @@ const report = (text) => {
 
 // Take out or put away, kept by EDGEmobile like its window's buttons (it tells this mod back).
 const ask = (want) => mobile?.handAsk(want).catch((err) => report(`failed: ${err.message}`));
+// On screen, the same key shows and hides EDGEphone, as REDnode's app key does (ui.toggleView,
+// REDnode 0.107.4; the owner's wish from MB10's step 10, 2026-12-31). An older REDnode has no such
+// call, and the key does nothing there.
 const toggle = () => {
-  if (hand.mode !== 'hand') return; // on screen: the key has nothing to do
+  if (hand.mode !== 'hand') {
+    if (typeof ui.toggleView === 'function') ui.toggleView().catch((err) => console.log(`The phone's key on screen: ${err.message}`));
+    return;
+  }
   ask(hand.want === 'out' ? 'away' : 'out');
 };
 

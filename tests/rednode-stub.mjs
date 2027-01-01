@@ -171,6 +171,14 @@ export const ui = {
     return ok;
   },
   onMouse: (fn) => H.mouseHandlers.push(fn),
+  // REDnode 0.107.4's toggleView (the app key's show and hide, for the package's own view): there
+  // only with H.noImmersive === false (the same REDnode). Logged as ['view', pkg, on].
+  toggleView: async (on) => {
+    if (H.noImmersive !== false) throw new Error('rednode: toggleView needs REDnode 0.107.4 or later');
+    H.viewShown = on === undefined ? !H.viewShown : !!on;
+    H.worldLog.push(['view', PKG, H.viewShown]);
+    return H.viewShown;
+  },
   // REDnode 0.107.4's immersive mode. H.noImmersive (the default, as the REDnode in the game on
   // 2026-12-31) throws as an older REDnode does; H.immersiveOk = false refuses it (the permission
   // not allowed). Logged as ['immersive', pkg, on]; it takes the mouse as takeMouse does.
