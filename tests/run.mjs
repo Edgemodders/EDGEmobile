@@ -176,6 +176,28 @@ if (mode === 'apps') {
     misty: { body: 'people/misty/missing.png' },
   } }));
 }
+// C4: one stand-in for Google's and OpenAI's image APIs, on this PC (images.mjs takes their
+// addresses from these two variables, for the tests only). Each request is kept in imageReqs;
+// imageSay(request) gives [status, json].
+const imageReqs = [];
+let imageSay = () => [500, { error: { message: 'no answer set' } }];
+const TEST_B64 = TEST_PNG.toString('base64');
+const geminiOk = () => [200, { candidates: [{ content: { parts: [{ text: 'Here it is.' }, { inlineData: { mimeType: 'image/png', data: TEST_B64 } }] } }], usageMetadata: { promptTokenCount: 2240, candidatesTokenCount: 1120 } }];
+const openaiOk = () => [200, { data: [{ b64_json: TEST_B64 }], usage: { input_tokens: 1000, output_tokens: 1000 }, output_format: 'png' }];
+if (mode === 'apps') {
+  const imgSrv = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const c of req) chunks.push(c);
+    const r = { url: req.url, headers: req.headers, body: Buffer.concat(chunks) };
+    imageReqs.push(r);
+    const [status, json] = imageSay(r);
+    res.writeHead(status, { 'content-type': 'application/json' });
+    res.end(JSON.stringify(json));
+  });
+  await new Promise((ok) => imgSrv.listen(0, '127.0.0.1', ok));
+  imgSrv.unref();
+  process.env.CHOOMS_GEMINI_URL = process.env.CHOOMS_OPENAI_URL = `http://127.0.0.1:${imgSrv.address().port}`;
+}
 globalThis.__harness.pkgDirs = { chooms: CHOOMS };
 if (mode === 'apps') globalThis.__harness.world = false;
 
@@ -1284,6 +1306,67 @@ if (mode === 'apps') {
     answers = [JSON.stringify({ text: 'All cabs accounted for. Mostly.', scene: 'Delamain\'s face, its glow dimmed to an uneasy amber, one eye narrowed.' })];
     p1 = await poster.post(rosterJ.find((a) => a.id === 'delamain'));
     check('  Delamain\'s photo is his face from the portrait, its look changed to fit the post; no place', p1?.kind === 'face' && /amber/.test(p1.scene) && p1.place === null && /their face/.test(uasks[0].prompt) && !/selfie/.test(uasks[0].prompt), JSON.stringify(p1));
+
+    // C4: the picture (images.mjs), from real files, against the stand-in for the providers.
+    const IM = await import(pathToFileURL(join(REPO, 'chooms', 'rednode', 'images.mjs')).href);
+    const imgDir = join(udir, 'img');
+    mkdirSync(imgDir, { recursive: true });
+    for (const f of ['face.png', 'body.webp', 'place.jpg']) writeFileSync(join(imgDir, f), TEST_PNG);
+    const files = { portrait: join(imgDir, 'face.png'), body: join(imgDir, 'body.webp'), place: join(imgDir, 'place.jpg') };
+    const shot = { name: 'Judy Alvarez', scene: 'Judy at her desk, the headset pushed up.', description: 'her apartment', activity: 'editing a BD' };
+    imageSay = geminiOk;
+    imageReqs.length = 0;
+    let pic = await IM.makePicture({ model: 'nb3', key: 'gk-test', kind: 'activity', ...shot, files });
+    const gr = imageReqs[0];
+    const gj = JSON.parse(gr?.body?.toString() || '{}');
+    const gparts = gj.contents?.[0]?.parts ?? [];
+    check('C4: Nano Banana 3: generateContent on its model, the key in its header, the prompt then the face, the body and the place, a 1:1 1K picture asked, its cost from the tokens', gr?.url === '/v1beta/models/gemini-nano-banana-3:generateContent' && gr.headers['x-goog-api-key'] === 'gk-test' && gparts.length === 4 && /editing a BD/.test(gparts[0].text) && /the same person/.test(gparts[0].text) && gparts[1].inline_data.mime_type === 'image/png' && gparts[2].inline_data.mime_type === 'image/webp' && gparts[3].inline_data.mime_type === 'image/jpeg' && gj.generationConfig.imageConfig.aspectRatio === '1:1' && gj.generationConfig.imageConfig.imageSize === '1K' && pic.ext === 'png' && pic.data.equals(TEST_PNG) && Math.abs(pic.cost - 0.0374) < 0.0005, JSON.stringify({ url: gr?.url, parts: gparts.length, cost: pic.cost }));
+    imageReqs.length = 0;
+    pic = await IM.makePicture({ model: 'nbpro', key: 'gk-test', kind: 'selfie', ...shot, files });
+    const selfieParts = JSON.parse(imageReqs[0]?.body?.toString() || '{}').contents?.[0]?.parts ?? [];
+    imageReqs.length = 0;
+    await IM.makePicture({ model: 'nb3', key: 'gk-test', kind: 'face', ...shot, name: 'Delamain', files: { portrait: files.portrait } });
+    const faceParts = JSON.parse(imageReqs[0]?.body?.toString() || '{}').contents?.[0]?.parts ?? [];
+    check('  Nano Banana Pro on its own model; a selfie sends the face and the place, Delamain\'s face the portrait alone', imageReqs.length === 1 && selfieParts.length === 3 && /A selfie/.test(selfieParts[0].text) && faceParts.length === 2 && /Delamain cab's screen/.test(faceParts[0].text) && Math.abs(pic.cost - (2240 * 2 + 1120 * 119.65) / 1e6) < 0.0005, JSON.stringify({ selfie: selfieParts.length, face: faceParts.length, cost: pic.cost }));
+    imageSay = openaiOk;
+    imageReqs.length = 0;
+    pic = await IM.makePicture({ model: 'gpt', key: 'sk-test', kind: 'activity', ...shot, files });
+    const ob = imageReqs[0]?.body?.toString('latin1') ?? '';
+    check('  GPT Image 2.6: images/edits with the key as a bearer, its model, 1024x1024, the three images as image[], its cost from the tokens', imageReqs[0]?.url === '/v1/images/edits' && imageReqs[0].headers.authorization === 'Bearer sk-test' && ob.includes('gpt-image-2.6-sunburst') && ob.includes('1024x1024') && (ob.match(/name="image\[\]"/g) ?? []).length === 3 && pic.ext === 'png' && Math.abs(pic.cost - 0.038) < 0.0005, JSON.stringify({ url: imageReqs[0]?.url, images: (ob.match(/name="image\[\]"/g) ?? []).length, cost: pic.cost }));
+    const why = (pr) => pr.then(() => null, (e) => e.why ?? e.message);
+    imageSay = () => [401, { error: { message: 'API key not valid. Please pass a valid API key.' } }];
+    const w1 = await why(IM.makePicture({ model: 'nb3', key: 'gk-secret-123', kind: 'selfie', ...shot, files }));
+    imageSay = () => [200, { promptFeedback: { blockReason: 'SAFETY' } }];
+    const w2 = await why(IM.makePicture({ model: 'nb3', key: 'gk-test', kind: 'selfie', ...shot, files }));
+    imageSay = () => [429, { error: { message: 'Quota exceeded' } }];
+    const w3 = await why(IM.makePicture({ model: 'gpt', key: 'sk-test', kind: 'selfie', ...shot, files }));
+    const w4 = await why(IM.makePicture({ model: 'gpt', key: null, kind: 'selfie', ...shot, files }));
+    const w5 = await why(IM.makePicture({ model: 'nb3', key: 'gk-test', kind: 'activity', ...shot, files: { ...files, body: null } }));
+    check('  refusals in words a player reads, never the key: a bad key, a blocked picture, out of credit, no key, an image not set', /^Google refused the key: API key not valid/.test(w1) && !/gk-secret/.test(w1) && w2 === 'Google refused the picture: SAFETY' && /^OpenAI says too many requests, or the key's account is out of credit/.test(w3) && /^no OpenAI key for GPT Image 2.6/.test(w4) && /not set/.test(w5), JSON.stringify([w1, w2, w3, w4, w5]));
+
+    // C4 in the cycle: the picture asked for with the scene line, its cost against the same cap;
+    // a refusal, or a cap the caption reached, posts the caption as text.
+    const judy = rosterJ.find((a) => a.id === 'judy');
+    media = () => ({ images: true, portrait: true, body: false, places: [{ key: 'a', description: 'her apartment', activities: [] }] });
+    const picAsks = [];
+    poster.picture = async (req) => (picAsks.push(req), { image: { file: 'images/u1/x.png', alt: req.scene }, cost: 0.04 });
+    const spent0 = ledgerU.today;
+    answers = [JSON.stringify({ text: 'Home again.', scene: 'Judy on her couch, the city glowing outside.' })];
+    p1 = await poster.post(judy);
+    check('C4 in the cycle: a photo post asks for its picture with its scene line and shows with it; the picture\'s cost counts against the cap', p1?.image?.file === 'images/u1/x.png' && p1.image.alt === 'Judy on her couch, the city glowing outside.' && picAsks[0]?.scene === p1.scene && picAsks[0].photo.kind === 'selfie' && picAsks[0].account.id === 'judy' && Math.abs(ledgerU.today - spent0 - 0.051) < 1e-6 && ledgerU.log[0].picture === true && Math.abs(ledgerU.log[0].cost - 0.051) < 1e-6, JSON.stringify({ image: p1?.image, spent: ledgerU.today - spent0, log: ledgerU.log[0] }));
+    poster.picture = async () => { throw Object.assign(new Error('refused'), { why: 'Google refused the picture: SAFETY' }); };
+    answers = [JSON.stringify({ text: 'Couch again.', scene: 'Judy asleep on the couch.' })];
+    p1 = await poster.post(judy);
+    check('  a picture refused: the caption posts as text, and the log says why', !!p1 && !p1.image && p1.kind === 'selfie' && /^posted as text: Google refused the picture: SAFETY/.test(ledgerU.log[0].note ?? ''), JSON.stringify({ p1, log: ledgerU.log[0] }));
+    picAsks.length = 0;
+    poster.picture = async (req) => (picAsks.push(req), { image: { file: 'images/u1/y.png', alt: req.scene }, cost: 0.04 });
+    const capWas = G.dailyCapUsd;
+    G.dailyCapUsd = ledgerU.today + 0.005;
+    answers = [JSON.stringify({ text: 'Last one today.', scene: 'Judy waving goodnight.' })];
+    p1 = await poster.post(judy);
+    check('  the cap reached by the caption: no picture asked for, the caption as text', !!p1 && !p1.image && picAsks.length === 0 && /the cap is reached/.test(ledgerU.log[0].note ?? ''), JSON.stringify({ p1, log: ledgerU.log[0] }));
+    G.dailyCapUsd = capWas;
+    poster.picture = null;
     G.weightSelfie = 0;
     G.weightText = 100;
     media = () => null;
@@ -1665,6 +1748,45 @@ if (mode === 'apps') {
   check('  a menu open: Chooms! waits', wm?.type === 'error' && /menu/.test(wm.text), wm?.text);
   H.menu = false;
   H.emitState();
+
+  // C4 through the package: the window says whether the photos' key is set, and Set the key opens
+  // REDnode's Key request; then Judy's photo post (her portrait and place from the window, above)
+  // gets its picture from the stand-in, shown on the phone; an older save drops it with its file.
+  const ik = await winWait({ type: 'image-key' }, (m) => m.type === 'image-key');
+  H.keys.gemini = 'gk-test';
+  const ik2 = await winWait({ type: 'image-key' }, (m) => m.type === 'image-key');
+  const keyAsks0 = H.keyAsks.length;
+  const ik3 = await winWait({ type: 'image-key-ask' }, (m) => m.type === 'image-key');
+  check("C4 in the package: the window says whether the photos' key is set (Nano Banana 3 by default), and Set the key opens REDnode's Key request, saying what is sent", ik?.set === false && ik.model === 'Nano Banana 3' && ik.service === 'Google Gemini' && ik2?.set === true && ik3?.set === true && H.keyAsks.length === keyAsks0 + 1 && H.keyAsks.at(-1).service === 'gemini' && /person's images/.test(H.keyAsks.at(-1).reason), JSON.stringify({ ik, ik2, asks: H.keyAsks.slice(keyAsks0) }));
+  H.chan.chooms.toMod({ type: 'general', values: { weightText: 0, weightSelfie: 100, weightActivity: 0, placeGapDays: 0 } });
+  await wait(100);
+  const agentWas = H.agent;
+  H.agent = async (prompt, o) => (o.model === 'haiku' ? { text: '{"leak": false}', cost: 0.0004 } : { text: JSON.stringify({ text: 'Back room at Lizzies.', scene: 'Judy in the back room at Lizzies, editing a BD, pink light.' }), cost: 0.012 });
+  imageSay = geminiOk;
+  imageReqs.length = 0;
+  wm = await winWait({ type: 'post-now', who: 'judy' }, said, 10000);
+  f = await callApp('feed');
+  const photoPost = f.posts.find((x) => x.text === 'Back room at Lizzies.');
+  const choomsData = join(dataDir, '..', 'chooms');
+  const pidNow = H.facts.chooms_playthrough;
+  const picDir = join(choomsData, 'images', String(pidNow));
+  const picsBefore = existsSync(picDir) ? fs.readdirSync(picDir) : [];
+  check('  a photo post through the package: the picture from the chosen model with the player\'s key, kept in the data folder, shown on the phone', wm?.type === 'note' && imageReqs.length === 1 && imageReqs[0].headers['x-goog-api-key'] === 'gk-test' && /^\/media\//.test(photoPost?.image?.url ?? '') && picsBefore.length === 1, JSON.stringify({ wm: wm?.text, reqs: imageReqs.length, image: photoPost?.image, picsBefore }));
+  const timeWas = H.time;
+  H.setWorld(false);
+  H.time = timeWas - 60;
+  drain();
+  H.setWorld(true);
+  await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
+  await wait(300);
+  const picsAfter = existsSync(picDir) ? fs.readdirSync(picDir) : [];
+  f = await callApp('feed');
+  check('  an older save drops the photo post, and its picture with it', !f.posts.some((x) => x.text === 'Back room at Lizzies.') && picsAfter.length === 0, JSON.stringify({ picsAfter }));
+  H.agent = agentWas;
+  H.time = timeWas;
+  delete H.keys.gemini;
+  H.chan.chooms.toMod({ type: 'general', values: { weightText: 40, weightSelfie: 45, weightActivity: 15, placeGapDays: 1 } });
+  await wait(100);
 
   // Fights, as REDnode 0.73.0 sends them (#61): V and a companion down two Tyger Claws, one sent
   // only by its TweakDB id; someone else's kill and a person of no gang do not count. The fight is

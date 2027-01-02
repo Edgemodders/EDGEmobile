@@ -178,12 +178,14 @@ const pronouns = (body) => (body === 'feminine' ? 'she/her' : body === 'masculin
  *   media(id)                    their images: { images, portrait, body, places: [{ description, activities }] }
  *   ask(prompt, options)         agent.ask
  *   ledger                       a Ledger
+ *   picture({ account, photo, scene })  C4: a photo post's picture, { image: { file, alt }, cost },
+ *                                or throws with `why` (images.mjs); none: photo posts stay text
  *   gate()                       null when V is free to be posted at, else why not
  *   onChange()                   something the app shows changed
  */
 export class Poster {
-  constructor({ store, roster, story, cards, general, personOn = () => true, media = () => null, ask, ledger, gate = () => null, onChange = () => {}, log = () => {}, rand = Math.random, replyDelayMs = [60000, 120000] }) {
-    Object.assign(this, { store, roster, story, cards, general, personOn, media, ask, ledger, gate, onChange, log, rand, replyDelayMs });
+  constructor({ store, roster, story, cards, general, personOn = () => true, media = () => null, ask, ledger, picture = null, gate = () => null, onChange = () => {}, log = () => {}, rand = Math.random, replyDelayMs = [60000, 120000] }) {
+    Object.assign(this, { store, roster, story, cards, general, personOn, media, ask, ledger, picture, gate, onChange, log, rand, replyDelayMs });
     this.byId = new Map(roster.map((a) => [a.id, a]));
     this.johnny = roster.find(onlyV) ?? null;
     this.words = spoilerWords({ cards, story, roster });
@@ -451,9 +453,28 @@ export class Poster {
     }
     const extra = { gen: true, kind: photo.kind };
     if (photo.kind !== 'text') Object.assign(extra, { scene: String(answer.scene ?? '').slice(0, 300), place: photo.place ?? null, placeKey: photo.placeKey ?? null, activity: photo.activity ?? null });
-    const p = this.store.newPost(answer.text, a.id, null, 0, extra);
-    this.ledger.add({ who: a.id, what: 'post', cost, text: p.text });
-    this.log(`${a.name} posted ($${cost.toFixed(4)}): ${p.text.slice(0, 80)}`);
+    // C4: the picture, against the same cap; when it cannot be made, the caption posts as text.
+    let image = null;
+    let picCost = 0;
+    let note;
+    if (photo.kind !== 'text' && this.picture && extra.scene) {
+      if (this.ledger.today >= this.general().dailyCapUsd) note = 'posted as text: the cap is reached';
+      else {
+        try {
+          const r = await this.picture({ account: a, photo, scene: extra.scene });
+          picCost = Number(r.cost) || 0;
+          this.ledger.spend(picCost);
+          image = r.image;
+        } catch (err) {
+          note = `posted as text: ${err?.why ?? err?.message ?? err}`;
+          this.log(`${a.name}: no picture (${err?.why ?? err?.message ?? err})`);
+        }
+        if (this.store.id !== pid) return null;
+      }
+    }
+    const p = this.store.newPost(answer.text, a.id, image, 0, extra);
+    this.ledger.add({ who: a.id, what: 'post', cost: cost + picCost, text: p.text, ...(image ? { picture: true } : {}), ...(note ? { note } : {}) });
+    this.log(`${a.name} posted${image ? ' with a picture' : ''} ($${(cost + picCost).toFixed(4)}): ${p.text.slice(0, 80)}`);
     this.onChange();
     return p;
   }

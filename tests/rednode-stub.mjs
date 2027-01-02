@@ -5,6 +5,7 @@
 // game.state().world and loc.text follow REDnode #25 and #26: world is false until the harness
 // puts V in the world (H.setWorld), and GameInstance calls are refused while it is false.
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const H = globalThis.__harness;
@@ -232,6 +233,25 @@ export const agent = {
     if (json.length > 65536) throw new Error(`The context is ${json.length} characters of JSON; agent.ask takes at most 65536. Send less, such as only the recent posts.`);
     if (!H.agent) throw new Error('No assistant is running. Install REDagent and switch it on.');
     return H.agent(prompt, options, PKG);
+  },
+};
+
+// The player's shared keys (secrets.shared, REDnode's keys.md): H.keys[service] is a saved key the
+// package may read, with "keys:<service>" in its manifest's permissions; H.keyAsks counts the
+// Key request windows askShared opened, and H.keyGive is what the player pastes there.
+H.keys ??= {};
+H.keyAsks ??= [];
+const mayRead = (service) => {
+  const m = JSON.parse(readFileSync(join(pkg.dir, 'rednode-app.json'), 'utf8'));
+  if (!(m.permissions ?? []).includes(`keys:${service}`)) throw new Error(`"${PKG}" does not ask for "keys:${service}"`);
+};
+export const secrets = {
+  shared: async (service) => (mayRead(service), H.keys[service] ?? null),
+  askShared: async (service, opts = {}) => {
+    mayRead(service);
+    H.keyAsks.push({ pkg: PKG, service, reason: opts.reason });
+    if (!H.keys[service] && H.keyGive) H.keys[service] = H.keyGive;
+    return H.keys[service] ?? null;
   },
 };
 

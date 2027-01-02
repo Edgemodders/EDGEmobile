@@ -1002,6 +1002,22 @@ The cost of each picture is worked out from the token counts the answer reports,
 
 **The C4 test** (hand, in the game and on the phone, written when C4 is built): a photo post from each model with Post now; the picture in the feed in the game and on the phone; a person with no images posting text; the cap reached turning photos into text; **Look:** does each person look like themselves?
 
+### C4: built (the code, 2027-01-02)
+
+Chooms! 0.3.0, the same day as the plan. 235 checks in the apps mode (10 new), 56 in boot. Nothing has been sent to Google or OpenAI yet: every check runs against a stand-in on this PC.
+
+| Part | Where | What |
+|---|---|---|
+| The three models | `chooms/rednode/images.mjs` | `makePicture`: the prompt from a template per kind (selfie: the face, then the place; activity: the face, the body, the place; Delamain's face: the portrait alone), the images read from the data folder (PNG, JPEG or WebP), Gemini's `generateContent` with `inline_data` parts and `imageConfig` 1:1 1K, or OpenAI's `images/edits` with `image[]` parts and `size` 1024x1024, a 90-second limit. The cost from the answer's token counts at `MODELS`' prices. Refusals as words a player reads (`PictureError`: a refused key, a blocked picture, out of credit, no key, an image not set), never holding the key |
+| The cycle | `posts.mjs`, `post` | After the caption passes its checks, `picture()` (passed in by mod.mjs) makes the picture; its cost goes in the same ledger, against the same cap; the log marks a post with a picture. A cap the caption reached, or a failed picture, posts the caption as text, and the log says why |
+| The package | `mod.mjs` | `picture`: the person's images from the settings, the key from `secrets.shared` (never `askShared` in a check, so no window opens while the player plays), the picture written to `images/<playthrough>/` and given to the post as a media file. `sweepImages` removes the pictures of posts an older save dropped. The **Image model** setting (`imageModel`, Nano Banana 3 by default until the comparison), and the window's key line (`image-key`) with **Set the key** (`image-key-ask`, REDnode's Key request window, with a reason saying what each picture sends) |
+| The manifest | `rednode-app.json` | 0.3.0; permissions `keys:gemini` and `keys:openai`; the description names the photos' keys |
+| The settings window | `settings/window.html`, `window.js` | In the AI panel: **Model for photos**, the key line and **Set the key**, and a line on what each picture sends to Google or OpenAI and what it costs (the old "Photos come in a later version" went) |
+| The comparison | `tools/chooms/compare-images.mjs`, `keys.mjs` (REDnode's, copied as it is) | Six posts from the dossiers (Judy's selfie and activity, Panam's, Vik's activity, Delamain's face) through each model whose key is set, to `tests/.out/compare/index.html` side by side with each picture's cost and time. Without `--yes` it sends nothing and reads no key (only whether each is set); with `--yes` it spends real money, so it runs only on the owner's word. Run on this PC with no `--yes` on 2027-01-02: both keys are set |
+| Tests | `tests/run.mjs`, `rednode-stub.mjs` | A stand-in for both providers on this PC (`CHOOMS_GEMINI_URL`, `CHOOMS_OPENAI_URL`, the tests only); `secrets` in the stand-in rednode (the permission checked against the manifest, `H.keys`, `H.keyAsks`). Driven directly: each model's request (its address, the key's header, the images in order and their types, the size), its cost from the tokens, five refusals; in the cycle, the picture on the post with its cost in the ledger, a refusal and the cap posting text. Through the package: the window's key line and Set the key; Judy's photo post with its picture shown on the phone; an older save dropping it with its file |
+
+**Unverified until the comparison runs with the owner's keys:** the real answers' shapes (Nano Banana 3's docs marked `imageConfig` deprecated in one SDK; GPT Image may answer with another `output_format`), the prices against the real token counts, how long a picture takes. **Next:** the owner's word for the comparison (about $1 to $2), their look at its page to pick the default, then the C4 test in the game.
+
 ## Phases
 
 Each phase ends with a test by the user, on a real phone where it applies, before the next starts.

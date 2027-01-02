@@ -27,6 +27,7 @@ channel.on((m) => {
   else if (m.type === 'peek') drawPeek(m);
   else if (m.type === 'error') message(m.text, 'error');
   else if (m.type === 'note') message(m.text, 'note');
+  else if (m.type === 'image-key') $('imageKey').textContent = m.set ? `${m.model}: your ${m.service} key is set.` : `${m.model}: no ${m.service} key yet, or Chooms! may not read it. Photo posts are text until then.`;
 });
 
 // --- Posting ---------------------------------------------------------------------------------
@@ -40,6 +41,7 @@ function drawGeneral(s) {
   for (const k of SLIDERS) $(k).setAttribute('value', String(g[k]));
   $('postModel').value = g.postModel;
   $('dmModel').value = g.dmModel;
+  $('imageModel').value = g.imageModel;
   if (document.activeElement !== $('dailyCapUsd')) $('dailyCapUsd').value = g.dailyCapUsd;
   drawing = false;
   people = s.people;
@@ -134,6 +136,9 @@ for (const k of SLIDERS) {
   for (const ev of ['input', 'change']) $(k).addEventListener(ev, (e) => e.detail?.value !== undefined && setGeneral(k, Number(e.detail.value)));
 }
 for (const k of ['postModel', 'dmModel']) $(k).addEventListener('change', (e) => setGeneral(k, e.detail?.value ?? $(k).value));
+// C4: the photos' model, and whether its key is set and Chooms! may read it.
+$('imageModel').addEventListener('change', (e) => setGeneral('imageModel', e.detail?.value ?? $('imageModel').value));
+$('imageKeyAsk').addEventListener('click', () => channel.post({ type: 'image-key-ask' }));
 $('dailyCapUsd').addEventListener('change', () => setGeneral('dailyCapUsd', Number($('dailyCapUsd').value)));
 
 // --- People ----------------------------------------------------------------------------------
@@ -375,3 +380,4 @@ $('pickUp').addEventListener('click', () => picking?.parent && browse(picking.pa
 $('pickUse').addEventListener('click', use);
 
 channel.post({ type: 'hello' });
+channel.post({ type: 'image-key' });

@@ -2,12 +2,13 @@
 // playthrough, the settings and their images, and the answers its mobile app gets through
 // EDGEmobile (service.mjs). C3: people, corporations and gangs post by themselves (posts.mjs).
 
-import { agent, api, channel, game, kernel, pkg, quests, service, tweakdb } from 'rednode';
+import { agent, api, channel, game, kernel, pkg, quests, secrets, service, tweakdb } from 'rednode';
 import { createHash, randomBytes, randomInt } from 'node:crypto';
 import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { basename, dirname, extname, join, resolve } from 'node:path';
 import { cardsFor, loadCards } from './cards.mjs';
+import { DEFAULT_MODEL, MODELS, makePicture } from './images.mjs';
 import { readStory } from './journal.mjs';
 import { factionOf, loadLogos, readLogos, wanted } from './logos.mjs';
 import { DISTRICTS, Ledger, Poster, grownLikes, placeName } from './posts.mjs';
@@ -47,6 +48,8 @@ const DEFAULTS = {
   weightActivity: 15,
   postModel: 'sonnet',
   dmModel: 'opus',
+  // C4: the model that makes photo posts' pictures (images.mjs), with the player's own key.
+  imageModel: DEFAULT_MODEL,
   dailyCapUsd: 2, // the owner's choice for now (2026-11-25), to be tuned after play testing
   // C3: one gang of V's district may post per check, with this chance; NPCs' comments per check;
   // a cheap model reads each answer for spoilers as well as the word check.
@@ -228,6 +231,7 @@ async function readGame() {
     const dropped = store.setNow(now);
     if (opened) console.log(`Playthrough ${pid}: history open`);
     if (dropped) console.log('An older save: what came after it is dropped');
+    if (opened || dropped) sweepImages();
     // The save's story: who V has met, who has died, the story points. Read before the app is
     // told, so a load does not show the feed of whoever was met in the save before it.
     let told = false;
@@ -308,6 +312,41 @@ function changed() {
 // minute or two. Each question goes to REDagent with tools: false (REDnode 0.72.0).
 
 const ledger = new Ledger(join(pkg.dataDir, 'posting.json'));
+
+// C4 (docs/design.md, "C4 plan"): a photo post's picture, from the person's images in the data
+// folder and the scene line, by the Image model setting with the player's key. Kept in
+// images/<playthrough>/ and shown through media addresses like any image.
+async function picture({ account, photo, scene }) {
+  const p = settings.people[account.id];
+  const place = photo.placeKey ? p?.settings.find((s) => s.file === photo.placeKey) : p?.settings[photo.place];
+  const model = MODELS[settings.general.imageModel] ? settings.general.imageModel : DEFAULT_MODEL;
+  // shared, never askShared: a check runs while the player plays, so no window opens for it.
+  // The settings window's Set the key asks (imageKey).
+  const key = await secrets.shared(MODELS[model].key).catch(() => null);
+  const abs = (rel) => (rel ? join(pkg.dataDir, rel) : null);
+  const pid = store.id;
+  const out = await makePicture({ model, key, kind: photo.kind, name: account.name, scene, description: photo.description, activity: photo.activity, files: { portrait: abs(p?.portrait), body: abs(p?.body), place: abs(place?.file) } });
+  const rel = `images/${pid}/${Date.now().toString(36)}${randomBytes(3).toString('hex')}.${out.ext}`;
+  mkdirSync(join(pkg.dataDir, 'images', String(pid)), { recursive: true });
+  writeFileSync(join(pkg.dataDir, rel), out.data);
+  return { image: { file: rel, alt: scene }, cost: out.cost };
+}
+
+// Pictures whose posts an older save dropped are removed with them.
+function sweepImages() {
+  const pid = store.id;
+  const dir = join(pkg.dataDir, 'images', String(pid));
+  if (!pid || !existsSync(dir)) return;
+  const kept = new Set(store.data.posts.map((p) => p.image?.file).filter(Boolean));
+  for (const f of readdirSync(dir)) if (!kept.has(`images/${pid}/${f}`)) rmSync(join(dir, f), { force: true });
+}
+
+// Whether the chosen image model's key is set and Chooms! may read it, for the settings window.
+async function imageKey() {
+  const m = MODELS[settings.general.imageModel] ?? MODELS[DEFAULT_MODEL];
+  const key = await secrets.shared(m.key).catch(() => null);
+  return { model: m.name, service: m.key === 'gemini' ? 'Google Gemini' : 'OpenAI', set: !!key };
+}
 const [replyLo, replyHi] = String(process.env.CHOOMS_REPLY_MS ?? '60000,120000').split(',').map(Number);
 
 /** Why Chooms! cannot post now, or null. */
@@ -334,6 +373,7 @@ const poster = new Poster({
   },
   ask: (prompt, options) => agent.ask(prompt, options),
   ledger,
+  picture,
   gate,
   onChange: () => {
     changed();
@@ -903,6 +943,19 @@ channel.on((m) => {
       // Read the logos again, after the player got REDbridge or allowed Chooms! to use it.
       getLogos();
       break;
+    case 'image-key':
+      imageKey().then((k) => channel.post({ type: 'image-key', ...k }), () => {});
+      break;
+    case 'image-key-ask': {
+      // REDnode's own Key request window: the player allows Chooms! and pastes a missing key there.
+      const m = MODELS[settings.general.imageModel] ?? MODELS[DEFAULT_MODEL];
+      secrets
+        .askShared(m.key, { reason: `For Chooms!'s photo posts with ${m.name}: each picture sends the person's images and a line describing the photo to ${m.key === 'gemini' ? 'Google' : 'OpenAI'}` })
+        .catch(() => null)
+        .then(() => imageKey())
+        .then((k) => channel.post({ type: 'image-key', ...k }), () => {});
+      break;
+    }
     case 'post-now':
       // { who }: a check now, for testing; with who, that account posts and nothing else.
       postNow(typeof m.who === 'string' && m.who ? m.who : null);
@@ -918,6 +971,10 @@ channel.on((m) => {
       for (const k of ['on', 'secondCheck']) if (typeof m.values?.[k] === 'boolean') settings.general[k] = m.values[k];
       channel.post(postingState());
       for (const k of ['postModel', 'dmModel']) if (['haiku', 'sonnet', 'opus'].includes(m.values?.[k])) settings.general[k] = m.values[k];
+      if (MODELS[m.values?.imageModel] && m.values.imageModel !== settings.general.imageModel) {
+        settings.general.imageModel = m.values.imageModel;
+        imageKey().then((k) => channel.post({ type: 'image-key', ...k }), () => {});
+      }
       saveSettings();
       channel.post(windowState());
       break;

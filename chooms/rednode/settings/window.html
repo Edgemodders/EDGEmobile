@@ -91,7 +91,10 @@
               <rn-select id="dmModel" label="Model for messages"><rn-option value="haiku">Haiku</rn-option><rn-option value="sonnet">Sonnet</rn-option><rn-option value="opus">Opus</rn-option></rn-select>
               <div class="field"><span>Most to spend per day (US$)</span><input id="dailyCapUsd" type="number" min="0" max="100" step="0.5"></div>
               <rn-toggle id="secondCheck" label="A second check for spoilers, by Haiku (a small extra cost on each post)"></rn-toggle>
-              <p class="fine">Posts and comments are written by REDagent with your Anthropic key; each costs a little, and Chooms! stops for the day at the amount above. REDagent has a daily limit of its own for each mod: if Chooms! stops for it, the line above says so, and you can raise it in REDagent's Mods view. Photos come in a later version, from Google's or OpenAI's image model with your Gemini or OpenAI key.</p>
+              <p class="fine">Posts and comments are written by REDagent with your Anthropic key; each costs a little, and Chooms! stops for the day at the amount above. REDagent has a daily limit of its own for each mod: if Chooms! stops for it, the line above says so, and you can raise it in REDagent's Mods view.</p>
+              <rn-select id="imageModel" label="Model for photos"><rn-option value="nb3">Nano Banana 3 (Google)</rn-option><rn-option value="nbpro">Nano Banana Pro (Google)</rn-option><rn-option value="gpt">GPT Image 2.6 (OpenAI)</rn-option></rn-select>
+              <div class="row"><span id="imageKey" class="fine">Checking the key…</span><rn-button id="imageKeyAsk" variant="ghost">Set the key</rn-button></div>
+              <p class="fine">Photo posts are made with your own Google Gemini or OpenAI key, from REDnode's shared keys. Each picture sends the person's portrait (and for an activity their body image), the place's image and a line describing the photo to Google or OpenAI, and costs about 4 to 14 cents, counted against the amount above. A photo post that cannot get its picture posts its caption as text.</p>
             </div>
           </rn-panel>
           <rn-panel title="Today">

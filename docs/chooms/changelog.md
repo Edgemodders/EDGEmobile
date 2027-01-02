@@ -1,6 +1,6 @@
 # Chooms! changelog
 
-What changed in each Chooms! release, for players. Chooms! is released on its own, with its own Nexus Mods page; each release takes its notes from its section here. It needs EDGEmobile.
+What changed in each Chooms! release, for players. Chooms! is released on its own, on GitHub only (it needs paid services, which stay off Nexus Mods); each release takes its notes from its section here. It needs EDGEmobile.
 
 How to keep it (the Edgemodders convention):
 
@@ -35,6 +35,7 @@ How to keep it (the Edgemodders convention):
 - Two checks against spoilers: names from later in the story, and a quick read by a cheaper model. A post that fails is written again. A few names from the endings may never be said at all.
 - Johnny Silverhand, once your story puts him in V's head (Playing for Time). He never posts: he comments under V's posts and others' posts in your feed, and answers when you reply to him. Only V sees what he says, set apart in cyan italics and marked "Only you can see this"; no one else counts, likes or answers it. A setting for how often he speaks (25% by default), and his own knowledge cards, so he never tells what comes next.
 - The gangs and corporations show their logos as the game shows them, read from your own game through REDbridge the first time (the Mod Manager's **Get REDbridge**, then allow Chooms! to use it). Biotechnica and Petrochem, which the game has no logo for, have marks of their own. Without REDbridge their initials show; the settings window's **Story** tab says why, with **Read the logos again**.
+- Photo posts: people post selfies at their places and photos of themselves doing something there, and Delamain his face, made from their portrait, body image and place by an image model with your own key: Nano Banana 3 or Nano Banana Pro (your Google Gemini key) or GPT Image 2.6 (your OpenAI key), picked in the settings window. Each picture costs a few cents, counted against the same daily cap; a photo post that cannot get its picture posts as text.
 - The settings window's choices (the models, who posts) use REDnode's own dropdown, which opens in the game.
 - The settings window's Posting tab says why nothing posts, or when the next check is; **Post now** to try it; today's spending against a daily cap ($2 unless you change it), and a log of what was asked and what it cost.
 
