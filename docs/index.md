@@ -11,7 +11,7 @@ EDGEmobile is a phone operating system for Cyberpunk 2077, built as a [REDnode](
 
 ## Roadmap status
 
-As of 2026-12-26. Nothing is released yet. Each phase ends with a test by the user, in the game and on a real phone.
+As of 2027-01-01. Nothing is released yet. Each phase ends with a test by the user, in the game and on a real phone.
 
 | Phase | Status |
 |---|---|
@@ -19,9 +19,11 @@ As of 2026-12-26. Nothing is released yet. Each phase ends with a test by the us
 | M1 Tunnel spike | Done 2026-10-29, tested on an Android phone |
 | M2 Onboarding | Done 2026-10-29, tested on an Android phone |
 | M3 The OS | Done 2026-10-30: passed in the game and on an Android phone, with EDGEphone as its own app |
-| M4 Mobile apps | Built 2026-12-26: the home bar (swipe between apps), apps kept open, home screen pages, the rest of the `mobile` library, the sample app Night City Now and the [guide for modders](mobile-apps.html); the test in the game and on Android next |
+| M4 Mobile apps | Built 2026-12-26: the home bar (swipe between apps), apps kept open, home screen pages, the rest of the `mobile` library, the sample app Night City Now and the [guide for modders](mobile-apps.html). Steps 1 to 7 of its test passed in the game (2026-12-29 and 30); one look and the steps on the phone are next |
 | M5 Install on the phone | Built 2026-12-21: a full-size icon on Android, Scan the code on the icon, the iPhone hint; the test on Android next |
-| M6 Chooms! | C1, the app with hand-written posts, done 2026-11-10: passed in the game and on an Android phone. C2, the game's story: the save's story read built 2026-11-16, passed in the game on 2026-11-21; the knowledge cards reviewed and tested the same day: C2 done 2026-11-21. C3 (people, corporations and gangs posting by themselves) planned 2026-11-25; its content reviewed and its code built the same day; Johnny Silverhand (comments only V sees) added 2026-11-29; the gangs' and corporations' logos read from the player's own game added 2026-12-02; the test in the game next |
-| Docs | Planned, after M4: thorough wiki sections for EDGEmobile and EDGEphone (with quickstarts, coding examples and a tutorial), and the modders' guide |
+| The phone in V's hand | V's own clip of taking out a phone, with EDGEphone's screen drawn on it: built 2026-12-26, passed in the game on 2026-12-29. A key (F6) and taps on the screen in V's hand built 2026-12-30 (0.2.1 and 0.2.2): passed in the game by script but for one look and the key on screen, which are next |
+| M6 Chooms! | C1, the app with hand-written posts, done 2026-11-10. C2, the game's story, done 2026-11-21. C3, people, corporations and gangs posting by themselves (with Johnny Silverhand's comments and the logos read from the player's own game), done 2026-12-31: all 19 steps passed in the game. C4 (images) and C5 (DMs) are next. Chooms! is released later, on GitHub only |
+| Docs | EDGEmobile's and EDGEphone's wiki sections written 2026-12-31 (with quickstarts, coding examples, a tutorial and tested sample apps), the shared wiki pages 2027-01-01, each marked not released; the [guide for modders](mobile-apps.html) with M4. Chooms!'s pages come with its release |
+| Release | EDGEmobile and EDGEphone first, once their tests above pass, the Nexus page is up and the user says go |
 
 EDGEmobile is not affiliated with CD Projekt RED or Cloudflare. Source code and issues: [github.com/Edgemodders/EDGEmobile](https://github.com/Edgemodders/EDGEmobile)
