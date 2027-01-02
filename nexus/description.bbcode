@@ -1,0 +1,100 @@
+[center][img]https://raw.githubusercontent.com/Edgemodders/EDGEmobile/main/docs/assets/brand/banner.png[/img][/center]
+
+[center][size=5][b][color=#fcee0a]A phone for Night City, in the game and in your pocket.[/color][/b][/size][/center]
+
+[center][size=3]EDGEmobile is a phone operating system for Cyberpunk 2077. One phone, with Night City's clock, its own home screen and its own apps, shows in the game and on your real phone at the same time. Modders can write apps for it.[/size][/center]
+
+[center][size=3]Download and release notes: [url=https://github.com/Edgemodders/EDGEmobile/releases/latest]latest release on GitHub[/url] · What changed: [url=https://edgemodders.github.io/EDGEmobile/changelog.html]changelog[/url] · The manual: [url=https://edgemodders.ai/wiki/edgemobile/]EDGEmobile's wiki[/url][/size][/center]
+
+[line]
+
+[quote][size=4][b][color=#fcee0a]STATUS: FIRST RELEASE[/color][/b][/size]
+EDGEmobile is built in the open and tested in the game after every phase, on game version 2.51, and on an Android phone with Chrome.
+[b]Not tested yet:[/b] iPhones. How Safari treats the installed app is not known.
+[b]Players:[/b] install it with [url=https://www.nexusmods.com/cyberpunk2077/mods/35419]REDnode[/url], then read [url=https://edgemodders.ai/wiki/edgemobile/connecting.html]Connecting your phone[/url].
+[b]Modders:[/b] a mobile app is a small web page, with a REDnode package behind it if it needs the game. Start with [url=https://edgemodders.ai/wiki/edgephone/quickstarts.html]the quickstarts[/url].[/quote]
+
+[line]
+
+[color=#19f3ff][i][Screenshot 1: side by side, the game with EDGEphone's red phone at the right of the screen showing the home screen, and a real Android phone showing the same home screen with the dock at the bottom.][/i][/color]
+
+[size=5][b][color=#fcee0a]What it is[/color][/b][/size]
+
+The game's phone belongs to the game: you can't add apps to it, and it lives only on your monitor. EDGEmobile is a phone that shows in two places at once:
+
+[list]
+[*][b][color=#19f3ff]In the game[/color][/b], as [b]EDGEphone[/b], which comes with EDGEmobile: a phone on your screen, or the phone in V's hand.
+[*][b][color=#19f3ff]On your real phone[/color][/b], as a web app you open by scanning a QR code in the game, and can add to your phone's home screen like any other app.
+[/list]
+
+Both screens show the same phone, kept on your PC: the same apps, the same theme, the same news on the icons. You need no account anywhere, and no setting on your router. The phone and the PC need not be on the same Wi-Fi.
+
+[size=5][b][color=#fcee0a]Highlights[/color][/b][/size]
+
+[size=4][b][color=#19f3ff]Connect your real phone with one scan[/color][/b][/size]
+Open EDGEmobile's window in the game, press [b]Start[/b], and scan the QR code with your phone's camera. Your phone shows a six-digit pairing code; check it matches the one in the game and press [b]Allow[/b]. After that your phone comes back with one scan and no new Allow, even after the game restarts.
+
+[color=#19f3ff][i][Screenshot 2: EDGEmobile's window in the game with the QR code, and the pairing code with Allow and Deny.][/i][/color]
+
+[size=4][b][color=#19f3ff]An app on your phone's home screen[/color][/b][/size]
+Add it to your home screen and it opens like an app: its own icon, full screen, with [b]Scan the code[/b] on the icon for the days the game has a new address.
+
+[size=4][b][color=#19f3ff]A home screen for Night City[/color][/b][/size]
+Night City's time and date, the district V is in and the weather, app icons with badges for news, and pages of apps. On a real phone the dock opens your phone's own dialer, messages, camera and browser. Swipe along the bar at the bottom of an open app for the next one; tap the bar for home. Two themes, Night City and Edgemodders, for both screens at once.
+
+[color=#19f3ff][i][Screenshot 3: the home screen on a real phone in the Night City theme, with an app's badge.][/i][/color]
+
+[size=4][b][color=#19f3ff]The phone in V's hand[/color][/b][/size]
+Choose [b]In V's hand[/b] and press [b]F6[/b]: V takes a phone out, with an animation made for EDGEmobile, and EDGEphone's screen shows on it. Tap its screen with the mouse while V holds it. Press F6 again, or Esc on its home screen, and V puts it away. Or keep the phone on your screen as a window, shown and hidden with the same key.
+
+[color=#19f3ff][i][Screenshot 4: first person, V holding the phone with EDGEphone's home screen on it.][/i][/color]
+
+[size=4][b][color=#19f3ff]Apps by other modders[/color][/b][/size]
+A mobile app is a folder with a web page and a small manifest, dropped into the game folder. It runs on the phone in the game and on every player's real phone, walled off from the rest: it sees only what EDGEmobile offers it. If it needs the game, a REDnode package on the PC answers it. EDGEmobile's repository has tested sample apps, from a five-minute "hello" to the tutorial's street log, and the sample [b]Night City Now[/b], which follows V's district and shares a postcard.
+
+[size=5][b][color=#fcee0a]Privacy and security[/color][/b][/size]
+
+Your phone reaches your PC through a private web address from a free Cloudflare quick tunnel. Two things keep others out:
+[list=1]
+[*]Only a phone that scans the QR code in the game gets the one-time key that lets it ask to join.
+[*]Only a phone you allow at the PC, after checking its pairing code, gets in.
+[/list]
+A paired phone comes back by proving who it is with a key kept on that phone, and you can disconnect any phone at any time in EDGEmobile's window. The server listens on your PC only (127.0.0.1); a phone reaches the phone's pages and its apps, never REDnode itself, your files or other mods. The address closes when the game does. More in [url=https://edgemodders.ai/wiki/edgemobile/security.html]Privacy and security[/url].
+
+You can use the phone in the game without ever connecting a real phone. Then EDGEmobile needs no internet at all.
+
+[size=5][b][color=#fcee0a]Requirements[/color][/b][/size]
+
+[list]
+[*][url=https://www.nexusmods.com/cyberpunk2077/mods/35419]REDnode[/url] 0.105.1 or later (with RED4ext and redscript, which REDnode needs). Immersive mode, where only the phone takes the mouse while V holds it, needs REDnode 0.107.4 or later.
+[*]Cyberpunk 2077 on Windows, tested on game 2.51.
+[*]For a real phone: an internet connection on the PC and the phone, and a phone with a camera and a modern browser. EDGEmobile fetches Cloudflare's tunnel program, [b]cloudflared[/b] (about 55 MB, from Cloudflare's GitHub releases), the first time you ask, and keeps it only if its checksum matches.
+[/list]
+
+[size=5][b][color=#fcee0a]Install[/color][/b][/size]
+
+[list=1]
+[*]Install the zip with EDGEdeck or Vortex, or extract it into the game folder (the folder with bin, archive and red4ext).
+[*]Start the game, press [b]F10[/b] for REDnode's overlay, open the [b]Mod Manager[/b] and switch on [b]EDGEmobile[/b] and [b]EDGEphone[/b].
+[*]Open EDGEphone for the phone in the game, and EDGEmobile's window to connect a real phone.
+[/list]
+
+The zip holds two REDnode apps, [b]red4ext/plugins/REDnode/apps/edgemobile[/b] and [b]apps/edgephone[/b], and [b]archive/pc/mod/EDGEphone.archive[/b], V's animations of taking out and putting away the phone. Nothing of the game's own is changed.
+
+[size=5][b][color=#fcee0a]Known limits[/color][/b][/size]
+
+[list]
+[*]iPhones are not tested.
+[*]The phone in V's hand is animated for a woman V. A man V's animation is not made yet.
+[*]Taps on the screen in V's hand may land a little off. [b]Show where taps land[/b] in EDGEmobile's window draws a ring at each tap.
+[/list]
+
+[size=5][b][color=#fcee0a]Links[/color][/b][/size]
+
+[list]
+[*][url=https://edgemodders.ai/wiki/edgemobile/]EDGEmobile's wiki[/url] and [url=https://edgemodders.ai/wiki/edgephone/]EDGEphone's[/url], with quickstarts, coding examples and a tutorial
+[*][url=https://edgemodders.github.io/EDGEmobile/mobile-apps.html]Mobile apps[/url], the guide for modders
+[*][url=https://github.com/Edgemodders/EDGEmobile]Source and issues on GitHub[/url]
+[/list]
+
+EDGEmobile is made by [url=https://edgemodders.ai/]EDGEmodders[/url] and is open source under the MIT license. It is not affiliated with CD Projekt RED or Cloudflare.
