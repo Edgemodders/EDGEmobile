@@ -1520,7 +1520,8 @@ if (mode === 'apps') {
     proc.stdout.on('data', (d) => (outText += d));
     proc.on('exit', () => resolve(outText));
   });
-  const OPEN = `(async () => { const b = document.querySelector('[data-app="chooms"]'); if (!b) return 'no icon'; b.click(); await new Promise(r => setTimeout(r, 3500)); const f = document.getElementById('appFrame'); let reach = 'blocked'; try { reach = f.contentDocument ? 'reached' : 'blocked'; } catch { reach = 'blocked'; } return reach; })()`;
+  // The icon comes once the shell has connected, which takes longer on a busy PC: wait up to 10 s.
+  const OPEN = `(async () => { let b; for (let i = 0; i < 50 && !(b = document.querySelector('[data-app="chooms"]')); i++) await new Promise(r => setTimeout(r, 200)); if (!b) return 'no icon'; b.click(); await new Promise(r => setTimeout(r, 3500)); const f = document.getElementById('appFrame'); let reach = 'blocked'; try { reach = f.contentDocument ? 'reached' : 'blocked'; } catch { reach = 'blocked'; } return reach; })()`;
   // First with Chooms!'s package switched off: the loading screen stays, and says why.
   answered.length = 0;
   H.services.chooms = { mobile: (req) => { answered.push(req.call); throw new Error('chooms is not running'); } };
@@ -1579,7 +1580,7 @@ if (mode === 'apps') {
   const POINT = `(() => { const f = document.getElementById('screen'); f.src = ${JSON.stringify(`${base}/#s=`)} + ${JSON.stringify(ls)}; f.hidden = false; document.getElementById('wait').hidden = true; return 'ok'; })()`;
   process.env.SHOT_STEPS = JSON.stringify(JSON.parse(process.env.GAME_STEPS || '[]'));
   await new Promise((resolve) => {
-    const proc = spawn(process.execPath, [join(HERE, 'shot.mjs'), phoneWin, join(shots, 'c1-game-home.png'), '352', '720', POINT, '1500'], { stdio: 'inherit' });
+    const proc = spawn(process.execPath, [join(HERE, 'shot.mjs'), phoneWin, join(shots, 'c1-game-home.png'), '352', '720', POINT, '4000'], { stdio: 'inherit' });
     proc.on('exit', resolve);
   });
   delete process.env.SHOT_STEPS;
