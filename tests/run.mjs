@@ -842,6 +842,22 @@ if (mode === 'apps') {
   check('once V is in the world, the open app hears its feed is ready', !!ev);
   const pid = H.facts.chooms_playthrough;
   check('the playthrough gets an id, kept in a game fact', Number.isInteger(pid) && pid > 0, String(pid));
+
+  // The hand-written seed follows the save's story (docs/design.md, C3 test): in the stand-in's
+  // early save Judy is met but her dive at Laguna Bend (judy-dive) and Maiko's quest (her
+  // requestAt, judy-maiko) are not done, so her dive post and her Choom Request wait.
+  st = await callApp('state');
+  let f0 = await callApp('feed');
+  let pj0 = await callApp('profile', 'judy');
+  let fail0 = await callApp('accept', 'judy').then(() => null, (e) => e.message);
+  check("the seed in an early save: Judy's dive post and her Choom Request wait for their quests", st.badge === 1 && !f0.posts.some((x) => /Night dive/.test(x.text)) && !pj0.posts.some((x) => /Night dive/.test(x.text)) && pj0.relation.request === null && fail0 === 'There is no Choom Request from them.', JSON.stringify({ badge: st.badge, feed: f0.posts.map((x) => x.by.id), request: pj0.relation.request, fail0 }));
+  const earlyJ = H.journal;
+  const judyJ = { ...earlyJ, entries: { ...earlyJ.entries, 'quests/side_quest/sq026_02_maiko': { state: 'Succeeded', at: 240000 }, 'quests/side_quest/sq030_judy_romance': { state: 'Succeeded', at: 245000 } } };
+  H.journal = judyJ;
+  H.setWorld(false);
+  drain();
+  H.setWorld(true);
+  await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
   st = await callApp('state');
   check('  and Chooms! is ready, with its badge', st.ready === true && st.badge === 2, JSON.stringify(st));
 
@@ -1096,6 +1112,8 @@ if (mode === 'apps') {
   await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
   const pk = await callApp('profile', 'kerry');
   check('  back to the first: its own history again', !pk.relation.follows);
+  // The stand-in's early save again, without Judy's quests, for C2 below.
+  H.journal = earlyJ;
   H.setWorld(false);
   H.facts.chooms_playthrough = pid2;
   drain();
@@ -1436,6 +1454,27 @@ if (mode === 'apps') {
   s = await callApp('search', 'han');
   fail = await callApp('profile', 'kerry').then(() => null, (e) => e.message);
   check('  Hanako found by search; Kerry, not met in this save, is not', s.results.some((a) => a.id === 'hanako') && fail === 'No such account.', `${s.results.map((a) => a.id)} ${fail}`);
+  // A history begun in this late save: the seed is dated after Jackie's death, so none of his
+  // hand-written posts, comments or messages show, and his unread message counts for nothing.
+  H.setWorld(false);
+  H.facts.chooms_playthrough = 0;
+  const timeBefore = H.time;
+  H.time = 1100000; // after the heist (1029600)
+  drain();
+  H.setWorld(true);
+  await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
+  const lateF = await callApp('feed');
+  const lateT = await callApp('threads');
+  const lateJ = await callApp('thread', 'jackie');
+  const lateS = await callApp('state');
+  const lateDive = (await callApp('profile', 'judy')).posts;
+  check('  a history begun after Jackie died: no seed post, comment or message of his, no badge for it', !lateF.posts.some((x) => x.by.id === 'jackie') && !lateT.threads.some((t) => t.with.id === 'jackie') && lateJ.messages.length === 0 && lateS.badge === lateT.requests.length + lateT.threads.reduce((n, t) => n + t.unread, 0) && !lateDive.some((x) => /Night dive/.test(x.text)), JSON.stringify({ feed: lateF.posts.map((x) => x.by.id), threads: lateT.threads.map((t) => t.with.id), msgs: lateJ.messages.length, badge: lateS.badge }));
+  H.setWorld(false);
+  H.facts.chooms_playthrough = pid;
+  H.time = timeBefore;
+  drain();
+  H.setWorld(true);
+  await waitMsg(l, (m) => m.t === 'app-event' && m.event === 'changed', 6000);
   // The journal read again every few minutes, not every tick.
   const jc = H.journalCalls;
   await wait(6000);
@@ -1593,6 +1632,8 @@ if (mode === 'apps') {
   H.asks.length = 0;
   let wm = await winWait({ type: 'post-now', who: 'judy' }, said);
   check('C3 in the package: Post now with no REDagent says so', wm?.type === 'error' && /REDagent is not running/.test(wm.text), wm?.text);
+  const blockedState = await winWait({ type: 'hello' }, (m) => m.type === 'posting');
+  check('  and the window has the reason for under the Post now button, not only at the top', /REDagent is not running/.test(blockedState?.blocked ?? ''), blockedState?.blocked);
   H.agent = async (prompt, o) => (o.model === 'haiku' ? { text: '{"leak": false}', cost: 0.0004 } : { text: JSON.stringify({ text: `Test post ${H.asks.length}: Kabuki at night.` }), cost: 0.012 });
   wm = await winWait({ type: 'post-now', who: 'judy' }, said);
   f = await callApp('feed');

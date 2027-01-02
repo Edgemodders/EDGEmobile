@@ -1,5 +1,5 @@
 {
-  "_about": "Hand-written test data for C1 (docs/design.md, C1 plan), written once into each new playthrough's history so every screen can be tried before posts are generated (C3). `ago` is game seconds before the playthrough was first seen.",
+  "_about": "Hand-written test data for C1 (docs/design.md, C1 plan), written once into each new playthrough's history so every screen can be tried before posts are generated (C3). `ago` is game seconds before the playthrough was first seen. Each item shows only where the save's story allows (store.mjs, seedShows): the people in it met and alive, and the story points in its `needs` passed; a request waits for its sender's requestAt (roster.json).",
   "relations": {
     "judy": { "follows": true, "followsV": true, "request": "pending" },
     "jackie": { "follows": true, "followsV": true, "request": "accepted" },
@@ -9,7 +9,7 @@
   },
   "posts": [
     {
-      "by": "judy", "ago": 720, "likes": 1184,
+      "by": "judy", "ago": 720, "likes": 1184, "needs": ["judy-dive"],
       "text": "Night dive at Laguna Bend. Water's still, city's loud. Some places you just gotta see with your own eyes.",
       "comments": [
         { "by": "panam", "ago": 540, "likes": 64, "text": "Pretty. Still prefer real stars over neon, though." },

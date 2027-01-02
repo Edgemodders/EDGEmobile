@@ -286,8 +286,12 @@ setInterval(() => {
   readGame();
   maybeCheck();
   poster.tick();
-  // The window's countdown to the next check.
-  if (++ticks % 6 === 0) channel.post(postingState());
+  // The window's countdown to the next check, with V's district read again (at most once a
+  // minute, whereNow), so the status line and Post now's list follow V between checks.
+  if (++ticks % 6 === 0) {
+    if (!gate() && !cycling) whereNow().then(() => channel.post(postingState()), () => channel.post(postingState()));
+    else channel.post(postingState());
+  }
 }, NOW_MS);
 
 // --- Events to the app ------------------------------------------------------------------------
@@ -502,6 +506,9 @@ function postingState() {
     spent: ledger.today,
     cap: settings.general.dailyCapUsd,
     district: lastWhere?.district ?? null,
+    // Why Post now cannot ask REDagent (REDagent off, paused or out of its limit, or the cap),
+    // shown under the button too, not only in the line at the top (the C3 test's run).
+    blocked: poster.problem || ledger.today >= settings.general.dailyCapUsd ? statusLine() : null,
     // Johnny never posts: Post now with him picked makes him comment.
     who: [...c.people, ...c.corps, ...c.gangs, ...(poster.johnnyCanTalk() ? [{ ...poster.johnny, name: `${poster.johnny.name} (a comment only V sees)` }] : [])].map((a) => ({ id: a.id, name: a.name, kind: a.kind })),
     log: ledger.log.slice(0, 20).map((e) => ({ ...e, name: name(e.who) })),
@@ -550,8 +557,8 @@ function postView(p, full = false) {
     image: p.image ? { $media: p.image.file, alt: p.image.alt ?? '' } : null,
     likes: p.likes + grown(p) + (p.liked ? 1 : 0),
     liked: !!p.liked,
-    comments: p.comments.filter((c) => !isJohnny(c)).length, // never counted
-    ...(full ? { commentList: p.comments.map(commentView) } : {}),
+    comments: p.comments.filter((c) => !isJohnny(c) && store.seedShows(c, c.by)).length, // Johnny's never counted
+    ...(full ? { commentList: p.comments.filter((c) => store.seedShows(c, c.by)).map(commentView) } : {}),
   };
 }
 
@@ -563,7 +570,8 @@ function relationView(id) {
   return {
     follows: !!r.follows,
     followsV: !!r.followsV,
-    request: r.request ?? null,
+    // A request not yet due in this save's story (store.pending) does not show.
+    request: r.request === 'pending' ? (store.pending(id) ? 'pending' : null) : r.request ?? null,
     choom: r.request === 'accepted',
     alive: store.alive(id),
     canMessage: !isOrg(a) && r.request === 'accepted' && store.alive(id),
@@ -580,7 +588,7 @@ function feed() {
   const posts = store.data.posts.filter((p) => {
     if (p.by === 'v') return true;
     const a = byId.get(p.by);
-    if (!a || !store.known(p.by)) return false;
+    if (!a || !store.known(p.by) || !store.seedShows(p, p.by)) return false;
     return isOrg(a) || store.relation(p.by).follows;
   });
   return { posts: posts.sort(newestFirst).slice(0, 60).map((p) => postView(p)), chooms: chooms(), suggestions: suggestions() };
@@ -591,7 +599,7 @@ function profile(id) {
   // Johnny has no public account: no one in Night City knows he is in V's head.
   if (!store.known(id) || onlyV(byId.get(id))) throw new Error('No such account.');
   const a = byId.get(id);
-  const posts = store.data.posts.filter((p) => p.by === id).sort(newestFirst);
+  const posts = store.data.posts.filter((p) => p.by === id && store.seedShows(p, id)).sort(newestFirst);
   return { account: { ...author(id), bio: a.bio ?? '', home: a.home ?? null }, relation: relationView(id), posts: posts.slice(0, 30).map((p) => postView(p)), postCount: posts.length };
 }
 
@@ -602,9 +610,11 @@ function me() {
 }
 
 function threads() {
-  const requests = known().filter((a) => store.relation(a.id).request === 'pending').map((a) => author(a.id));
+  const requests = known().filter((a) => store.pending(a.id)).map((a) => author(a.id));
   const list = Object.entries(store.data.dms)
     .filter(([id]) => store.known(id))
+    .map(([id, all]) => [id, all.filter((m) => store.seedShows(m, id))])
+    .filter(([, msgs]) => msgs.length)
     .map(([id, msgs]) => ({ with: author(id), last: msgs.at(-1)?.text ?? '', ago: msgs.length ? ago(msgs.at(-1).at) : '', at: msgs.at(-1)?.at ?? 0, unread: msgs.filter((m) => !m.read).length }))
     .sort((a, b) => b.at - a.at);
   // Chooms with no messages yet, so V can start one (chooms() is the living only).
@@ -618,7 +628,7 @@ function thread(id) {
   return {
     with: author(id),
     relation: relationView(id),
-    messages: (store.data.dms[id] ?? []).map((m) => ({ id: m.id, mine: m.from === 'v', text: m.text, ago: ago(m.at) })),
+    messages: (store.data.dms[id] ?? []).filter((m) => store.seedShows(m, id)).map((m) => ({ id: m.id, mine: m.from === 'v', text: m.text, ago: ago(m.at) })),
   };
 }
 
@@ -637,7 +647,7 @@ function search(q) {
 
 function post(id) {
   const p = store.data.posts.find((x) => x.id === id);
-  if (!p || (p.by !== 'v' && !store.known(p.by))) throw new Error('That post is gone.');
+  if (!p || (p.by !== 'v' && (!store.known(p.by) || !store.seedShows(p, p.by)))) throw new Error('That post is gone.');
   return postView(p, true);
 }
 

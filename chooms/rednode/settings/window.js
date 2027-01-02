@@ -111,6 +111,8 @@ const WHAT = { post: 'posted', comment: 'commented', reply: 'answered V', reques
 const clock = (ms) => new Date(ms).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 function drawPosting(s) {
   $('status').textContent = s.status;
+  $('postWhy').textContent = s.blocked ?? '';
+  $('postWhy').hidden = !s.blocked;
   $('spent').textContent = `Spent today: ${s.spent.toFixed(3)} of ${Number(s.cap).toFixed(2)}.`;
   // The kit's rn-select (a page's own <select> does not open right in the game). Its options are
   // replaced only when they change, so an open list is not redrawn under the mouse.

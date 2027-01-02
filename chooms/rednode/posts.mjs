@@ -293,7 +293,7 @@ export class Poster {
       cards: this.#cards(a).map(({ point, text, at }) => ({ point, when: point === 'start' ? 'before the story' : at == null ? 'some time ago' : ago(Math.max(0, s.data.now - at)), text })),
       ...(onlyV(a)
         ? { theirRecentComments: s.data.posts.flatMap((p) => p.comments.filter((c) => c.by === a.id)).sort((x, y) => y.at - x.at).slice(0, 3).map((c) => c.text) }
-        : { theirRecentPosts: s.data.posts.filter((p) => p.by === a.id).sort((x, y) => y.at - x.at).slice(0, 3).map((p) => p.text) }),
+        : { theirRecentPosts: s.data.posts.filter((p) => p.by === a.id && s.seedShows(p, a.id)).sort((x, y) => y.at - x.at).slice(0, 3).map((p) => p.text) }),
       now: { district: this.where.district, area: this.where.area, time: this.where.time, day: this.where.day },
     };
     if (a.kind === 'gang') {
@@ -464,7 +464,9 @@ export class Poster {
     const nameOf = (id) => (id === 'v' ? 'V' : this.byId.get(id)?.name ?? id);
     const johnny = onlyV(a);
     // Only V sees Johnny's comments: no one else reads them, or V's words to him, so no one reacts.
-    const seen = johnny ? post.comments : post.comments.filter((c) => !onlyV(this.byId.get(c.by)) && !c.toJohnny);
+    // Nor does anyone read the seed's comments this save's story hides (store.seedShows).
+    const shown = post.comments.filter((c) => this.store.seedShows(c, c.by));
+    const seen = johnny ? shown : shown.filter((c) => !onlyV(this.byId.get(c.by)) && !c.toJohnny);
     const context = {
       ...this.#about(a),
       post: { by: nameOf(post.by), text: post.text },
@@ -526,7 +528,7 @@ export class Poster {
     const pairs = [];
     for (const p of s.data.posts) {
       if (now - p.at > 86400) continue;
-      if (p.by !== 'v' && !s.known(p.by)) continue;
+      if (p.by !== 'v' && (!s.known(p.by) || !s.seedShows(p, p.by))) continue;
       for (const a of this.#commenters()) {
         if (a.id === p.by || p.comments.some((c) => c.by === a.id)) continue;
         if (p.by === 'v' ? s.relation(a.id).followsV : this.#knowsOf(a, p.by)) pairs.push([a, p]);
@@ -545,7 +547,7 @@ export class Poster {
   #inFeed(p) {
     if (p.by === 'v') return true;
     const a = this.byId.get(p.by);
-    return !!a && this.store.known(a.id) && (isOrg(a) || !!this.store.relation(a.id).follows);
+    return !!a && this.store.known(a.id) && this.store.seedShows(p, a.id) && (isOrg(a) || !!this.store.relation(a.id).follows);
   }
 
   /**

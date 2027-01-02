@@ -49,6 +49,8 @@ export class Store {
     this.dir = dir;
     this.roster = new Map(roster.map((a) => [a.id, a]));
     this.data = null;
+    // The seed's `needs`, by text, so a history written before they existed follows them too.
+    this.seedNeeds = new Map();
     mkdirSync(dir, { recursive: true });
   }
 
@@ -62,6 +64,10 @@ export class Store {
 
   /** Opens a playthrough's history, made from `seed` the first time, at game time `now`. */
   open(id, now, seed) {
+    for (const p of seed?.posts ?? []) {
+      if (p.needs) this.seedNeeds.set(p.text, p.needs);
+      for (const c of p.comments ?? []) if (c.needs) this.seedNeeds.set(c.text, c.needs);
+    }
     if (this.data?.id === id) return false;
     const file = this.#file(id);
     if (existsSync(file)) {
@@ -200,6 +206,46 @@ export class Store {
     return !this.data.story?.dead.includes(id);
   }
 
+  /**
+   * Whether an item shows in the loaded save's story. The seed's posts, comments and messages
+   * (seed.json) stand for the days before the history began, so each shows only while the people
+   * in it (`people`: its author, or whoever a thread is with) are met and alive, and once the
+   * story points in its `needs` have passed: Judy's dive at Laguna Bend waits for that quest, and
+   * Jackie's pozole goes with him. Anything else always shows. Checked when drawn, so an older
+   * save hides them again (docs/design.md, C3 test).
+   */
+  seedShows(item, ...people) {
+    if (!item?.seed) return true;
+    for (const id of people) {
+      if (id === 'v') continue;
+      if (!this.known(id)) return false;
+      // Someone gone: what the seed dated before their death stays, as history; after it, not.
+      if (!this.alive(id)) {
+        const died = this.#diedAt(id);
+        if (died == null || !(item.at < died)) return false;
+      }
+    }
+    const passed = this.data.story?.points ?? {};
+    return (item.needs ?? this.seedNeeds.get(item.text) ?? []).every((p) => p in passed);
+  }
+
+  /** The game time of this person's death: the earliest story point in roster.json's `game.dead` that the save has passed. */
+  #diedAt(id) {
+    const passed = this.data.story?.points ?? {};
+    const ats = (this.roster.get(id)?.game?.dead ?? []).map((d) => d.point && passed[d.point]).filter((t) => typeof t === 'number');
+    return ats.length ? Math.min(...ats) : null;
+  }
+
+  /**
+   * Whether V sees a Choom Request from this person: pending, from someone V knows, and not
+   * before their own story point (`requestAt`), so the seed's requests wait as C3's do.
+   */
+  pending(id) {
+    if (this.data.accounts[id]?.request !== 'pending' || !this.known(id)) return false;
+    const at = this.roster.get(id)?.requestAt;
+    return !at || at in (this.data.story?.points ?? {});
+  }
+
   follow(id, on) {
     if (!this.known(id) || onlyV(this.roster.get(id))) throw new Error('No such account.');
     const r = this.relation(id);
@@ -212,7 +258,7 @@ export class Store {
   /** V accepts a Choom Request. V cannot send one (the user's rule, 2026-10-30). */
   accept(id) {
     const r = this.relation(id);
-    if (!r || r.request !== 'pending') throw new Error('There is no Choom Request from them.');
+    if (!r || !this.pending(id)) throw new Error('There is no Choom Request from them.');
     stamp(r, 'request', 'accepted', this.data.now);
     this.save();
     return true;
@@ -336,8 +382,8 @@ export class Store {
   unseen() {
     if (!this.data) return 0;
     let n = 0;
-    for (const [id, r] of Object.entries(this.data.accounts)) if (r.request === 'pending' && this.known(id)) n++;
-    for (const list of Object.values(this.data.dms)) n += list.filter((m) => !m.read).length;
+    for (const id of Object.keys(this.data.accounts)) if (this.pending(id)) n++;
+    for (const [id, list] of Object.entries(this.data.dms)) if (this.known(id)) n += list.filter((m) => !m.read && this.seedShows(m, id)).length;
     return n;
   }
 }
