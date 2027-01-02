@@ -3,7 +3,7 @@
 // no section.
 //
 //   node tools/release/notes.mjs <version>                    EDGEmobile's notes, markdown for GitHub,
-//                                                             with the install lines and Chooms!'s zip
+//                                                             with the install lines
 //   node tools/release/notes.mjs <version> --changelog docs/chooms/changelog.md
 //                                                             another changelog's section alone
 //   --nexus                                                   the section's short Nexus summary (below)
@@ -85,14 +85,13 @@ New: one short line per change, at most ${NEXUS_LINE} characters
 } else if (!own) {
   write(github.join('\n').trim());
 } else {
-  const chooms = JSON.parse(readFileSync(root + 'chooms/rednode/rednode-app.json', 'utf8'));
+  // EDGEmobile's release carries EDGEmobile and EDGEphone only: Chooms! is released on its own,
+  // later (the user's choice, 2026-12-18; docs/design.md, Release).
   const needs = (m) => m.requires.rednode.replace(/^>=\s*/, '');
   const phone = JSON.parse(readFileSync(root + 'edgephone/rednode-app.json', 'utf8'));
   write(`${github.join('\n').trim()}
 
-**Install:** extract \`EDGEmobile-${version}.zip\` into the game folder, or add it to Vortex or EDGEdeck. It has EDGEmobile and EDGEphone, the phone in the game. Needs REDnode ${needs(phone)} or later (https://github.com/Edgemodders/REDnode/releases). Your phone reaches your PC through a private web address from Cloudflare, and only a phone that scans the QR code in the game and that you allow at the PC can connect. Docs: https://edgemodders.github.io/EDGEmobile/ (changelog: https://edgemodders.github.io/EDGEmobile/changelog.html)
-
-**Also attached: Chooms! ${chooms.version}** (\`Chooms-${chooms.version}.zip\`), Night City's social feed for the phone. Extract it into the game folder after EDGEmobile; it needs REDnode ${needs(chooms)} or later. (changelog: https://edgemodders.github.io/EDGEmobile/chooms/changelog.html)`);
+**Install:** extract \`EDGEmobile-${version}.zip\` into the game folder, or add it to Vortex or EDGEdeck. It has EDGEmobile and EDGEphone, the phone in the game. Needs REDnode ${needs(phone)} or later (https://github.com/Edgemodders/REDnode/releases). Your phone reaches your PC through a private web address from Cloudflare, and only a phone that scans the QR code in the game and that you allow at the PC can connect. Docs: https://edgemodders.github.io/EDGEmobile/ (changelog: https://edgemodders.github.io/EDGEmobile/changelog.html)`);
 }
 
 function sectionOf(file, v) {

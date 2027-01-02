@@ -1,26 +1,29 @@
-# Builds EDGEmobile's zip (EDGEmobile and EDGEphone) and Chooms!'s zip, laid out like the game
-# folder (tools/release/zip.mjs). The same zips go to the GitHub release and to Nexus Mods.
+# Builds EDGEmobile's zip (EDGEmobile and EDGEphone), laid out like the game folder
+# (tools/release/zip.mjs), for the GitHub release and Nexus Mods. Test runs build Chooms!'s zip
+# too; a release carries EDGEmobile's only, since the platform is released first and Chooms! later,
+# on GitHub only and never on Nexus (the user's choice, 2026-12-18; docs/design.md, Release).
+# How Chooms!'s own release runs is decided when it is planned.
 #
 #   Run workflow (Actions tab)                  test zips (named -draft, without the changelog
-#                                               checks), kept as the run's artifact
+#                                               checks), EDGEmobile's and Chooms!'s, kept as the
+#                                               run's artifact
 #   Run workflow, "Make a release" ticked       also tags the commit v<EDGEmobile's version> and
-#                                               makes the GitHub release with both zips; stops
-#                                               first if that tag exists (raise the version in
+#                                               makes the GitHub release with EDGEmobile's zip;
+#                                               stops first if that tag exists (raise the version in
 #                                               edgemobile/rednode-app.json, edgemobile/package.json
-#                                               and edgephone/rednode-app.json), if a changelog has
-#                                               changes under Unreleased or no section for its
-#                                               version (docs/changelog.md, docs/chooms/changelog.md),
-#                                               or if README.md's status line and badge do not say
-#                                               the version released (tools/release/readme-check.mjs)
-#   ... and "Update Nexus Mods" ticked          also uploads each zip to its Nexus page as the main
-#                                               file's new version, with its changelog and the page's
-#                                               description (the Nexus tool, from EDGErepo at the tag
-#                                               v1; the organization's NEXUS_KEY secret). A page is
-#                                               updated only once its folder exists: nexus/ for
-#                                               EDGEmobile, chooms/nexus/ for Chooms! (made with
-#                                               node ../EDGErepo/tools/nexus/nexus.mjs pull after the
-#                                               page is created on Nexus). Chooms! is uploaded only
-#                                               when its version is not on its page yet.
+#                                               and edgephone/rednode-app.json), if docs/changelog.md
+#                                               has changes under Unreleased or no section for the
+#                                               version, if README.md's status line and badge do not
+#                                               say the version released (tools/release/readme-check.mjs),
+#                                               or if the Nexus page or summary names a paid service
+#                                               (tools/release/nexus-words.mjs, REDnode's list)
+#   ... and "Update Nexus Mods" ticked          also uploads the zip to EDGEmobile's Nexus page as the
+#                                               main file's new version, with its changelog and the
+#                                               page's description (the Nexus tool, from EDGErepo at
+#                                               the tag v1; the organization's NEXUS_KEY secret). The
+#                                               page is updated only once nexus/nexus.json exists
+#                                               (made with node ../EDGErepo/tools/nexus/nexus.mjs pull
+#                                               after the page is created on Nexus).
 #
 # Release gate: make a release only after every in-game test of the builds since the last
 # release has passed (docs/design.md). Untested or failed means no release.
@@ -31,11 +34,11 @@ on:
   workflow_dispatch:
     inputs:
       release:
-        description: Make a release (tags this commit v<version>). Only after every in-game test has passed
+        description: Make a release of EDGEmobile and EDGEphone (tags this commit v<version>). Only after every in-game test has passed
         type: boolean
         default: false
       nexus:
-        description: Update Nexus Mods (with Make a release) - upload the zips, their changelogs and the pages' descriptions
+        description: Update Nexus Mods (with Make a release) - upload EDGEmobile's zip, its changelog and the page's description
         type: boolean
         default: false
 
@@ -64,10 +67,8 @@ jobs:
       - name: Versions
         run: |
           $mobile = (Get-Content edgemobile/rednode-app.json -Raw | ConvertFrom-Json).version
-          $chooms = (Get-Content chooms/rednode/rednode-app.json -Raw | ConvertFrom-Json).version
           "MOBILE=$mobile" >> $env:GITHUB_ENV
-          "CHOOMS=$chooms" >> $env:GITHUB_ENV
-          Write-Output "EDGEmobile $mobile, Chooms! $chooms"
+          Write-Output "EDGEmobile $mobile"
 
       - name: The version is not released yet
         if: inputs.release
@@ -85,14 +86,21 @@ jobs:
         if: inputs.release
         run: node tools/release/readme-check.mjs --version $env:MOBILE
 
-      - name: Release notes from the changelogs
+      - name: Release notes from the changelog
         if: inputs.release
         run: |
           node tools/release/notes.mjs $env:MOBILE --out "$env:RUNNER_TEMP/notes.md"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node tools/release/notes.mjs $env:MOBILE --nexus --out "$env:RUNNER_TEMP/nexus-notes.txt"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node tools/release/notes.mjs $env:CHOOMS --nexus --changelog docs/chooms/changelog.md --out "$env:RUNNER_TEMP/chooms-nexus-notes.txt"
+
+      # Nothing about a paid service on Nexus (the owner's rule, 2026-12-17): the page and the summary.
+      - name: Nexus words
+        if: inputs.release
+        run: |
+          $texts = @("$env:RUNNER_TEMP/nexus-notes.txt")
+          if (Test-Path nexus/description.bbcode) { $texts += 'nexus/description.bbcode' }
+          node tools/release/nexus-words.mjs @texts
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       # The Nexus tool, shared by the Edgemodders repos at this tag. Outside the workspace, so
@@ -111,14 +119,10 @@ jobs:
             node $nexus check --version $env:MOBILE
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           } else { Write-Output "::warning::No nexus/nexus.json yet: EDGEmobile's Nexus page is left alone." }
-          if (Test-Path chooms/nexus/nexus.json) {
-            node $nexus check chooms/nexus --version $env:CHOOMS
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          } else { Write-Output "::warning::No chooms/nexus/nexus.json yet: Chooms!'s Nexus page is left alone." }
 
       - name: Build the zips
         run: |
-          if ('${{ inputs.release }}' -eq 'true') { node tools/release/zip.mjs } else { node tools/release/zip.mjs --draft }
+          if ('${{ inputs.release }}' -eq 'true') { node tools/release/zip.mjs edgemobile } else { node tools/release/zip.mjs --draft }
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
       - uses: actions/upload-artifact@v4
@@ -132,7 +136,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "v$env:MOBILE" "release/EDGEmobile-$env:MOBILE.zip" "release/Chooms-$env:CHOOMS.zip" --target $env:GITHUB_SHA --title "EDGEmobile $env:MOBILE" --notes-file "$env:RUNNER_TEMP/notes.md" --generate-notes
+          gh release create "v$env:MOBILE" "release/EDGEmobile-$env:MOBILE.zip" --target $env:GITHUB_SHA --title "EDGEmobile $env:MOBILE" --notes-file "$env:RUNNER_TEMP/notes.md" --generate-notes
 
       - name: Nexus Mods
         if: inputs.release && inputs.nexus
@@ -142,9 +146,5 @@ jobs:
           $nexus = "$env:RUNNER_TEMP/EDGErepo/tools/nexus/nexus.mjs"
           if (Test-Path nexus/nexus.json) {
             node $nexus release --version $env:MOBILE --zip "release/EDGEmobile-$env:MOBILE.zip" --notes "$env:RUNNER_TEMP/nexus-notes.txt"
-            if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          }
-          if (Test-Path chooms/nexus/nexus.json) {
-            node $nexus release chooms/nexus --version $env:CHOOMS --zip "release/Chooms-$env:CHOOMS.zip" --notes "$env:RUNNER_TEMP/chooms-nexus-notes.txt"
             if ($LASTEXITCODE) { exit $LASTEXITCODE }
           }
